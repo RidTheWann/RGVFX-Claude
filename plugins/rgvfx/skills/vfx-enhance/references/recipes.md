@@ -82,8 +82,10 @@ Do not put `cel_finish` on tiling textures or on `speed_lines` (the displacement
 `ring_toon`, `toon_smoke`, `toon_fire`, `impact_splat`, `glint`, `magic_circle`, `lightning`, `speed_lines`, `ground_crack` and `tile_bands` have hard edges. They read as hand-drawn only when:
 
 - **Cells are big enough.** `magic_circle`, `speed_lines` and `impact_splat` need cells of 256 px or more (a 4x4 sheet at 1024 px). Smaller cells alias.
-- **Playback is stepped.** Give them `FlipbookFramerate` 12 to 15, or a `Lifetime` that shows each frame for about two game frames. A cel shape that moves on every frame looks like a filter, not a drawing.
-- **Tones stay flat.** Use two or three colour stops with short transitions, not a long gradient. Keep the white core, one body colour and one dark accent.
+- **Playback is stepped where the shape settles.** Fire loops, smoke and dust resolve, sparkles and splashes: `FlipbookFramerate` 12 to 15, or a `Lifetime` that shows each frame for about two game frames. A settling cel shape that changes every frame looks like a filter, not a drawing.
+- **Violence plays on every frame.** Lightning, the push of a blast, hits and flashes: 24 to 30 fps. A lightning sheet keeps one or two empty cells; they are the flicker, not waste.
+- **The hit changes polarity, not just brightness.** An impact frame inverts or drops to black and white for 1-2 f; hold it 3-6 f only for a finisher. Never loop a flash pair faster than three a second.
+- **Tones stay flat.** Use two or three colour stops with short transitions, not a long gradient. The lightest tone sits at the core or leading edge, the body takes the mid tone, the thin trailing parts the darkest. Glow is a separate pass (`glow_grade`, or a soft additive layer under the shape), never painted into the cel sheet.
 - **They are not stacked.** One cel shape per moment. Two overlapping hard-edged sprites turn into noise.
 
 Mixing is fine and usually right: a cel primary (`ring_toon`, `impact_splat`) over soft support (`glow_orb`, `erosion_puff`).

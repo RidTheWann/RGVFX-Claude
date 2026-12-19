@@ -36,7 +36,7 @@ Stage 2 reference. An element decides the colour gradient, the shape language an
 |---|---|---|---|
 | fire | Teardrop flame licks, soft blobs, ember dots and streaks, smoke puffs | Rises (buoyant), turbulent, fast flicker; embers drift up with drag | Additive flames over alpha dark smoke |
 | ice | Angular shards, hex crystals, frost-crack decal, cold mist | Snaps in sharply, falls out slowly; little turbulence; shards fall | Mostly alpha, additive glints |
-| lightning | Jagged branching bolts, arc beams, spark dots | Instant, jittery, 1–2 f flicker; shape steps every 2–3 f | Additive |
+| lightning | Jagged branching bolts, arc beams, spark dots | Instant, jittery; a new bolt shape every 1–2 f with blank frames between | Additive |
 | poison | Bubbles, drips, goo splats, sickly cloud | Slow, bubbling, downward drips, lingering cloud | Alpha-heavy |
 | water | Splash crowns, droplets, ripple rings, foam | Arcs under gravity, ring ripples | Alpha with additive highlights; LightInfluence > 0 |
 | earth | Rock chunks, dust clouds, crack decals | Heavy: short upward burst then gravity; dust lingers low | Alpha only, never additive |
@@ -46,6 +46,23 @@ Stage 2 reference. An element decides the colour gradient, the shape language an
 | arcane | Runes, glyph circles, star sparkles, swirls | Orbiting, counter-rotating rings, spirals | Additive |
 | nature | Leaves, petals, vines, pollen motes | Gentle upward drift, swaying, slow tempo | Alpha leaves, additive pollen |
 | tech | Hex grids, scanlines, hard-edged rings, glitch blocks | Precise, stepped, linear-snapped, glitch flicker | Additive, crisp edges |
+
+## Birth, motion, death
+
+Hand-drawn effects animators describe each element by how it is born, moves and dies. A recolour does not change this; the shape and timing must.
+
+| Element | Born | Moves | Dies |
+|---|---|---|---|
+| Fire | Grows from a fixed, heavy base | A wave travels base → tip; big, medium and small tongues, never twins; tips pinch and twist | Pieces break off the tips, shrink and vanish within a few frames |
+| Smoke | Blasts out over 3 frames | The rim expands ever slower; volumes roll over themselves | A hole opens in the core, gaps reach the rim, small bits shrink away |
+| Water | A directional sheet, thick leading edge | Rises, hangs, falls; a smaller second jet about 12 f later | Holes grow in the sheet, it breaks into strings of drops |
+| Lightning | Pops on fully formed, thick at the source, forks taper | A new drawing every frame, with blank frames between | Flickers off; a thin afterglow copy holds about 4 f |
+| Explosion | Shrinks for 1 f, then full blast in 1 f | Violent push for 3–6 f, then a strong ease-out | Smoke swallows the fire; debris falls, small pieces faster and farther |
+| Hit | Radial lines pull inward | One dark or inverted frame, one flash, then the burst | Lines break up, shrink and pop away |
+| Slash | One anticipation frame | The whole arc is there in 1–2 f, tapered at both ends | Thins from the tail and breaks into pieces |
+| Ice | Grows in steps | Stops dead, no overshoot | Shatters into shards, or holds |
+
+The last three rows are project defaults; no named teacher covered slashes, ice or wind. Debris reads best as a few hard-edged chunks, with one or two flung far beyond the rest.
 
 ## Shape language
 
