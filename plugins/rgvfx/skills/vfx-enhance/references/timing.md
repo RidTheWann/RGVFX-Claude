@@ -52,6 +52,7 @@ Start here, then scale to a user-stated duration by keeping the proportions (imp
 | aoe, not dodgeable | 30 (1.0 s) | anticipation 0–5 · impact 5–10 · dissipation 10–30 |
 | aura (loop) | 60 (2.0 s) | anticipation 0–5 · sustain 5–54 · dissipation 54–60 |
 | explosion | 45 (1.5 s) | anticipation 0–2 · impact 2–8 · dissipation 8–45 |
+| heavy skill, two bursts | 132 (4.4 s) | anticipation 0–4 · impact 4–12 (first hit) · sustain 12–72 (charge; the main release at f 54 is a second burst layer with its own `hit` event, peak held about 20 f) · dissipation 72–132 |
 | beam | 60 (2.0 s) | anticipation 0–9 (charge) · impact 9–13 · sustain 13–52 · dissipation 52–60 |
 | summon | 90 (3.0 s) | anticipation 0–20 · impact 20–28 · sustain 28–75 · dissipation 75–90 |
 | heal | 30 (1.0 s) | anticipation 0–4 · impact 4–10 · dissipation 10–30 |
@@ -61,6 +62,8 @@ Start here, then scale to a user-stated duration by keeping the proportions (imp
 | death_dissolve | 36 (1.2 s) | anticipation 0–4 · impact 4–12 · dissipation 12–36 |
 
 For a loop, `anticipation` and `dissipation` are the fade-in and fade-out around the repeating `sustain`.
+
+Measured in the owner's reference videos (Roblox showcases, 30 fps): light combo hits run 10–22 f and pop to most of their peak size in one frame; the one heavy skill ran 144 f with two bursts; no clip froze a frame for hit-stop. Use these as the target feel, and the user's numbers over both.
 
 ## Layer life at 30 fps
 

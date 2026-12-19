@@ -145,7 +145,8 @@ An anime-looking skill effect does not need a cutscene. At any tier it gets its 
 - a `glint` or a short inward gather before the hit, so the eye is already on the spot;
 - one hard-edged cel shape per moment (`references/recipes.md`) over soft support, in three tones: white core, one body colour, one dark accent;
 - stepped playback for the cel shapes, and a hit that arrives within 2 to 4 frames;
-- a `hitstop` event (kind `custom`) on the hit frame, with the freeze length in `note`: 2 to 4 frames for a normal hit, 4 to 8 for a heavy one, none where it would delay other players' input. The game freezes the animation; the spec only marks the frame;
+- an optional `hitstop` event (kind `custom`) on the hit frame, with the freeze length in `note`: 2 to 4 frames for a normal hit, 4 to 8 for a heavy one, none where it would delay other players' input. The game freezes the animation; the spec only marks the frame. The measured showcase videos freeze nothing; they get their weight from the pop and the residue;
+- a heavy skill with two bursts: a first hit early (5-10% of the length) and the main release about 40% in, as a second burst layer with its own `hit` event (template in `references/timing.md`);
 - residue that outlasts the hit (cracks, a scorch, smoke, embers).
 
 Screen effects and camera shots are the extra layer a T4 cutscene adds on top of that, never a replacement for it.
@@ -154,12 +155,15 @@ Screen effects and camera shots are the extra layer a T4 cutscene adds on top of
 
 An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effect: shots, a hit, and a release. Read "Screen, camera and events" in `references/roblox-limits.md`, then:
 
-- Write the beats first, each one or two seconds at most: *charge* (close, slow push-in, the world tinted and quiet), *release* (hard cut to a wide shot on the hit frame, impact frame, FOV punch, shake), *aftermath* (the camera holds or drifts while the residue fades). One idea per shot.
+- Write the beats first, each one or two seconds at most: *charge* (close, slow push-in, the world tinted and quiet), *release* (hard cut to a wide shot on the hit frame, impact frame, FOV punch, shake), *aftermath* (the camera holds or drifts while the residue fades). One idea per shot. Measured Roblox showcase cutscenes cut every 9-27 f (median about 19 f) and keep one long shot, the charge (about 2 s), before the hit: within the layer budget, prefer more short shots to a few long ones.
+- Put a quiet beat right before the hit, longer for a bigger hit: 3 f for a strike, up to a second of near-darkness for a finisher. The silence is what makes the hit read.
+- The signature-move world tint is a flood: one saturated hue, or black, held for seconds (`grade`). Grey is only for the few frames around the hit.
 - Put the loudest things on the same frame: the hit `event`, the impact frame, the primary layer's peak and the light. Everything before that frame is quieter than everything on it.
 - Add `events` for everything the game must do: a `hit` at the start of `impact`, an `anim` for each pose the caster needs (cast, release, recover), a `sound` for the charge and the hit. Describe each in `note`.
 - Keep the gameplay version honest: the effect must still read without the cutscene, because the shots only play when the game asks for them and other players never see them.
 - Narrow the random ranges of the cutscene's layers (spread, rotation, size, speed) so every playback matches the shots. The gameplay version keeps its variation and must still read when ten copies overlap.
 - On the hit frame, pair the impact frame with a `speed_lines` overlay: the overlay is drawn in the GUI, so it survives the white-out.
+- Impact frames come as a short cluster, not one frame: each drawing held 1-2 f, the cluster 3-5 f with at most three polarity changes (white 2 f, black 1 f, white 2 f), which stays inside the flash limit. `ink` and `ink_inverse` keep the scene's own shapes; `white` and `black` flatten it. In a cutscene the cluster does the job of hit-stop.
 - Flashes: at most three in any second, and say in the brief that players can turn screen effects off.
 - Say plainly what is not in the spec: the character animation itself, the sound files, mesh VFX (swirls, domes, shards) and motion or radial blur. Offer the closest sprite-based substitute.
 
