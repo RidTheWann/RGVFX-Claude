@@ -141,3 +141,14 @@ def test_background_run_never_uses_eevee(tmp_path):
     j = job(tmp_path, "glint", grid=2, cell_px=64, engine="BLENDER_EEVEE")
     (res,) = run_calls(tmp_path, [{"fn": "run_job", "args": [j]}])
     assert res["ok"] and res["engine"] == "CYCLES"
+
+
+def test_lightning_flickers_through_blank_cells(tmp_path):
+    """Cell 3 of a 2x2 lightning sheet is a blank flicker cell; cells 1-2 are drawn
+    (the last cell has faded out by design)."""
+    j = job(tmp_path, "lightning", grid=2, cell_px=64)
+    _, stats = run_calls(tmp_path, [
+        {"fn": "run_job", "args": [j]},
+        {"fn": "_sheet_stats", "args": [str(tmp_path / "out" / "lightning_2x2.png"), 2]}])
+    peaks = [c["max_rgb"] for c in stats["cells"]]
+    assert peaks[2] < 0.02 and min(peaks[0], peaks[1]) > 0.3, peaks

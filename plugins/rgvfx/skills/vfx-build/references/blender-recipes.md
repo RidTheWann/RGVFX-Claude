@@ -59,7 +59,7 @@ Toon and tiling elements (all rendered and inspected headless on Cycles CPU):
 | `impact_splat` | spiky cel burst | grows, hollows out to flying tips | `spikes` (16), `seed`, `hold` (1) |
 | `toon_smoke` | two-tone cel puff | grows and erodes, last frame nearly empty | `seed` |
 | `toon_fire` | three-tone cel flame | exact loop | `hold` (1; 2 = on twos) |
-| `lightning` | jagged bolt, two branches | redrawn every `hold` frames, thins out | `seed`, `hold` (2) |
+| `lightning` | jagged bolt, two branches | redrawn every `hold` frames, thins out; every fourth cell from the third is blank (flicker) | `seed`, `hold` (1), `blank` (true) |
 | `ground_crack` | cracks from the centre | spread outward, stay | `seed` |
 | `magic_circle` | rings, hexagram, rune band | draws itself round, complete at 64% | `seed` |
 | `aura_loop` | banded energy blob | exact loop | `loop_radius` (0.35) |

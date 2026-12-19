@@ -34,7 +34,7 @@ Use `mode` `OneShot`, and set the particle `Lifetime` to the time the animation 
 | `impact_splat` | spiky cel burst that hollows out to flying tips | hit impact, punch, impact-frame accent | 4-8 / 4x4 |
 | `erosion_puff` | soft noisy puff that grows and erodes | smoke, dust, fire body | 6-16 / 4x4 |
 | `toon_smoke` | hard-edged two-tone puff that erodes | cel smoke, dust kick, cloud | 8-16 / 4x4 |
-| `lightning` | jagged bolt with two branches, redrawn every two frames | lightning strike, electric arc | 8-16 / 4x4 |
+| `lightning` | jagged bolt with two branches, redrawn every frame, with a blank flicker cell every fourth cell | lightning strike, electric arc | 8-16 / 4x4 |
 | `ground_crack` | cracks that spread from the centre | ground decal under a slam | 8-16 / 4x4 |
 | `magic_circle` | double ring, hexagram, rune band; draws itself round | telegraph, summon, charge | 16 / 4x4 |
 

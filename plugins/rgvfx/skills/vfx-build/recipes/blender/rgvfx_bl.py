@@ -590,7 +590,13 @@ def _bolt(g, d, w, glow):
 
 
 def _i_lightning(g, c, x, y, r, t, tl, f):
-    seed = g.add(_on_twos(g, f, c.get("hold", 2)), float(c.get("seed", 0.0)) * 13.0)
+    # Drawn lightning is redrawn on every frame (hold 1) and flickers through
+    # blank cells: every fourth cell from the third on is left empty.
+    seed = g.add(_on_twos(g, f, c.get("hold", 1)), float(c.get("seed", 0.0)) * 13.0)
+    idx = g.sub(f, 1.0)
+    m4 = g.sub(idx, g.mul(g.floor(g.div(idx, 4.0)), 4.0))
+    shown = g.inv(g.mul(g.mul(g.step(1.5, m4), g.step(m4, 2.5)), g.step(1.5, idx))) \
+        if c.get("blank", True) else 1.0
     u = g.div(g.add(x, 0.82), 1.64)
     inside = g.mul(g.step(0.0, u), g.step(u, 1.0))
     env = g.mul(g.smooth(0.0, 0.18, u), g.smooth(0.0, 0.18, g.inv(u)))
@@ -613,7 +619,7 @@ def _i_lightning(g, c, x, y, r, t, tl, f):
         wb = g.mul(g.mul(w, 0.6), g.inv(g.clamp01(ub)))
         return g.mul(_bolt(g, g.abs(g.sub(y, db)), wb, 0.02), m)
     out = g.max(main, g.max(branch(0.30, 0.72, 0.0), branch(0.52, 0.95, 5.0)))
-    return g.mul(g.mul(out, inside), g.smooth(0.0, 0.02, amp))
+    return g.mul(g.mul(g.mul(out, inside), g.smooth(0.0, 0.02, amp)), shown)
 
 
 def _i_lightning_tile(g, c, x, y, r, t, tl, f):   # tiles in U for Beam TextureMode=Wrap
