@@ -93,7 +93,7 @@ Choose `source` per layer. Prefer the cheapest source that still reads; a T3 eff
 | `blender_flipbook` | The shape must animate, erode or tile: slash arcs, rings, puffs, bolts, cracks, runes, cel fire, scrolling beam textures | a Blender recipe from `recipes.md` |
 | `ae_flipbook` | A Blender shape that needs a hand-drawn finish (`cel_finish` with `base`), or hand-timed 2D frames | `cel_finish`, `hitspark`, `glow_grade`, `sheet_comp` |
 | `ae_texture` | A single graded still (soft glow, gradient ring) | `glow_grade`, `cel_finish`, `hitspark`, `sheet_comp` |
-| `blender_mesh` | Mesh debris, mesh slash or shock shapes (T4+; outside the v1 build scope) | none |
+| `blender_mesh` | Mesh slash, ring, dome, pillar, tornado or shard (`mesh.recipe`), played pose to pose; T3+ in anime styles | none |
 
 Routing by tier:
 

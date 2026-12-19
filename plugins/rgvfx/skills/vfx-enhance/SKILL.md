@@ -114,7 +114,7 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 - For an anime or cel look, follow "Rules for cel recipes" in that file: one hard-edged shape per moment over soft support, stepped playback, flat tones.
 - The three apps are a chain, not alternatives: Blender draws the shape, After Effects finishes it, Roblox assembles and times it. For an anime or cel effect, send the primary and at most one more hero shape through After Effects (`ae_flipbook`, `recipe` `cel_finish`, `base` the Blender recipe); the rest come straight from Blender or are native. `hitspark` draws its own star, `glow_grade` adds glow to a Blender shape, `sheet_comp` only packs a comp the user made by hand.
 - In the brief's Production section, say per texture which apps it passes through, in order.
-- `blender_mesh` layers are not built in v1 and make the spec harder to use; use sprites unless the user asks for meshes.
+- **Meshes carry the silhouette** in the anime Roblox effects users point to (crescents, rings, domes, pillars). At T3 and above in an anime or cel style, the primary slash, shock ring, dome or pillar may be a `blender_mesh` layer: `mesh.recipe` from the mesh table in `references/recipes.md`, `roblox.class` `MeshPart`, and `roblox.motion` for pose A to pose B (it appears, grows and spins, then fades). Sprites stay the support around it. A mesh costs the user one upload step in Studio, so below T3, or when the user wants the quickest build, keep the primary a sprite.
 - A `roblox_native` layer may still name a texture. `vfx-build` then renders one generic sprite for it, chosen by a keyword in the file name: `streak`/`tail`/`trail`/`shard` gives a stretched streak, `ring`/`shock`/`edge` a ring, `smoke`/`wisp`/`cloud`/`puff`/`dust` a soft puff, `star`/`sparkle`/`plus`/`flash` a four-point star, anything else a soft round glow. Name the file after the sprite you want (`spark_streak_1x1.png`), and count these under "no asset to author" in the brief.
 
 ### Stage 4 - patch
@@ -165,7 +165,7 @@ An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effe
 - On the hit frame, pair the impact frame with a `speed_lines` overlay: the overlay is drawn in the GUI, so it survives the white-out.
 - Impact frames come as a short cluster, not one frame: each drawing held 1-2 f, the cluster 3-5 f with at most three polarity changes (white 2 f, black 1 f, white 2 f), which stays inside the flash limit. `ink` and `ink_inverse` keep the scene's own shapes; `white` and `black` flatten it. In a cutscene the cluster does the job of hit-stop.
 - Flashes: at most three in any second, and say in the brief that players can turn screen effects off.
-- Say plainly what is not in the spec: the character animation itself, the sound files, mesh VFX (swirls, domes, shards) and motion or radial blur. Offer the closest sprite-based substitute.
+- Say plainly what is not in the spec: the character animation itself, the sound files, and motion or radial blur. Meshes (crescents, domes, tornadoes, shards) are available from `references/recipes.md`; anything outside that table gets the closest mesh or sprite.
 
 ## Revising an effect
 

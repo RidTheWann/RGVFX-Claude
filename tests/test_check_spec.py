@@ -25,6 +25,7 @@ EXAMPLE_NAMES = [
     "lightning_strike_t3",
     "lightning_beam_t2",
     "lightning_hitspark_t1",
+    "fire_slash_mesh_t3",
 ]
 
 

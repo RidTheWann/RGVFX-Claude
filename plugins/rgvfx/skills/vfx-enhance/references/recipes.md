@@ -66,6 +66,23 @@ One frame, `grid` `1x1`, `frames` 1.
 
 The four `tile_` and `lightning_tile` textures are the way to get moving energy on a `Beam` or `Trail`: the engine scrolls them, so no flipbook is needed.
 
+## Blender: meshes
+
+A `blender_mesh` layer names one of these in `mesh.recipe`, as a `MeshPart` with `roblox.motion`. Its texture, if any, is one image (`grid` `1x1`) drawn along U, such as `tile_streaks` or `tile_bands`; Roblox does not scroll it, so the motion does the work.
+
+| `mesh.recipe` | Shape (U runs...) | Use for | Main `params` |
+|---|---|---|---|
+| `slash_arc` | crescent, fat head and thin tail, soft tips (along the swing) | mesh slash, the primary of a T3+ anime slash | `sweep_deg` 160, `radius` 3, `width` 1 |
+| `ring` | flat ring (around) | spinning shock ring, halo | `r_in` 0.6, `r_out` 1 |
+| `ring_radial` | flat ring (inner to outer) | expanding shockwave | `r_in`, `r_out` |
+| `dome` | half sphere (base to top) | shield, nova dome, impact bubble | `radius`, `lat1_deg` 90 |
+| `spike` | cone, tip up (base to tip) | ice spike, earth pillar, burst ray | `radius` 0.35, `height` 2 |
+| `tornado` | flared, twisted tube (around) | wind spiral, charge vortex | `r_bottom`, `r_top`, `height`, `twist_turns` |
+| `helix_ribbon` | ribbon wound up an axis (along it) | aura swirl, rising spiral | `turns` 2, `width` |
+| `shard` | low-poly crystal, flat shaded | ice or glass debris | `length`, `sides`, `seed` |
+
+`roblox.motion` is pose A to pose B over the layer's `dur_f`: `scale_from` and `scale_to` (multiples of `Size`), `spin_deg` about the mesh's up axis, `fade_out` (the last part of the life that fades, 0-1) and `ease` (`out_cubic` default, `out_quint`, `linear`). A Roblox slash typically grows 2-3x while spinning 100-180° in 0.1-0.25 s, eased out; a shock ring grows 2x and fades over its second half.
+
 ## After Effects
 
 | Recipe | Does | `texture.base` |

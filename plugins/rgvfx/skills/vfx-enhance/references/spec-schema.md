@@ -57,6 +57,7 @@ All nine keys are required; `texture` may be `null`.
 | `dur_f` | int ≥ 1 | `start_f + dur_f ≤ total_f`. The layer's whole visible window: from its first particle to its last one gone, so `Lifetime.max × 30 ≤ dur_f` for a burst |
 | `blend` | enum | `additive` or `alpha` |
 | `source` | enum | `roblox_native` `blender_flipbook` `blender_mesh` `ae_flipbook` `ae_texture` |
+| `mesh` | object | Only with `blender_mesh`: `{recipe, params?}`, `recipe` from the mesh table in `recipes.md`, `params` its shape options (`sweep_deg`, `radius`, `height`...) |
 | `texture` | object or null | Required (not null) for `blender_flipbook`, `ae_flipbook`, `ae_texture`; `null` for lights and untextured layers |
 | `roblox` | object | `class`, `props`, optional `emit_count` |
 
@@ -79,6 +80,7 @@ What each recipe draws, and how the three apps share the work: `recipes.md`.
 
 | Field | Rule |
 |---|---|
+| `motion` | object | `MeshPart` only: `scale_from`, `scale_to` (0-10), `spin_deg` (±1080), `fade_out` (0-1), `ease` (`out_cubic` `out_quint` `linear`) |
 | `class` | `ParticleEmitter` `Beam` `Trail` `PointLight` `MeshPart` `CameraShake` `ScreenFx` `CameraShot` (the last three: role `camera`, no layer slot, `texture` null except a `ScreenFx` overlay) |
 | `at` | Optional, unshaped `ParticleEmitter` or `PointLight` only: `center` (default), `start` or `end` of the effect's length. Use `start` for a source flare and `end` for an end splash or impact light; with `play(..., {target = ...})` they follow the caster and the target |
 | `emit_count` | Optional int ≥ 0: particles fired once at `start_f` (one-shot layers, with `Rate: 0`) |

@@ -1,0 +1,689 @@
+{
+  "rgvfx_spec": 1,
+  "id": "fire_slash_mesh",
+  "purpose": "An anime fire sword slash whose crescent is a mesh that grows and spins through the swing, the signature hit of a melee ability.",
+  "branch": "slash",
+  "role": "payoff",
+  "element": "fire",
+  "style": "anime",
+  "tier": 3,
+  "loop": false,
+  "locked_terms": [
+    "tebasan pedang api"
+  ],
+  "timing": {
+    "fps": 30,
+    "total_f": 17,
+    "phases": [
+      {
+        "name": "anticipation",
+        "start_f": 0,
+        "end_f": 3
+      },
+      {
+        "name": "impact",
+        "start_f": 3,
+        "end_f": 8
+      },
+      {
+        "name": "dissipation",
+        "start_f": 8,
+        "end_f": 17
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFF7D6",
+    "mid": "#FF6A13",
+    "edge": "#B3200A",
+    "smoke": "#2B2220"
+  },
+  "hitbox": {
+    "shape": "arc",
+    "size_studs": [
+      5,
+      0.5,
+      5
+    ]
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "micro"
+  },
+  "layers": [
+    {
+      "id": "arc_mesh",
+      "role": "core",
+      "primary": true,
+      "start_f": 3,
+      "dur_f": 7,
+      "blend": "additive",
+      "source": "blender_mesh",
+      "mesh": {
+        "recipe": "slash_arc",
+        "params": {
+          "sweep_deg": 150,
+          "radius": 3,
+          "width": 1.1
+        }
+      },
+      "texture": {
+        "file": "arc_streaks_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "tile_streaks"
+      },
+      "roblox": {
+        "class": "MeshPart",
+        "mesh_file": "arc_mesh.fbx",
+        "props": {
+          "Size": [
+            7,
+            1.2,
+            7
+          ],
+          "Color": "#FFC23A",
+          "Material": "Neon",
+          "Transparency": 0.1,
+          "CastShadow": false
+        },
+        "motion": {
+          "scale_from": 0.7,
+          "scale_to": 1.6,
+          "spin_deg": 140,
+          "fade_out": 0.6,
+          "ease": "out_quint"
+        }
+      }
+    },
+    {
+      "id": "arc_body",
+      "role": "body",
+      "primary": false,
+      "start_f": 3,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "soft_streak_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.26,
+            0.26
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              5
+            ],
+            [
+              0.35,
+              6.4
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.1,
+              0.35
+            ],
+            [
+              0.5,
+              0.6
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFC23A"
+            ],
+            [
+              0.5,
+              "#FF6A13"
+            ],
+            [
+              1,
+              "#B3200A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 1,
+          "ZOffset": 0.2,
+          "Orientation": "FacingCamera",
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "tail",
+      "role": "trail",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "tail_fade_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "Trail",
+        "props": {
+          "Lifetime": 0.18,
+          "MinLength": 0.1,
+          "FaceCamera": true,
+          "TextureMode": "Stretch",
+          "WidthScale": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFC23A"
+            ],
+            [
+              1,
+              "#B3200A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0
+        }
+      }
+    },
+    {
+      "id": "hit_star",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 3,
+      "blend": "additive",
+      "source": "ae_flipbook",
+      "texture": {
+        "file": "hitspark_2x2.png",
+        "grid": "2x2",
+        "frames": 3,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "hitspark"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.1,
+            0.1
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              1.2
+            ],
+            [
+              0.2,
+              3.4
+            ],
+            [
+              1,
+              2.4
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              0.5,
+              "#FFF7D6"
+            ],
+            [
+              1,
+              "#FFC23A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.8,
+          "Rotation": [
+            -25,
+            25
+          ],
+          "FlipbookLayout": "Grid2x2",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "sparks",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_dot_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 12,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.15,
+            0.26
+          ],
+          "Speed": [
+            14,
+            26
+          ],
+          "SpreadAngle": [
+            25,
+            25
+          ],
+          "Size": [
+            [
+              0,
+              0.35
+            ],
+            [
+              1,
+              0.05
+            ]
+          ],
+          "Squash": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0.5
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.7,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFF7D6"
+            ],
+            [
+              0.35,
+              "#FFC23A"
+            ],
+            [
+              1,
+              "#FF6A13"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Orientation": "VelocityParallel",
+          "Drag": 0.2,
+          "Acceleration": [
+            0,
+            -30,
+            0
+          ],
+          "Rotation": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "embers",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 6,
+      "dur_f": 11,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_dot_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 8,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.25,
+            0.36
+          ],
+          "Speed": [
+            2,
+            5
+          ],
+          "SpreadAngle": [
+            60,
+            60
+          ],
+          "Size": [
+            [
+              0,
+              0.2
+            ],
+            [
+              1,
+              0.05
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.6,
+              0.3
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFC23A"
+            ],
+            [
+              1,
+              "#B3200A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Acceleration": [
+            0,
+            7,
+            0
+          ],
+          "Drag": 0.5,
+          "RotSpeed": [
+            -90,
+            90
+          ]
+        }
+      }
+    },
+    {
+      "id": "smoke",
+      "role": "smoke",
+      "primary": false,
+      "start_f": 8,
+      "dur_f": 9,
+      "blend": "alpha",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "smoke_puff_4x4.png",
+        "grid": "4x4",
+        "frames": 6,
+        "size_px": 1024,
+        "bg": "rgba",
+        "mode": "OneShot",
+        "recipe": "erosion_puff"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 5,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.22,
+            0.3
+          ],
+          "Speed": [
+            1,
+            3
+          ],
+          "SpreadAngle": [
+            40,
+            40
+          ],
+          "Size": [
+            [
+              0,
+              1.2
+            ],
+            [
+              1,
+              2.6
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.15,
+              0.6
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#2B2220"
+            ],
+            [
+              1,
+              "#2B2220"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0.5,
+          "ZOffset": -0.5,
+          "Acceleration": [
+            0,
+            3,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -30,
+            30
+          ],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "role": "light",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 4,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "PointLight",
+        "props": {
+          "Brightness": 3,
+          "Range": 14,
+          "Color": "#FFC23A",
+          "Shadows": false
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "max_emitters": 8,
+    "max_alive": 150
+  },
+  "patches": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "B01",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "BL01",
+    "AE01"
+  ],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 3,
+      "reason": "default tier for a signature ability"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": [
+        5,
+        0.5,
+        5
+      ],
+      "reason": "typical one-handed sword reach in studs"
+    },
+    {
+      "field": "style",
+      "value": "stylized_toon",
+      "reason": "most common Roblox look"
+    },
+    {
+      "field": "camera.distance",
+      "value": "third_person",
+      "reason": "default Roblox camera"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 17,
+      "reason": "0.57 s, inside the 0.3-0.6 s slash range"
+    },
+    {
+      "field": "layers[0].source",
+      "value": "blender_mesh slash_arc",
+      "reason": "anime style at T3: the crescent is a mesh so it keeps its silhouette from every camera angle; it grows 0.7x to 1.6x and spins 140° in 7 f, eased out"
+    }
+  ],
+  "acceptance": [
+    "The mesh crescent appears at f3 at 0.7x size and is near its full 1.6x by f6, spinning with the swing",
+    "Hit-spark star appears on the damage frame (f4)",
+    "The whole effect ends by 0.6 s and fades out without popping",
+    "No pure white on the body layer; peak value is reserved for the core",
+    "The crescent's outer edge reaches the 5-stud reach of the hitbox by f5",
+    "The crescent fades over its last 60% and is gone by f10"
+  ]
+}

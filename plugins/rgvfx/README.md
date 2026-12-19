@@ -75,7 +75,7 @@ A texture can pass through all three, or only the ones it needs. Without After E
 - Roblox has no true distortion or refraction; the brief will not promise it.
 - The Blender recipes are tested headless on Blender 5.3.1. The After Effects scripts are syntax-checked (ES3 parse). The generated Luau and the `play()` module are compiled and also executed against a mock of the Roblox API (instances, timing, camera, events), which does not render anything. None of it has been run inside After Effects or Studio during development. Every script returns a JSON report so problems show up immediately - please report what you see.
 - Textures for plain particles (dots, streaks, soft glows) are generic sprites rendered in Blender; swap in your own for a distinctive look.
-- Meshes (`blender_mesh` layers) are not built.
+- Meshes (`blender_mesh` layers) are exported from Blender, but uploading the FBX to Roblox is a manual step.
 - A `Trail` only draws while the effect moves.
 - Flipbooks can be disabled on low-memory phones; test on a device.
 

@@ -18,6 +18,18 @@ print(json.dumps(result))
 
 Report: `{"ok", "element", "frames", "frames_dir", "sheet": {"path", "size_px", "grid", "frames", "bg", "max_extent_fraction"}, "fits"}`. `fits` false means content is too close to the cell edge and will clip. On failure: `{"ok": false, "error": ...}`.
 
+## Meshes
+
+Each entry of `jobs.json` `meshes` is one call:
+
+```python
+import sys; sys.path.insert(0, r"<skill>/recipes/blender")
+import rgvfx_mesh, json
+print(json.dumps(rgvfx_mesh.run_mesh_job(JOB)))   # JOB = one entry of jobs.json "meshes"
+```
+
+The mesh is built from vertex and UV arrays in the scene `RGVFX_<effect_id>`, exported as FBX (Y up, triangulated, vertex colour `Col` with alpha on the soft tips) and removed again. The report gives `ok`, `file`, `verts`, `tris`, `uv_in_01` and the bounding box. Parameters a shape does not take are listed in `ignored_params`. In Studio, import with double-sided rendering on; `Size` in the spec sets the final size, so the import scale does not matter.
+
 ## Run in the background (long jobs or no MCP)
 
 ```

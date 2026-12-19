@@ -1,6 +1,6 @@
 {
   "name": "rgvfx",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Turn vague game-VFX requests into professional briefs and machine-checked specs, then build them in your own Blender, After Effects and Roblox Studio through MCP servers you install.",
   "author": {
     "name": "RidTheWann",

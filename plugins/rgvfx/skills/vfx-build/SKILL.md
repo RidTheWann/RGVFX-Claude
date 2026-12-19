@@ -60,7 +60,7 @@ Routing is by the layer's `source`:
 - `blender_flipbook` - one Blender job per texture. Run each job from `jobs.json` as one `execute_blender_code` call (`rgvfx_bl.run_job(job)`; snippet in `references/blender-recipes.md`). The reply is a JSON report; check `ok`, `fits` and the sheet path, then look at the sheet image. Jobs render in a separate scene `RGVFX_<id>` and do not touch the user's scene.
 - `ae_flipbook`, `ae_texture` - for each entry in `jobs.json` `ae`, in order: write its `cfg` to a file, run `python <skill>/scripts/render_jsx.py <recipe> --cfg <cfg.json> --out <jsx>`, then execute that one `.jsx` with the After Effects code tool. Read the returned JSON report (`created`, `updated`, `missing_effects`, `warnings`, `errors`) and check a frame before the next recipe. Details: `references/ae-recipes.md`.
 - `roblox_native` - no authored asset. If the layer names a texture, `jobs.json` contains a job marked `"basic": true` that renders a generic sprite for it in Blender; the user may swap in their own file with the same name.
-- `blender_mesh` - not built in v1; the generator skips the mesh and reports `mesh_missing`.
+- `blender_mesh` - one export per layer from `meshes` in `jobs.json`: `rgvfx_mesh.run_mesh_job(job)` writes the FBX (snippet in `references/blender-recipes.md`). Import it in Studio (Avatar > 3D Importer or Asset Manager), upload, and put its asset id in `asset_ids.json` under the FBX file name; until then the generator skips the layer and reports `mesh_missing`.
 
 Long work: a default job takes seconds. If a job could exceed the server timeout (about 180 s), run it in background Blender instead (`blender -b -P`, see `references/blender-recipes.md`) and confirm first when you expect more than about 2 minutes.
 

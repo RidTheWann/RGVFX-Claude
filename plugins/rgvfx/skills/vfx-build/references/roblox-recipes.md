@@ -26,7 +26,7 @@ The script returns (and prints) a JSON report: `{"id", "instances", "needs_textu
 
 | Warning | Meaning |
 |---|---|
-| `mesh_missing:<file>` | a `MeshPart` layer was skipped (meshes are not built in v1) |
+| `mesh_missing:<file>` | a `MeshPart` layer was skipped: its FBX has no asset id yet in `asset_ids.json` |
 | `mesh_failed:<file>` | mesh creation failed in Studio |
 | `play_source_failed:<error>` | the rig exists but `Play` could not be written; paste `recipes/roblox/RGVFXPlay.luau` into a ModuleScript named `Play` |
 

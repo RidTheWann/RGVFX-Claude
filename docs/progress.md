@@ -120,6 +120,12 @@ Notes in `research_notes/Riset master Blender AE Roblox/`: real-time VFX leads, 
 
 Checked: fast suite, slow Blender suite, Luau runtime scenarios (a shake test fails when the offset is not taken back out). Not checked in Roblox Studio: whether ColorCorrection accepts Contrast ±25000, whether Particle `Size` is the full width or half of it (a tool author measured half; the API reference says full).
 
+## Mesh layers (0.6.0)
+
+All five reference videos carry their silhouette on meshes. `blender_mesh` layers are now built: `recipes/blender/rgvfx_mesh.py` makes eight shapes (slash arc, ring, radial ring, dome, spike, tornado, helix ribbon, shard) from vertex and UV arrays and exports FBX; `spec_jobs.py` plans one export per layer; the build script creates the MeshPart from its uploaded asset, hidden, with `roblox.motion` as attributes; `Play` eases its scale and spin and fades it over the layer's life. Example: `fire_slash_mesh_t3`.
+
+Checked: every shape exports in bpy 5.3.1 with UVs in 0..1 and no degenerate faces; the runtime pose and fade run in the Luau mock (breaking the fade or the ease fails the test). Not checked: the FBX import into Studio (scale, vertex alpha, double-sided), and `CreateMeshPartAsync` from the build script.
+
 ## Unverified in the real apps
 
 - Roblox: Cylinder emitter axis on a Part; writing `ModuleScript.Source` from `execute_luau`; mesh creation calls; what the placeholder image looks like with a flipbook layout.

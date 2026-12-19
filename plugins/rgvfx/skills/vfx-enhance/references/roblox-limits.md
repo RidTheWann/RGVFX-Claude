@@ -28,7 +28,7 @@ Stage 2–5 reference. These limits are law, not suggestions: a spec that breaks
 | Soft particles (depth fade) | Raise the emitter; `ZOffset`; ground decals for floor elements |
 | Bloom control per effect | `Brightness` > 1 on the core with `LightInfluence = 0` |
 | More than 30 fps flipbooks | Fewer frames, longer holds |
-| Mesh particles | MeshPart layers tweened by script (T4+, outside v1 build scope) |
+| Mesh particles | `blender_mesh` MeshPart, pose to pose (`recipes.md`) |
 
 ## ParticleEmitter properties
 
@@ -74,7 +74,7 @@ Other classes and textures:
 - ParticleEmitter `Size` is the width of the square in studs, not a radius. A head that "equals the collision radius" peaks at `Size` ≈ 2 × radius; a ring that marks an 8-stud radius peaks at 16.
 - A PointLight that travels with a projectile: `Brightness` 1–2, `Range` 8–12, `dur_f` = the flight. Only a hit flash uses 2–4.
 - `FlipbookStartRandom`: `true` on loop layers with many particles; `false` on a single looping particle.
-- `MeshPart` props: `Size` `[x, y, z]`, `Color` (hex), `Material` (enum name, usually `Neon` or `ForceField`), `Transparency`, `Reflectance`, `CastShadow` (false). The mesh file is `texture.file`.
+- `MeshPart` props: `Size` `[x, y, z]`, `Color` (hex), `Material` (enum name, usually `Neon` or `ForceField`), `Transparency`, `Reflectance`, `CastShadow` (false). Mesh file: `roblox.mesh_file` (default `<layer id>.fbx`).
 - `CameraShake` takes no props (`"props": {}`); strength is `camera.shake`, and the layer's `start_f` is when it fires.
 - Beam and Trail textures are one horizontal strip, not a flipbook: `grid` `1x1`, `frames` 1, source `roblox_native`, drawn to tile left-to-right. Use `TextureMode` `Wrap` with `TextureLength` in studs to repeat it, `Stretch` to span it once; `TextureSpeed` scrolls a Beam.
 
