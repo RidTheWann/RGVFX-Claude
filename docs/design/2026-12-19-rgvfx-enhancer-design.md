@@ -1,179 +1,171 @@
-# RGVFX — Rancangan VFX Prompt Enhancer (premium)
+# RGVFX — Premium VFX Prompt Enhancer: Design
 
-Tanggal: 2026-12-19 · Status: keputusan user sudah masuk, menunggu persetujuan akhir
-Sumber riset: `docs/research/` (4 file, ~29 ribu kata, bersumber)
+Date: 2026-12-19 · Status: approved by the user
+Research sources: `docs/research/` (4 files, ~29k words, cited)
 
 ---
 
-## 1. Maksud & alasan
+## 1. Intent and why
 
-RGVFX adalah **plugin Claude Code** (didistribusikan lewat marketplace plugin; repo ini sekaligus marketplace-nya) yang membantu user **membuat efek VFX game**. User menulis permintaan pendek dan kabur ("tebasan pedang api", "aura heal"), lalu skill:
+RGVFX is a **Claude Code plugin** (distributed through a plugin marketplace; this repository is also the marketplace) that helps users **create game VFX**. The user writes a short, vague request ("fire sword slash", "heal aura", in any language), and the plugin:
 
-1. **Meng-enhance** permintaan itu menjadi spesifikasi VFX setara buatan artis VFX senior, sehingga hasil akhirnya **lebih maksimal dari yang user tulis**, tanpa menggeser maksud user.
-2. **Membangun** efeknya lewat MCP di aplikasi milik user: **Blender** (simulasi, mesh, flipbook), **After Effects** (efek 2D stylized, glow, perakitan sprite sheet), dan **Roblox Studio** (rig ParticleEmitter/Beam/Trail + modul playback).
+1. **Enhances** it into a VFX specification on par with a senior VFX artist's, so the final result is **better than what the user wrote**, without shifting the user's intent.
+2. **Builds** the effect through MCP in the user's own applications: **Blender** (simulation, meshes, flipbooks), **After Effects** (stylized 2D effects, glow, sprite-sheet assembly), and **Roblox Studio** (ParticleEmitter/Beam/Trail rig + playback module).
 
-Prasyarat user: Claude Code berjalan **di mesin yang sama** dengan Blender, After Effects, dan Roblox Studio, ketiganya tersambung via MCP. Serah-terima file antar-app lewat folder lokal bergantung pada hal ini; claude.ai versi web bukan target. Roblox (MCP bawaan Studio) dan Blender sudah matang; MCP After Effects masih komunitas dan belum sempurna, jadi skill harus menutup kekurangannya.
+Prerequisite: Claude Code runs **on the same machine** as Blender, After Effects and Roblox Studio, all three connected via MCP. Cross-app file handoff through a local folder depends on this; claude.ai on the web is not a target. The Roblox (built into Studio) and Blender MCP servers are mature; After Effects MCP servers are community-made and imperfect, so the plugin must compensate for their gaps.
 
-Desain enhancer meniru prinsip `enhance_prompt` ForgeGUI yang sudah dibedah — **edit minimal, deteksi niat → cabang, isi terpisah dari gaya, tambalan untuk kegagalan yang diketahui** — lalu dinaikkan kelasnya dengan pengetahuan VFX profesional (Riot/realtimevfx/VFX Apprentice/dokumen Roblox).
+The enhancer copies the principles of ForgeGUI's `enhance_prompt`, which was dissected earlier — **minimal edits, intent detection → branches, content separated from style, patches for known failures** — and raises the bar with professional VFX knowledge (Riot, realtimevfx, VFX Apprentice, Roblox docs).
 
-## 2. Tujuan, non-tujuan, anti-tujuan
+## 2. Goals, non-goals, anti-goals
 
-**Tujuan**
-- Dari 1 kalimat user, hasilkan spesifikasi lengkap: cabang efek, fase, susunan layer, timing (frame @30fps), palet, bentuk, tier intensitas, budget performa, rute produksi per layer, dan tambalan.
-- Hasil terasa "premium": hierarki jelas, timing tajam, terbaca di gameplay — bukan sekadar menumpuk layer.
-- Transparan: setiap nilai yang **ditebak** skill ditandai, sehingga user bisa mengoreksi satu baris tanpa mengulang semuanya.
-- Konsisten antar-efek dalam satu game (profil gaya proyek yang dipakai ulang).
-- Tetap berguna walau salah satu MCP tidak tersambung (fallback ke skrip yang dijalankan user).
+**Goals**
+- From one sentence, produce a complete spec: effect branch, phases, layer anatomy, timing (frames @30 fps), palette, shape, intensity tier, performance budget, per-layer production route, and patches.
+- The result feels "premium": clear hierarchy, sharp timing, readable in gameplay — not just more layers.
+- Transparent: every value the skill **guessed** is marked, so the user can correct one line without redoing everything.
+- Consistent across the effects of one game (a reusable project style profile).
+- Still useful when one MCP server is not connected (fallback to scripts the user runs).
 
-**Non-tujuan (v1)**
-- Unity/Unreal (hanya catatan; target v1 = Roblox).
-- Integrasi ke gameplay: replikasi client/server, menempel ke karakter/Tool, dipicu kode combat, membaca hitbox asli. v1 hanya membuat rig + `play()` untuk pratinjau dan dipakai developer di kodenya sendiri.
-- Build otomatis untuk cabang/tier di luar cakupan v1 (lihat §6): enhancer tetap menghasilkan brief + spec lengkap untuk semuanya.
-- Generate karakter/model 3D umum, musik, SFX.
-- Menjalankan After Effects di cloud / container (AE hanya Windows/macOS, di mesin user).
+**Non-goals (v1)**
+- Unity/Unreal (notes only; the v1 target is Roblox).
+- Gameplay integration: client/server replication, attaching to characters/Tools, triggering from combat code, reading the real hitbox. v1 builds the rig + `play()` for previewing and for developers to call from their own code.
+- Automatic builds for branches/tiers outside the v1 scope (see §6): the enhancer still produces a complete brief + spec for all of them.
+- Generating general characters/3D models, music, SFX.
+- Running After Effects in the cloud or a container (AE is Windows/macOS only, on the user's machine).
 
-**Anti-tujuan (gagal walau "jalan")**
-- Enhancer mengubah maksud user (minta api → keluar es; minta simpel → jadi ledakan sinematik).
-- Efek terlalu panjang, terlalu ramai, atau tidak terbaca ("kalau terasa panjang, berarti terlalu panjang").
-- Menjanjikan hal yang Roblox tidak bisa (mis. distorsi/refraksi sungguhan).
-- Upload aset ke Roblox, mengaktifkan eksekusi skrip, atau render panjang **tanpa konfirmasi user**.
+**Anti-goals (failure even if it "works")**
+- The enhancer changes the user's intent (asked for fire → got ice; asked for simple → got a cinematic explosion).
+- Effects that are too long, too busy, or unreadable ("if your FX feel long, they're way too long").
+- Promising what Roblox cannot do (e.g. true distortion/refraction).
+- Uploading assets to Roblox, enabling script execution, or running long renders **without user confirmation**.
 
-## 3. Batasan (dari riset, sudah diverifikasi)
+## 3. Constraints (from research, verified)
 
-- **Roblox**: flipbook ≤30 fps, layout Grid2x2/4x4/8x8/Custom, tekstur praktis ≤1024², ukuran tekstur harus kelipatan pas grid, Lifetime ≤20 s, Rate ≤400/s desktop & ≤100/s mobile, Number/ColorSequence ≤20 keypoint, `LightEmission=1` = additive, `LightInfluence` default 0 via `Instance.new`, skrip butuh **image ID bukan decal ID**, flipbook dimatikan di perangkat low-memory, tidak ada distorsi sungguhan.
-- **Blender**: target minimum 5.2 LTS, terbaru 5.3. API 5.x berubah (`scene.node_tree` dihapus, `compositing_node_group`, GN modifier `mod.properties`, `media_type` sebelum `file_format`) — sudah dicek di Blender 5.3.1. Untuk tekstur game render dengan view transform **Standard**, bukan AgX. MCP timeout 180 s (komunitas) / 300 s (Lab) → render panjang harus di Blender background.
-- **After Effects**: otomasi via ExtendScript (ES3); efek dipanggil via **matchName** (tahan locale); format output tidak bisa diset penuh via skrip → butuh template output module (PNG RGBA Straight); tidak ada MCP resmi Adobe.
-- **MCP**: tidak ada transfer file antar-MCP → semua serah-terima lewat folder lokal bersama. Ketiga MCP = eksekusi kode bebas → wajib titik konfirmasi.
+- **Roblox**: flipbook ≤30 fps; layouts Grid2x2/4x4/8x8/Custom; practical texture size ≤1024², an exact multiple of the grid; Lifetime ≤20 s; Rate ≤400/s desktop and ≤100/s mobile; Number/ColorSequence ≤20 keypoints; `LightEmission=1` = additive; `LightInfluence` defaults to 0 via `Instance.new`; scripts need the **image ID, not the decal ID**; flipbooks are disabled on low-memory devices; no true distortion.
+- **Blender**: minimum 5.2 LTS, latest 5.3. The 5.x API changed (`scene.node_tree` removed, `compositing_node_group`, GN modifier `mod.properties`, `media_type` before `file_format`) — checked against Blender 5.3.1. Render game textures with the **Standard** view transform, not AgX. MCP timeouts are 180 s (community) / 300 s (Lab), so long renders must run in a background Blender.
+- **After Effects**: automation via ExtendScript (ES3); effects addressed by **matchName** (locale-safe); output format cannot be fully set by script, so an output-module template (PNG RGBA Straight) is needed; there is no official Adobe MCP server.
+- **MCP**: no file transfer between MCP servers, so all handoff goes through a shared local folder. All three servers execute arbitrary code, so confirmation points are mandatory.
 
-## 4. Pendekatan yang dipertimbangkan
+## 4. Approaches considered
 
-| | Pendekatan | Untung | Rugi |
+| | Approach | Pros | Cons |
 |---|---|---|---|
-| **A** | Satu skill besar (enhance + build) | Sederhana, satu pintu | SKILL.md gemuk; user tanpa MCP lengkap tidak bisa pakai sebagian; pemicu (trigger) kabur |
-| **B** ⭐ | **Satu plugin, dua skill**: `vfx-enhance` (berdiri sendiri) + `vfx-build` (butuh MCP), berbagi folder referensi | Enhancer bisa dipakai siapa saja (bahkan hanya untuk brief); build terpisah dan bisa dites per-app; progressive disclosure rapi | Dua deskripsi skill harus dijaga agar tidak tumpang tindih |
-| C | Enhancer sebagai layanan/LLM eksternal (seperti ForgeGUI) | Mirip ForgeGUI | Butuh hosting & biaya API; tidak perlu karena skill sudah berjalan di dalam Claude |
+| **A** | One large skill (enhance + build) | Simple, one entry point | Fat SKILL.md; users without every MCP server can't use part of it; fuzzy triggering |
+| **B** ⭐ | **One plugin, two skills**: `vfx-enhance` (standalone) + `vfx-build` (needs MCP) | Anyone can use the enhancer (even just for briefs); build is separate and testable per app; clean progressive disclosure | The two skill descriptions must not overlap |
+| C | Enhancer as an external service/LLM call (like ForgeGUI) | Mirrors ForgeGUI | Needs hosting and API costs; unnecessary because the skill already runs inside Claude |
 
-**Dipilih user: B.**
+**Chosen by the user: B.**
 
-## 5. Desain enhancer (`vfx-enhance`)
+## 5. Enhancer design (`vfx-enhance`)
 
-### 5.1 Pipeline 6 tahap (satu kali jalan di dalam Claude)
+### 5.1 Six-stage pipeline (one run inside Claude)
 
-ForgeGUI mengklaim "3-pass" tapi sebenarnya 1 call. RGVFX benar-benar menjalankan tahapan berikut secara berurutan dan tahap terakhir adalah pemeriksaan nyata.
+ForgeGUI claims "3 passes" but makes one call. RGVFX runs these stages in order, and the last stage is a real check.
 
-| # | Tahap | Isi | Padanan ForgeGUI |
+| # | Stage | Content | ForgeGUI equivalent |
 |---|---|---|---|
-| 0 | **Kunci kata user** | Ambil kata benda & sifat user apa adanya ("pedang", "api", "gagang emas") → *locked terms*, tidak boleh hilang/berganti makna. Terima input bahasa apa pun. | Edit minimal |
-| 1 | **Klasifikasi** | Cabang (12: slash, projectile, AoE, aura, explosion, beam, summon/portal, heal/pickup, ambience, UI/screen, hit-spark, death/dissolve), peran gameplay (telegraph/payoff/state/feedback/ambience), elemen, tier T1–T5, gaya, loop vs one-shot. | Deteksi teks / mode icon-thumbnail |
-| 2 | **Ekspansi** | Fase (telegraph → anticipation → impact → sustain → dissipation), anatomi layer sesuai cabang+tier, timing dalam frame @30fps, palet gradien elemen, bahasa bentuk, karakter gerak, variasi 3-3-3. | Penambahan material/detail |
-| 3 | **Rute produksi** | Per layer: `roblox_native` (partikel + tekstur dasar), `blender_flipbook`, `blender_mesh`, `ae_flipbook`, `ae_texture`. Disesuaikan dengan MCP yang tersambung. | Routing `type` |
-| 4 | **Tambalan** | Tambalan universal + per-cabang + per-platform Roblox + per-tool (Blender/AE). Diambil dari ~70 failure mode hasil riset. | `no text` + aturan per mode |
-| 5 | **Swa-periksa** | Rubrik wajib lolos: satu primary saja; impact ≤25% umur; durasi dalam rentang cabang; budget dalam tier; hitbox = visual; tidak ada janji distorsi; setiap tebakan ditandai; kata terkunci masih ada. Gagal → perbaiki sebelum ditampilkan. | (diklaim ForgeGUI, tidak nyata) |
+| 0 | **Lock the user's words** | Take the user's nouns and adjectives verbatim ("sword", "fire", "gold hilt") → *locked terms* that must not disappear or change meaning. Accept input in any language. | Minimal edits |
+| 1 | **Classify** | Branch (12: slash, projectile, AoE, aura, explosion, beam, summon/portal, heal/pickup, ambience, UI/screen, hit-spark, death/dissolve), gameplay role (telegraph/payoff/state/feedback/ambience), element, tier T1–T5, style, loop vs one-shot. | Text detection / icon-vs-thumbnail mode |
+| 2 | **Expand** | Phases (telegraph → anticipation → impact → sustain → dissipation), layer anatomy per branch + tier, timing in frames @30 fps, element gradient palette, shape language, motion character, 3-3-3 variation. | Material/detail additions |
+| 3 | **Route production** | Per layer: `roblox_native` (particles + basic textures), `blender_flipbook`, `blender_mesh`, `ae_flipbook`, `ae_texture`. Adjusted to the connected MCP servers. | `type` routing |
+| 4 | **Patch** | Universal + per-branch + Roblox platform + per-tool (Blender/AE) patches, drawn from the ~70 failure modes in the research. | `no text` + per-mode rules |
+| 5 | **Self-check** | Mandatory rubric: exactly one primary; impact within 25% of the lifetime; duration within the branch range; budget within the tier; hitbox = visual; no distortion promised; every guess marked; locked terms still present. On failure, fix before showing. | (claimed by ForgeGUI, not real) |
 
-### 5.2 Aturan inti (prinsip "premium")
+### 5.2 Core rules (the "premium" principles)
 
-1. **Maksud user menang.** Kata terkunci tidak boleh hilang; elemen/cabang yang disebut user tidak boleh diganti. Kalau user menyebut angka (durasi, warna, ukuran), angka itu dipakai.
-2. **Tambah hanya yang hilang**, dan tandai setiap tambahan sebagai *default* beserta alasannya.
-3. **Keterbacaan di atas tontonan.** Perhatian efek sebanding dengan pentingnya; satu primary, sisanya secondary yang lebih redup/blur/transparan.
-4. **Premium = timing dulu, baru layer.** Urutan peningkatan: pertajam timing → gerak sekunder → grounding (decal, debris, light) → flipbook custom → reaksi layar/kamera (T4+) → struktur multi-tahap (T5).
-5. **Isi terpisah dari gaya.** Gaya berasal dari *profil gaya proyek* (lihat 5.5), bukan dikarang per efek.
-6. **Batas platform adalah hukum**, bukan saran (tabel §3).
-7. **Paling banyak satu pertanyaan**, dan hanya jika jawabannya mengubah cabang atau untuk tier T4+. Selain itu jalan dengan default.
+1. **The user's intent wins.** Locked terms must not disappear; an element/branch the user named must not be replaced. Numbers the user gives (duration, color, size) are used as given.
+2. **Add only what is missing**, and mark every addition as a *default* with its reason.
+3. **Readability over spectacle.** Attention matches importance; one primary, the rest are dimmer/blurrier/more transparent secondaries.
+4. **Premium = timing first, then layers.** Upgrade order: sharpen timing → secondary motion → grounding (decal, debris, light) → custom flipbooks → screen/camera response (T4+) → multi-stage structure (T5).
+5. **Content separate from style.** Style comes from the *project style profile* (§5.5), not invented per effect.
+6. **Platform limits are law**, not suggestions (§3).
+7. **At most one question**, and only if the answer changes the branch, or for tier T4+. Otherwise proceed with defaults.
 
-### 5.3 Tier intensitas (pengungkit "premium")
+### 5.3 Intensity tiers (the "premium" lever)
 
-| Tier | Contoh | Layer | Tambahan | Budget Roblox |
+| Tier | Example | Layers | Additions | Roblox budget |
 |---|---|---|---|---|
-| T1 Common | serangan dasar | 2–3 | – | ≤3 emitter, ≤40 partikel hidup |
-| T2 Uncommon | skill standar | 4–5 | glow, spark ber-drag, asap, gradien | ≤5, ≤80 |
-| T3 Rare (**default**) | skill khas | 6–8 | shockwave, decal, light flash, flipbook, timing bertahap 2–3 f | ≤8 + 1 light, ≤150 |
-| T4 Epic | ultimate, boss | 9–14 | fase charge, debris mesh, gerak sekunder, sub-burst, layar | ≤12 + 2 light, ≤250, fallback mobile |
-| T5 Legendary | finisher sinematik | 15–20+ | intro→klimaks→outro, flipbook dari sim Blender, reaksi lingkungan, koreografi kamera | LOD eksplisit |
+| T1 Common | basic attack | 2–3 | – | ≤3 emitters, ≤40 particles alive |
+| T2 Uncommon | standard skill | 4–5 | glow, sparks with drag, smoke, gradient | ≤5, ≤80 |
+| T3 Rare (**default**) | signature skill | 6–8 | shockwave, decal, light flash, flipbook, 2–3 f staggered timing | ≤8 + 1 light, ≤150 |
+| T4 Epic | ultimate, boss | 9–14 | charge phase, mesh debris, secondary motion, sub-bursts, screen FX | ≤12 + 2 lights, ≤250, mobile fallback |
+| T5 Legendary | cinematic finisher | 15–20+ | intro → climax → outro, flipbooks from Blender sims, environment reaction, camera choreography | explicit LOD |
 
-Kata kunci → tier: "simple/basic" → T1–T2; tanpa keterangan → T3; "ultimate/boss/epic" → T4; "legendary/cinematic/finisher" → T5.
+Keywords → tier: "simple/basic" → T1–T2; unspecified → T3; "ultimate/boss/epic" → T4; "legendary/cinematic/finisher" → T5.
 
-### 5.4 Output enhancer
+### 5.4 Enhancer output
 
-Dua bentuk sekaligus:
+Two forms at once:
 
-**(a) VFX Brief** — kartu ringkas untuk manusia, dalam **bahasa user**:
-- satu kalimat tujuan; cabang · tier · durasi · loop/one-shot
-- garis waktu fase (frame)
-- tabel layer (peran, blend, sumber produksi, warna)
-- palet, bentuk, catatan keterbacaan
-- daftar tambalan yang dipasang
-- **"Yang saya tebak"**: daftar default + alasan, siap dikoreksi
+**(a) VFX Brief** — a compact card for humans, written in the **user's language** at runtime:
+- one-sentence purpose; branch · tier · duration · loop/one-shot
+- phase timeline (frames)
+- layer table (role, blend, production source, color)
+- palette, shape, readability notes
+- list of patches applied
+- **"What I assumed"**: defaults + reasons, ready to be corrected
 
-**(b) `spec.json`** — kontrak mesin untuk tahap build (bahasa Inggris, skema tetap):
-```
-id, purpose, branch, sub_phases, gameplay{role, hitbox, importance{caster,ally,enemy}},
-look{element, style, shape_language, palette{core,mid,edge,smoke}, value_structure},
-tier, timing{fps:30, total_s, phases[{name,start_f,end_f}], easing},
-camera{distance, screen_fx}, budget{devices, max_emitters, max_alive, textures},
-layers[{id, role, phase, start_f, dur_f, blend, source, texture{grid,frames,loop,bg}, roblox{class, props}}],
-patches[], assumptions[{field, value, reason}], locked_terms[], acceptance[]
-```
+**(b) `spec.json`** — the machine contract for the build stage (English, fixed schema; exact fields in the implementation plan and `references/spec-schema.md`).
 
-### 5.5 Profil gaya proyek (padanan `style_brief` ForgeGUI)
+### 5.5 Project style profile (equivalent of ForgeGUI's `style_brief`)
 
-File `RGVFX/style.json` di folder proyek user: gaya (toon/anime/semi-real/pixel), palet faksi/tim, aturan bentuk, kepadatan noise, ketebalan outline, referensi. Dibuat sekali (ditanyakan saat efek pertama atau di-infer lalu dikonfirmasi), lalu **dipakai ulang di semua efek** → efek-efek dalam satu game terasa satu keluarga. Gaya profil boleh dikalahkan oleh kata user yang eksplisit.
+File `RGVFX/style.json` in the user's project folder: style (toon/anime/semi-real/pixel), faction/team palettes, shape rules, noise density, outline weight, references. Created once (asked on the first effect, or inferred and then confirmed), then **reused by every effect**, so a game's effects feel like one family. Explicit user words override the profile.
 
-### 5.6 Contoh (ilustrasi target kualitas)
+### 5.6 Example (target quality)
 
-Input: `tebasan pedang api`
+Input: `tebasan pedang api` (Indonesian for "fire sword slash")
 
-- Cabang: **slash** · peran: payoff · elemen: fire · tier: **T3** (default) · one-shot · total **0.55 s** (17 f @30fps)
-- Fase: anticipation f0–2 (kilau kecil di bilah) → arc f3–8 (tepi depan paling terang) → hit-spark f4–6 (sinkron frame damage) → dissipation f8–17 (bara naik, asap tipis)
-- Layer: arc core (additive, flipbook Blender 4×4) · arc body/soft (additive) · ekor memudar · hit-spark star (1–3 f) · spark ber-drag (VelocityParallel) · bara melayang · asap tipis gelap (alpha, latar kontras) · light flash (PointLight 0.15 s) · micro shake
-- Palet: `#FFF7D6 → #FFC23A → #FF6A13 → #B3200A`, asap `#2B2220`
-- Tambalan: arc mengikuti jalur ayunan & hitbox; impact ≤25% umur; jangan putih 100% di body; tekstur grayscale diwarnai ColorSequence; render di latar hitam untuk additive; flipbook 1024², ≤30 fps; fallback 1 frame untuk mobile
-- Yang saya tebak: tier T3, ukuran arc 5 stud, gaya toon, kamera orang-ketiga — koreksi kapan saja
+- Branch: **slash** · role: payoff · element: fire · tier: **T3** (default) · one-shot · total **0.55 s** (17 f @30 fps)
+- Phases: anticipation f0–2 (small glint on the blade) → arc f3–8 (leading edge brightest) → hit-spark f4–6 (synced to the damage frame) → dissipation f8–17 (rising embers, thin smoke)
+- Layers: arc core (additive, Blender 4×4 flipbook) · arc soft body (additive) · fading tail · hit-spark star (1–3 f) · sparks with drag (VelocityParallel) · drifting embers · thin dark smoke (alpha, contrast backing) · light flash (PointLight 0.15 s) · micro camera shake
+- Palette: `#FFF7D6 → #FFC23A → #FF6A13 → #B3200A`, smoke `#2B2220`
+- Patches: arc follows the swing path and hitbox; impact within 25% of the lifetime; no 100% white in the body; grayscale textures tinted by ColorSequence; render on black for additive; 1024² flipbook, ≤30 fps; single-frame fallback for mobile
+- What I assumed: tier T3, arc size 5 studs, toon style, third-person camera — correct anytime
 
-## 6. Desain build (`vfx-build`) — ringkas
+## 6. Build design (`vfx-build`) — summary
 
-**Cakupan build v1 (dipilih user):** cabang **slash, projectile, AoE, aura, hit-spark** pada tier **T1–T3**. Cabang lain dan tier T4–T5 berhenti di brief + `spec.json` (skill menyatakannya dengan jelas dan menawarkan membangun bagian yang masuk cakupan).
+**v1 build scope (chosen by the user):** branches **slash, projectile, AoE, aura, hit-spark** at tiers **T1–T3**. Other branches and tiers T4–T5 stop at brief + `spec.json` (the skill says so clearly and offers to build the in-scope parts).
 
-**Hasil di Roblox (dipilih user):** rig di `ReplicatedStorage/RGVFX/<Efek>` + ModuleScript `play(template, cframe, parent)` untuk pratinjau di Studio dan dipanggil developer dari kodenya sendiri. Hitbox dan frame damage di spec menjadi **panduan ukuran/timing** untuk developer, bukan disambungkan otomatis.
+**Roblox output (chosen by the user):** a rig at `ReplicatedStorage/RGVFX/<Effect>` + ModuleScript `play(template, cframe, parent)` for previewing in Studio and calling from the developer's own code. Hitbox and damage frame in the spec are **size/timing guidance** for the developer, not wired automatically.
 
-- **Deteksi MCP** berdasarkan nama tool (Roblox: `execute_luau`; Blender: `execute_blender_code`; AE: `run_jsx` / `ae_do` / `execute-script`), termasuk mencari tool yang tertunda (deferred) sebelum menyimpulkan tidak ada.
-- **Kontrak kemampuan**: C1 eksekusi kode, C2 baca state, C3 lihat hasil (screenshot/render frame), C4 render panjang di background, C5 impor frame, C6 upload tekstur, C7 simpan. Minimum per app: C1 + C3.
-- **Urutan**: Blender (sim/mesh → render PNG/EXR → flipbook) → AE (komposit, glow, sheet comp → PNG RGBA Straight) → Roblox (upload setelah konfirmasi → `execute_luau` membangun rig di `ReplicatedStorage/RGVFX/<Efek>` + modul `play()` → `screen_capture` untuk verifikasi).
-- **Skrip berpotongan & idempoten**: satu urusan per potongan, cari-atau-buat dengan tag `RGVFX_<id>_<role>`, input eksplisit di atas, kembalikan payload verifikasi, baca balik state, cek visual di frame kunci.
-- **Kekurangan MCP AE ditutup** dengan: satu tool "jalankan ExtendScript" + `.jsx` per langkah; probe efek pihak ketiga dan fallback ke efek bawaan; `saveFrameToPng` untuk cek visual; mode serah-terima `.jsx` + laporan JSON bila tak ada tool eksekusi.
-- **Folder serah-terima**: `<root>/RGVFX/<efek>/{spec.json, blender/, ae/, roblox/}`.
-- **Titik konfirmasi**: sebelum tulis pertama di tiap app (simpan salinan), sebelum upload ke Roblox (permanen), sebelum mengaktifkan eksekusi skrip AE, sebelum render panjang.
-- **Fallback per app**: tool khusus → tool eksekusi umum → minta user mengaktifkan → serahkan skrip untuk dijalankan manual.
+- **MCP detection** by tool name (Roblox: `execute_luau`; Blender: `execute_blender_code`; AE: `run_jsx` / `ae_do` / `execute-script`), including a search of deferred tools before concluding a server is missing.
+- **Capability contract**: C1 execute code, C2 read state, C3 see result (screenshot/render frame), C4 long background render, C5 import frames, C6 upload texture, C7 save. Minimum per app: C1 + C3.
+- **Order**: Blender (sim/mesh → PNG/EXR render → flipbook) → AE (composite, glow, sheet comp → PNG RGBA Straight) → Roblox (upload after confirmation → `execute_luau` builds the rig at `ReplicatedStorage/RGVFX/<Effect>` + `play()` module → `screen_capture` to verify).
+- **Chunked, idempotent scripts**: one concern per chunk, find-or-create by tag `RGVFX_<id>_<role>`, explicit inputs at the top, a verification payload returned, state read back, visual check at key frames.
+- **AE MCP gaps covered** by: one "run ExtendScript" tool + one `.jsx` per step; probing third-party effects with fallback to native effects; `saveFrameToPng` for visual checks; `.jsx` + JSON-report handoff mode when no execution tool exists.
+- **Handoff folder**: `<root>/RGVFX/<effect>/{spec.json, blender/, ae/, roblox/}`.
+- **Confirmation points**: before the first write in each app (save a copy), before Roblox upload (permanent), before enabling AE script execution, before long renders.
+- **Per-app fallback**: dedicated tool → generic execution tool → ask the user to enable it → hand over a script to run manually.
 
-## 7. Struktur paket
+## 7. Package structure
 
 ```
-.claude-plugin/marketplace.json          # repo ini sebagai marketplace
+.claude-plugin/marketplace.json          # this repo as a marketplace
 plugins/rgvfx/
   .claude-plugin/plugin.json
   skills/vfx-enhance/
-    SKILL.md                             # pipeline 6 tahap + aturan inti (ramping)
-    references/ taxonomy.md  timing.md  elements.md  tiers.md
-                patches.md  roblox-limits.md  spec-schema.md  examples.md
+    SKILL.md                             # 6-stage pipeline + core rules (lean)
+    references/  taxonomy, timing, elements, tiers, patches, roblox-limits, spec-schema, examples, style-profile
+    scripts/     rgvfx_rules.py, check_spec.py, examples/
   skills/vfx-build/
-    SKILL.md                             # deteksi MCP, urutan, konfirmasi, fallback
-    references/ mcp-contract.md  blender-recipes.md  ae-recipes.md
-                roblox-recipes.md  handoff.md
-    scripts/    (potongan bpy, .jsx, modul Luau, pack_sheet)
-docs/research/                           # sumber, tidak ikut dikirim
+    SKILL.md                             # MCP detection, order, confirmations, fallback
+    references/  mcp-contract, handoff, blender-recipes, ae-recipes, roblox-recipes
+    scripts/     spec_to_luau.py, render_jsx.py
+    recipes/     blender/, ae/, roblox/
+docs/research/                           # sources, not shipped
 ```
 
-SKILL.md dibuat ramping; detail dimuat bertahap dari `references/` sesuai cabang yang terdeteksi.
+SKILL.md files stay lean; details load progressively from `references/` according to the detected branch.
 
-## 8. Verifikasi
+## 8. Verification
 
-- **Set evaluasi enhancer**: ±20 permintaan (Indonesia + Inggris; kabur → detail; tiap cabang; tiap tier; kasus jebakan seperti "aura api tapi simpel", "tebasan es dengan durasi 2 detik") dinilai dengan rubrik tahap 5 + "kata terkunci utuh" + "tidak menggeser maksud".
-- **Resep Blender** dites nyata di container ini (Blender 5.3.1 headless sudah terpasang, Cycles & EEVEE jalan).
-- **Resep AE & Roblox** tidak bisa dites di container → dites user di mesin sendiri; skrip wajib mengembalikan laporan verifikasi.
+- **Enhancer eval set**: ~20 requests (Indonesian + English; vague → detailed; every branch; every tier; trap cases such as "fire aura but simple", "ice slash lasting 2 seconds") scored with the stage-5 rubric + "locked terms intact" + "intent not shifted".
+- **Blender recipes** tested for real in this container (Blender 5.3.1 headless installed; Cycles and EEVEE work).
+- **AE and Roblox recipes** cannot run in the container; the user tests them on their machine, and every script must return a verification report.
 
-## 9. Diputuskan oleh user vs diserahkan ke builder
+## 9. Decided by the user vs left to the builder
 
-**Sudah diputuskan user**: target Roblox; tiga app via MCP; enhancer harus memberi hasil lebih maksimal dari permintaan; paket = plugin Claude Code; Roblox v1 = rig + `play()` saja; cakupan build v1 = slash/projectile/AoE/aura/hit-spark T1–T3; pendekatan B (dua skill).
+**Decided by the user**: Roblox target; three apps via MCP; the enhancer must deliver more than the request; packaging = Claude Code plugin; Roblox v1 = rig + `play()` only; v1 build scope = slash/projectile/AoE/aura/hit-spark at T1–T3; approach B (two skills); **all documentation in English**.
 
-**Keputusan saya (bisa dikoreksi)**: tier default T3; bahasa brief mengikuti user, spec dalam bahasa Inggris; maksimal satu pertanyaan klarifikasi; gaya default toon/stylized untuk Roblox; profil gaya proyek.
+**My calls (correctable)**: default tier T3; the runtime brief follows the user's language while `spec.json` is English; at most one clarifying question; default stylized/toon style for Roblox; project style profile.
 
-**Diserahkan ke builder**: isi tepat file referensi (dipadatkan dari riset); nama tool persis yang dicocokkan; detail skrip per app; format marketplace.json sesuai dokumentasi plugin Claude Code terbaru.
+**Left to the builder**: exact reference-file content (condensed from research); exact tool names matched; per-app script details; marketplace.json format per the current Claude Code plugin docs.

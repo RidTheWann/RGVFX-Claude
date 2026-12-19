@@ -20,7 +20,7 @@
 - v1 build scope: branches `slash, projectile, aoe, aura, hit_spark`, tiers 1–3. Everything else stops at brief + spec.
 - Roblox output = rig under `ReplicatedStorage/RGVFX/<id>` + ModuleScript `ReplicatedStorage/RGVFX/Play` with `play(template, cframe, parent?)`. No gameplay wiring.
 - Confirmation required before: first write in each app, Roblox upload, enabling AE eval/JSX, renders > ~2 min, deleting outside the handoff folder.
-- Brief in the user's language; `spec.json`, file names and code in English.
+- **All documentation is English** (SKILL.md files, references, READMEs, docs, code comments). Only the runtime VFX Brief the skill writes for a user follows that user's language; `spec.json`, file names and code are English.
 - Commit messages end with the session attribution lines (see repo convention in git log).
 
 ## Review Focus
@@ -157,7 +157,7 @@ Content source: condense (don't copy wholesale) `docs/research/vfx-pipeline-stan
   - `test_examples_md_embeds_valid_specs`: every ```json block in `examples.md` parses and passes `check_spec` with no errors.
   - `test_reference_size`: each file ≤ 2,000 words.
 - [ ] **Step 2: Run** `pytest tests/test_references.py -v` → FAIL.
-- [ ] **Step 3: Write the nine reference files.** `examples.md` holds three worked examples (input → brief → spec), including one Indonesian input (`tebasan pedang api`) and one with a user-stated out-of-range value.
+- [ ] **Step 3: Write the nine reference files.** `examples.md` holds three worked examples (input → brief → spec), written in English; one has an Indonesian user input (`tebasan pedang api`, quoted verbatim with an English gloss) and one has a user-stated out-of-range value.
 - [ ] **Step 4: Run** `pytest tests/test_references.py tests/test_check_spec.py -v` → PASS.
 - [ ] **Step 5: Commit** `git commit -m "Add vfx-enhance reference knowledge"`
 
@@ -180,7 +180,7 @@ SKILL.md must contain, in this order (keep body ≤ 400 lines; details live in r
 3. The 6-stage pipeline (design §5.1) with, per stage, which reference file to read.
 4. Clarifying-question rule: at most one, only if the answer changes the branch, or for T4+.
 5. Style profile: read `RGVFX/style.json` in the project if present; offer to create it on the first effect.
-6. Output format: **VFX Brief** in the user's language with sections *Tujuan/Purpose, Ringkas (branch · tier · duration · loop), Garis waktu, Layer, Palet & bentuk, Tambalan, Yang saya tebak*; then write `spec.json` to `RGVFX/<id>/spec.json` (or show it inline when no project folder), then run `python <this skill dir>/scripts/check_spec.py <path> --json` and fix every error before showing the result; report warnings in "Yang saya tebak".
+6. Output format: **VFX Brief** with sections *Purpose, Summary (branch · tier · duration · loop), Timeline, Layers, Palette & shape, Patches, What I assumed* — SKILL.md is written in English and instructs Claude to write the brief (including these headings) in the user's language; then write `spec.json` to `RGVFX/<id>/spec.json` (or show it inline when no project folder), then run `python <this skill dir>/scripts/check_spec.py <path> --json` and fix every error before showing the result; report warnings under "What I assumed".
 7. Scope note: if `is_buildable` is false, say the brief is complete and that `vfx-build` v1 builds slash/projectile/AoE/aura/hit-spark at T1–T3.
 8. Frontmatter `description`: states it turns short or vague VFX requests (any language) into a professional VFX brief and spec for Roblox, and triggers on words like VFX, effect, efek, particle, slash, aura, explosion, magic, skill effect.
 
@@ -188,7 +188,7 @@ SKILL.md must contain, in this order (keep body ≤ 400 lines; details live in r
   - `test_frontmatter`: `name == "vfx-enhance"`; description contains `VFX` and `Roblox` and ≤1024 chars.
   - `test_body_length`: ≤ 400 lines.
   - `test_links_resolve`: every `references/*.md` and `scripts/*.py` path mentioned exists; every file in `references/` is mentioned.
-  - `test_required_sections`: contains the strings `Yang saya tebak`, `check_spec.py`, `locked_terms`, `T3`, `style.json`.
+  - `test_required_sections`: contains the strings `What I assumed`, `user's language`, `check_spec.py`, `locked_terms`, `T3`, `style.json`.
   - `test_eval_cases_shape`: ≥ 20 cases; ≥ 6 Indonesian prompts; every `expect.branch` in `BRANCHES`; covers all 5 build-scope branches and at least 3 out-of-scope branches; includes the cases `tebasan es 2 detik` (user value wins) and `aura api tapi simpel` (tier ≤ 2).
   - `test_score_specs_cli(tmp_path)`: with the five example specs copied as specs for matching synthetic cases → exit 0; break one `branch` → exit 1.
 - [ ] **Step 2: Run** `pytest tests/test_enhance_skill.py -v` → FAIL.
@@ -354,6 +354,6 @@ SKILL.md must contain, in order (≤ 400 lines):
 
 - [ ] **Step 1: Write failing test** `tests/test_e2e.py::test_fire_slash_pipeline` (`@pytest.mark.slow`): copy `fire_slash_t3.json` to `tmp/RGVFX/fire_sword_slash_t3/spec.json` → `check_spec.py --json` ok + buildable → for each `blender_flipbook` layer run the Blender job → sheet exists at the spec's `texture.file` name and `size_px` → `render_jsx.py hitspark` writes a parseable `.jsx` → `spec_to_luau.py --assets` with fake IDs for the produced files writes `build.luau` that compiles and has no `NeedsTexture` true.
 - [ ] **Step 2: Run** `pytest -m slow tests/test_e2e.py -v` → FAIL until wiring gaps are fixed; fix them in the owning files.
-- [ ] **Step 3: Write READMEs**: prerequisites (Claude Code local; Blender ≥5.2 + Blender MCP; AE + one of Engine Room / kumoproductions MCP with script execution enabled; Roblox Studio built-in MCP), install (`/plugin marketplace add RidTheWann/RGVFX-Claude`, `/plugin install rgvfx@rgvfx` — confirm exact commands in current docs), usage examples in Indonesian and English, v1 scope, known limits (no true distortion; AE/Roblox recipes verified only by the user's run reports).
+- [ ] **Step 3: Write READMEs**: prerequisites (Claude Code local; Blender ≥5.2 + Blender MCP; AE + one of Engine Room / kumoproductions MCP with script execution enabled; Roblox Studio built-in MCP), install (`/plugin marketplace add RidTheWann/RGVFX-Claude`, `/plugin install rgvfx@rgvfx` — confirm exact commands in current docs), usage examples (English text; one example shows an Indonesian request to demonstrate multilingual input), v1 scope, known limits (no true distortion; AE/Roblox recipes verified only by the user's run reports).
 - [ ] **Step 4: Run full suite** `pytest -v && pytest -m slow -v` → all PASS. Run `claude plugin validate .` if the CLI offers it; otherwise validate with the `plugin-dev:plugin-validator` agent.
 - [ ] **Step 5: Commit and push** `git commit -m "Add READMEs and end-to-end pipeline test" && git push -u origin claude/exciting-bohr-rfwhec`
