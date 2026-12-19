@@ -1,18 +1,18 @@
 # RGVFX — Rancangan VFX Prompt Enhancer (premium)
 
-Tanggal: 2026-12-19 · Status: draf untuk disetujui
+Tanggal: 2026-12-19 · Status: keputusan user sudah masuk, menunggu persetujuan akhir
 Sumber riset: `docs/research/` (4 file, ~29 ribu kata, bersumber)
 
 ---
 
 ## 1. Maksud & alasan
 
-RGVFX adalah skill Claude (untuk dipublikasikan di marketplace plugin Anthropic) yang membantu user **membuat efek VFX game**. User menulis permintaan pendek dan kabur ("tebasan pedang api", "aura heal"), lalu skill:
+RGVFX adalah **plugin Claude Code** (didistribusikan lewat marketplace plugin; repo ini sekaligus marketplace-nya) yang membantu user **membuat efek VFX game**. User menulis permintaan pendek dan kabur ("tebasan pedang api", "aura heal"), lalu skill:
 
 1. **Meng-enhance** permintaan itu menjadi spesifikasi VFX setara buatan artis VFX senior, sehingga hasil akhirnya **lebih maksimal dari yang user tulis**, tanpa menggeser maksud user.
 2. **Membangun** efeknya lewat MCP di aplikasi milik user: **Blender** (simulasi, mesh, flipbook), **After Effects** (efek 2D stylized, glow, perakitan sprite sheet), dan **Roblox Studio** (rig ParticleEmitter/Beam/Trail + modul playback).
 
-Prasyarat user: Blender, After Effects, dan Roblox Studio terpasang di mesin user dan tersambung ke Claude via MCP. Roblox (MCP bawaan Studio) dan Blender sudah matang; MCP After Effects masih komunitas dan belum sempurna, jadi skill harus menutup kekurangannya.
+Prasyarat user: Claude Code berjalan **di mesin yang sama** dengan Blender, After Effects, dan Roblox Studio, ketiganya tersambung via MCP. Serah-terima file antar-app lewat folder lokal bergantung pada hal ini; claude.ai versi web bukan target. Roblox (MCP bawaan Studio) dan Blender sudah matang; MCP After Effects masih komunitas dan belum sempurna, jadi skill harus menutup kekurangannya.
 
 Desain enhancer meniru prinsip `enhance_prompt` ForgeGUI yang sudah dibedah — **edit minimal, deteksi niat → cabang, isi terpisah dari gaya, tambalan untuk kegagalan yang diketahui** — lalu dinaikkan kelasnya dengan pengetahuan VFX profesional (Riot/realtimevfx/VFX Apprentice/dokumen Roblox).
 
@@ -27,6 +27,8 @@ Desain enhancer meniru prinsip `enhance_prompt` ForgeGUI yang sudah dibedah — 
 
 **Non-tujuan (v1)**
 - Unity/Unreal (hanya catatan; target v1 = Roblox).
+- Integrasi ke gameplay: replikasi client/server, menempel ke karakter/Tool, dipicu kode combat, membaca hitbox asli. v1 hanya membuat rig + `play()` untuk pratinjau dan dipakai developer di kodenya sendiri.
+- Build otomatis untuk cabang/tier di luar cakupan v1 (lihat §6): enhancer tetap menghasilkan brief + spec lengkap untuk semuanya.
 - Generate karakter/model 3D umum, musik, SFX.
 - Menjalankan After Effects di cloud / container (AE hanya Windows/macOS, di mesin user).
 
@@ -51,7 +53,7 @@ Desain enhancer meniru prinsip `enhance_prompt` ForgeGUI yang sudah dibedah — 
 | **B** ⭐ | **Satu plugin, dua skill**: `vfx-enhance` (berdiri sendiri) + `vfx-build` (butuh MCP), berbagi folder referensi | Enhancer bisa dipakai siapa saja (bahkan hanya untuk brief); build terpisah dan bisa dites per-app; progressive disclosure rapi | Dua deskripsi skill harus dijaga agar tidak tumpang tindih |
 | C | Enhancer sebagai layanan/LLM eksternal (seperti ForgeGUI) | Mirip ForgeGUI | Butuh hosting & biaya API; tidak perlu karena skill sudah berjalan di dalam Claude |
 
-**Rekomendasi: B** (menunggu pilihan user).
+**Dipilih user: B.**
 
 ## 5. Desain enhancer (`vfx-enhance`)
 
@@ -129,6 +131,10 @@ Input: `tebasan pedang api`
 
 ## 6. Desain build (`vfx-build`) — ringkas
 
+**Cakupan build v1 (dipilih user):** cabang **slash, projectile, AoE, aura, hit-spark** pada tier **T1–T3**. Cabang lain dan tier T4–T5 berhenti di brief + `spec.json` (skill menyatakannya dengan jelas dan menawarkan membangun bagian yang masuk cakupan).
+
+**Hasil di Roblox (dipilih user):** rig di `ReplicatedStorage/RGVFX/<Efek>` + ModuleScript `play(template, cframe, parent)` untuk pratinjau di Studio dan dipanggil developer dari kodenya sendiri. Hitbox dan frame damage di spec menjadi **panduan ukuran/timing** untuk developer, bukan disambungkan otomatis.
+
 - **Deteksi MCP** berdasarkan nama tool (Roblox: `execute_luau`; Blender: `execute_blender_code`; AE: `run_jsx` / `ae_do` / `execute-script`), termasuk mencari tool yang tertunda (deferred) sebelum menyimpulkan tidak ada.
 - **Kontrak kemampuan**: C1 eksekusi kode, C2 baca state, C3 lihat hasil (screenshot/render frame), C4 render panjang di background, C5 impor frame, C6 upload tekstur, C7 simpan. Minimum per app: C1 + C3.
 - **Urutan**: Blender (sim/mesh → render PNG/EXR → flipbook) → AE (komposit, glow, sheet comp → PNG RGBA Straight) → Roblox (upload setelah konfirmasi → `execute_luau` membangun rig di `ReplicatedStorage/RGVFX/<Efek>` + modul `play()` → `screen_capture` untuk verifikasi).
@@ -166,8 +172,8 @@ SKILL.md dibuat ramping; detail dimuat bertahap dari `references/` sesuai cabang
 
 ## 9. Diputuskan oleh user vs diserahkan ke builder
 
-**Sudah diputuskan user**: target Roblox; tiga app via MCP; enhancer harus memberi hasil lebih maksimal dari permintaan; dipublikasikan sebagai skill di marketplace Anthropic.
+**Sudah diputuskan user**: target Roblox; tiga app via MCP; enhancer harus memberi hasil lebih maksimal dari permintaan; paket = plugin Claude Code; Roblox v1 = rig + `play()` saja; cakupan build v1 = slash/projectile/AoE/aura/hit-spark T1–T3; pendekatan B (dua skill).
 
-**Keputusan saya (bisa dikoreksi)**: pendekatan B; tier default T3; bahasa brief mengikuti user, spec dalam bahasa Inggris; maksimal satu pertanyaan klarifikasi; gaya default toon/stylized untuk Roblox; profil gaya proyek.
+**Keputusan saya (bisa dikoreksi)**: tier default T3; bahasa brief mengikuti user, spec dalam bahasa Inggris; maksimal satu pertanyaan klarifikasi; gaya default toon/stylized untuk Roblox; profil gaya proyek.
 
 **Diserahkan ke builder**: isi tepat file referensi (dipadatkan dari riset); nama tool persis yang dicocokkan; detail skrip per app; format marketplace.json sesuai dokumentasi plugin Claude Code terbaru.
