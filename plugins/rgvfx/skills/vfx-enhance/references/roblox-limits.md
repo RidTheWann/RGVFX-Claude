@@ -17,7 +17,7 @@ Stage 2–5 reference. These limits are law, not suggestions: a spec that breaks
 | NumberSequence / ColorSequence | ≤ 20 keypoints, first time 0, last time 1, strictly ascending | R01 |
 | Additive blend | `LightEmission = 1` (0 = normal alpha blend) | R06 |
 | Texture reference | The **image** asset ID, not the decal ID | – |
-| Distortion / refraction | Not available on particles; never promise heat haze | – |
+| Distortion / refraction | Not available on particles in live games (warp and alpha erosion are a Studio beta, not publishable); never promise heat haze | – |
 
 ## What Roblox cannot do, and the substitute
 
@@ -37,7 +37,7 @@ Stage 2–5 reference. These limits are law, not suggestions: a spec that breaks
 | `Rate` | Particles per second while enabled | One-shots: 0 and use `emit_count`. Loops: 4–40 per layer |
 | `emit_count` (spec field) | Particles fired once by `Emit(n)` | Core/arc/star 1 · ring 1 · sparks 8–20 · embers 6–12 · smoke 3–6 |
 | `Lifetime` | `[min, max]` seconds | Flash 0.05–0.1 · core 0.15–0.3 · sparks 0.15–0.5 · smoke 0.3–2 |
-| `Speed` | `[min, max]` studs/s | Static sprite 0 · embers 2–5 · sparks 14–30 · debris 20–40 |
+| `Speed` | `[min, max]` studs/s | Static sprite 0 (Size does the motion) · embers 2–5 · floaty sparks 14–30 · shoot-and-stop sparks 40–120 · debris 20–40 |
 | `SpreadAngle` | `[x, y]` degrees | Directional 15–40 · omni `[180,180]` |
 | `Size` | NumberSequence, studs | Ease curves live here; see `timing.md` |
 | `Transparency` | NumberSequence, 0 opaque → 1 invisible | Must end at 1 (checker P01) |
@@ -45,10 +45,10 @@ Stage 2–5 reference. These limits are law, not suggestions: a spec that breaks
 | `Squash` | NumberSequence; positive = taller and narrower | Sparks `[[0,1],[1,0.5]]` |
 | `LightEmission` | 0 alpha blend, 1 additive | Core/glow/sparks 1 · smoke/debris 0 |
 | `LightInfluence` | How much world light tints it | Energy 0 · smoke 0.3–1 · ambience 0.5–1 |
-| `Brightness` | Emission multiplier (only when `LightInfluence = 0`) | Body 1 · core 2 · flash 3 |
+| `Brightness` | Emission multiplier (only when `LightInfluence = 0`) | Body 1–3 · core 2–5 · flash, star 5–14 (community medians: ring 3, slash 5, spark 6, star 14) |
 | `ZOffset` | Studs toward (+) or away (−) from the camera | Core +0.5 · body +0.2 · smoke −0.5 |
 | `Orientation` | `FacingCamera`, `FacingCameraWorldUp`, `VelocityParallel`, `VelocityPerpendicular` | Sparks `VelocityParallel` · ground rings `VelocityPerpendicular` |
-| `Drag` | Velocity half-life in seconds | Sparks 0.1–0.3 · embers 0.5 |
+| `Drag` | Velocity half-life in seconds | Floaty sparks 0.1–0.3 · shoot-and-stop sparks 2–10 (fly out, stop dead) · embers 0.5 |
 | `Acceleration` | `[x, y, z]` constant force | Gravity `[0,-30,0]` · buoyancy `[0,3..8,0]` |
 | `Rotation`, `RotSpeed` | `[min, max]` degrees, degrees/s | `[0,360]` kills repetition; `[0,0]` for directional shapes |
 | `LockedToPart` | Particles move with the parent | Auras, slash arcs, projectile heads |
@@ -84,7 +84,7 @@ Camera-role layers have no instance in the world. They do not count toward the t
 
 | Class | `props` | Effect |
 |---|---|---|
-| `ScreenFx` `Kind: impact_frame` | `Style`: `white` (world white, subjects black) or `black` | The drawn "impact frame": 1–4 f, on the hit frame. Subjects are the characters the game passes to `Play.play` |
+| `ScreenFx` `Kind: impact_frame` | `Style`: `white` (world white, subjects black), `black`, `ink` (the scene's own shapes in pure black and white, subjects black) or `ink_inverse` (the same, polarity flipped, subjects white) | The drawn "impact frame": 1–4 f, on the hit frame. Subjects are the characters the game passes to `Play.play` |
 | `ScreenFx` `Kind: flash` | `Color`, `Intensity` 0–1 | Full-screen flash fading over `dur_f` |
 | `ScreenFx` `Kind: grade` | `Color` (tint), `Saturation`, `Contrast`, `Brightness` (−1…1), `FadeIn`, `FadeOut` (s) | Tints the whole picture for `dur_f`: the one-colour world of a signature move |
 | `ScreenFx` `Kind: fov_punch` | `FovDelta` (±30°) | Field of view jumps and eases back over `dur_f` |
@@ -97,7 +97,7 @@ Use them like an editor, not like a filter: one impact frame on the one hit that
 
 An overlay of 4 f or less counts as a flash; screen effects that start on the same frame count once. Pair speed lines with the impact frame on the hit frame: the world goes flat, the lines and the silhouette carry the drawing.
 
-Not available: true motion blur, radial blur, distortion, inverted colours, and character animation itself (the game owns the rig and its animations).
+Not available: true motion blur, radial blur, distortion, inverted colours (except `ink_inverse`), and character animation itself (the game owns the rig and its animations).
 
 ## Blend choice
 

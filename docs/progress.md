@@ -110,6 +110,16 @@ Next, in order: mesh kit (`grid_mesh` shapes written directly in Python, FBX exp
 - Blender recipes render in their own scene `RGVFX_<id>`; element time is set per frame from Python (no keyframes).
 - `Play.stop(clone)` for looping effects; shaped emitters sit on an invisible Part instead of an Attachment.
 
+## Second research pass: the masters (0.5.0)
+
+Notes in `research_notes/Riset master Blender AE Roblox/`: real-time VFX leads, After Effects scripters, hand-drawn FX animators, Blender artists, Roblox VFX artists and code, and frame measurements of the owner's five reference videos.
+
+- `vfx-enhance`: an importance ladder next to the tier; the five design points now carry the hitbox, one flash, the pre-impact beat, the fade order and reading without Bloom; the playing context is recorded; kits name three signature things; the quality bar is the five-principle gate with a nine-line check. New checker warning `V02`: below T4 only the primary and a flash touch pure white.
+- `elements.md`: birth, motion and death per element. `recipes.md`: violence on every frame, settling shapes on twos, polarity-flip impact frames, glow as its own pass. `roblox-limits.md`: Brightness, spark Speed and Drag recalibrated against 1,911 shipped community effects.
+- Build: `lightning` is redrawn every frame with blank flicker cells; `cel_finish` boils Roughen Edges' real Evolution (`-0009`); the camera shake no longer drifts and uses noise with roll; `ink` impact frames; `EmitDuration` is written for other tools.
+
+Checked: fast suite, slow Blender suite, Luau runtime scenarios (a shake test fails when the offset is not taken back out). Not checked in Roblox Studio: whether ColorCorrection accepts Contrast ±25000, whether Particle `Size` is the full width or half of it (a tool author measured half; the API reference says full).
+
 ## Unverified in the real apps
 
 - Roblox: Cylinder emitter axis on a Part; writing `ModuleScript.Source` from `execute_luau`; mesh creation calls; what the placeholder image looks like with a flipbook layout.

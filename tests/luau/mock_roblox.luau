@@ -69,6 +69,13 @@ end
 CFrameMT.__mul = function(a, b)
 	return setmetatable({ Position = a.Position + b.Position, LookTarget = a.LookTarget, __type = "CFrame" }, CFrameMT)
 end
+function CFrame.Angles(_x, _y, _z)
+	return CFrame.new(0, 0, 0)
+end
+function CFrameMT.Inverse(self)
+	return setmetatable({ Position = Vector3.new(0, 0, 0) - self.Position, LookTarget = self.LookTarget,
+		__type = "CFrame" }, CFrameMT)
+end
 function CFrameMT.PointToWorldSpace(self, point)
 	return self.Position + point
 end
@@ -168,8 +175,12 @@ local function advance(seconds)
 		for name in renderSteps do
 			table.insert(names, name)
 		end
+		table.sort(names, function(a, b)   -- lower priority values run first, as in Roblox
+			local pa, pb = renderSteps[a].priority, renderSteps[b].priority
+			return if pa == pb then a < b else pa < pb
+		end)
 		for _, name in names do
-			local fn = renderSteps[name]
+			local fn = renderSteps[name] and renderSteps[name].fn
 			if fn then
 				local ok, err = pcall(fn, STEP)
 				if not ok then
@@ -330,7 +341,7 @@ services.RunService = {
 		return IS_CLIENT
 	end,
 	BindToRenderStep = function(_, name, _priority, fn)
-		renderSteps[name] = fn
+		renderSteps[name] = { fn = fn, priority = _priority or 0 }
 	end,
 	UnbindFromRenderStep = function(_, name)
 		renderSteps[name] = nil

@@ -220,3 +220,65 @@ check(#LOG.errors == 0, "no runtime error: " .. tostring(LOG.errors[1]))
 def test_beam_stretches_to_the_target(tmp_path, luau_cli):
     r = run_scenario(tmp_path, "lightning_beam_t2", BEAM)
     assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
+
+
+SHAKE = SCENARIO + r"""
+-- Worst case for drift: nothing rewrites the camera between frames, so any offset
+-- the shake leaves behind would stay. After the shake the camera must be back.
+local home = CFrame.new(0, 5, 20)
+camera.CFrame = home
+local clone = Play.play(template, CFrame.new(0, 0, 0))
+local moved = false
+for _ = 1, 90 do
+	advance(1 / 60)
+	if (camera.CFrame.Position - home.Position).Magnitude > 0.01 then
+		moved = true
+	end
+end
+check(moved, "the camera shook")
+advance(1)
+check((camera.CFrame.Position - home.Position).Magnitude < 1e-6, "no offset is left behind")
+"""
+
+
+def test_camera_shake_leaves_no_drift(tmp_path, luau_cli):
+    r = run_scenario(tmp_path, "lightning_strike_t3", SHAKE)
+    assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
+
+
+INK = SCENARIO + r"""
+-- The ink impact frame thresholds the scene instead of flattening it.
+local configs = 0
+for _, inst in template:GetDescendants() do
+	if inst:GetAttribute("Kind") == "impact_frame" then
+		inst:SetAttribute("Style", "ink_inverse")
+		configs += 1
+	end
+end
+check(configs > 0, "the example has an impact frame")
+local subject = Instance.new("Model")
+subject.Parent = workspace
+Play.play(template, CFrame.new(0, 0, 0), nil, { subjects = { subject } })
+local contrast, brightness, whiteFill = 0, nil, false
+for _ = 1, 120 do
+	advance(1 / 60)
+	for _, child in camera:GetChildren() do
+		if child.Name == "RGVFXImpactFrame" then
+			contrast, brightness = child.Contrast, child.Brightness
+		end
+	end
+	for _, child in subject:GetChildren() do
+		if child.Name == "RGVFXImpactFrame" and child.FillColor.R == 1 then
+			whiteFill = true
+		end
+	end
+end
+check(contrast == -25000, "inverse ink pushes contrast negative, got " .. tostring(contrast))
+check(brightness == 0, "ink keeps the scene's own values")
+check(whiteFill, "subjects turn white against the inverted world")
+"""
+
+
+def test_ink_impact_frame(tmp_path, luau_cli):
+    r = run_scenario(tmp_path, "ice_nova_ultimate_t4", INK)
+    assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr

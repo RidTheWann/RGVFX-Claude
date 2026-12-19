@@ -93,6 +93,19 @@ local function isLive(inst: Instance): boolean
 	return inst.Parent ~= nil
 end
 
+-- One frame of shake: smooth noise on two axes plus a small roll, fading out as
+-- (1 - t)^2. `elapsed` is in seconds, `t` is 0..1 over the shake.
+local SHAKE_FREQUENCY = 18 -- noise cycles per second
+local SHAKE_ROLL_DEGREES = 4 -- degrees of roll per stud of amplitude
+local function shakeOffset(amplitude: number, elapsed: number, t: number, seed: number): CFrame
+	local a = amplitude * (1 - t) * (1 - t)
+	local n = elapsed * SHAKE_FREQUENCY
+	local x = math.noise(seed, n) * 2
+	local y = math.noise(seed + 17.3, n) * 2
+	local roll = math.noise(seed + 41.7, n * 0.8) * 2
+	return CFrame.new(x * a, y * a, 0) * CFrame.Angles(0, 0, math.rad(roll * a * SHAKE_ROLL_DEGREES))
+end
+
 local function shakeCamera(level: string, origin: Vector3)
 	local config = SHAKE_LEVELS[level]
 	if not config then
@@ -114,20 +127,39 @@ local function shakeCamera(level: string, origin: Vector3)
 
 	shakeSerial += 1
 	local bindName = "RGVFXShake" .. shakeSerial
+	local undoName = bindName .. "Undo"
 	local amplitude, duration = config[1], config[2]
 	local started = os.clock()
-	local rng = Random.new()
-	-- Runs right after the default camera update, which rewrites the CFrame every frame,
-	-- so the offset never accumulates and nothing has to be restored afterwards.
+	local seed = Random.new():NextNumber(0, 1000)
+	-- The default camera scripts read the camera's CFrame back on the next frame, so an
+	-- offset left in place accumulates into drift. Take the last offset out just before
+	-- they run, and put a new one in just after.
+	local applied: CFrame? = nil
+	local function stop(current: Camera?)
+		RunService:UnbindFromRenderStep(bindName)
+		RunService:UnbindFromRenderStep(undoName)
+		if applied and current then
+			current.CFrame = current.CFrame * applied:Inverse()
+		end
+		applied = nil
+	end
+	RunService:BindToRenderStep(undoName, Enum.RenderPriority.Camera.Value - 1, function()
+		local current = workspace.CurrentCamera
+		if applied and current then
+			current.CFrame = current.CFrame * applied:Inverse()
+		end
+		applied = nil
+	end)
 	RunService:BindToRenderStep(bindName, Enum.RenderPriority.Camera.Value + 1, function()
-		local t = (os.clock() - started) / duration
+		local elapsed = os.clock() - started
+		local t = elapsed / duration
 		local current = workspace.CurrentCamera
 		if t >= 1 or not current or current.CameraType == Enum.CameraType.Scriptable then
-			RunService:UnbindFromRenderStep(bindName)
+			stop(current)
 			return
 		end
-		local a = amplitude * (1 - t)
-		current.CFrame = current.CFrame * CFrame.new(rng:NextNumber(-a, a), rng:NextNumber(-a, a), 0)
+		applied = shakeOffset(amplitude, elapsed, t, seed)
+		current.CFrame = current.CFrame * applied
 	end)
 end
 
@@ -189,13 +221,27 @@ end
 
 -- One or more frames where the world is a flat white (or black) and the subjects are the
 -- opposite colour: the hand-drawn "impact frame" of action animation.
+-- "ink" keeps the scene's shapes: greyscale pushed to pure black and white by a huge
+-- Contrast (the community's impact-frame value); "ink_inverse" flips the polarity.
+local INK_CONTRAST = 25000
 local function impactFrame(camera: Camera, style: string, duration: number, subjects: { Instance }?)
-	local white = style ~= "black"
+	local white = style ~= "black" and style ~= "ink_inverse"
 	local effect = Instance.new("ColorCorrectionEffect")
 	effect.Name = "RGVFXImpactFrame"
 	effect.Saturation = -1
-	effect.Contrast = 1
-	effect.Brightness = if white then 1 else -1
+	local inked = false
+	if style == "ink" or style == "ink_inverse" then
+		local contrast = if style == "ink" then INK_CONTRAST else -INK_CONTRAST
+		-- Values this far outside the documented range are what artists ship; if the
+		-- engine refuses or clamps them, fall back to the flat frame.
+		inked = pcall(function()
+			effect.Contrast = contrast
+		end) and math.abs(effect.Contrast) > 2
+	end
+	if not inked then
+		effect.Contrast = 1
+		effect.Brightness = if white then 1 else -1
+	end
 	effect.Parent = camera
 	Debris:AddItem(effect, duration)
 	if subjects then
@@ -402,7 +448,6 @@ local function playShots(configs: { Instance }, origin: CFrame)
 		fovBase = savedFov
 		current.CameraType = Enum.CameraType.Scriptable
 		local started = os.clock() - first.start
-		local rng = Random.new()
 		shakeSerial += 1
 		local bindName = "RGVFXCutscene" .. shakeSerial
 
@@ -440,8 +485,7 @@ local function playShots(configs: { Instance }, origin: CFrame)
 			local frame = CFrame.lookAt(position, target)
 			local shakeT = if cutsceneShakeDuration > 0 then (os.clock() - cutsceneShakeStart) / cutsceneShakeDuration else 1
 			if cutsceneShakeAmplitude > 0 and shakeT < 1 then
-				local a = cutsceneShakeAmplitude * (1 - shakeT)
-				frame = frame * CFrame.new(rng:NextNumber(-a, a), rng:NextNumber(-a, a), 0)
+				frame = frame * shakeOffset(cutsceneShakeAmplitude, os.clock() - cutsceneShakeStart, shakeT, 7.1)
 			end
 			cam.CFrame = frame
 			local fov = savedFov

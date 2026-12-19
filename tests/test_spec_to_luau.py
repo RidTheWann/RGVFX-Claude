@@ -414,3 +414,14 @@ def test_overlay_becomes_an_image_configuration():
     assert '"speed_lines_2x2.png"' in out.split("needs_texture")[1].split("\n")[0]
     with_id = s2l.generate_build_script(spec, {"speed_lines_2x2.png": "424242"})
     assert 'inst:SetAttribute("Image", "rbxassetid://424242")' in with_id
+
+
+def test_emit_duration_follows_the_community_convention():
+    spec = json.loads((EXAMPLES / "heal_aura_t2.json").read_text(encoding="utf-8"))
+    text = s2l.generate_build_script(spec)
+    rate_layer = next(ly for ly in spec["layers"] if ly["roblox"]["class"] == "ParticleEmitter"
+                      and not ly["roblox"].get("emit_count"))
+    burst = [ly for ly in spec["layers"] if ly["roblox"].get("emit_count")]
+    assert f'SetAttribute("EmitDuration", {s2l.lua_num(rate_layer["dur_f"] / 30)})' in text
+    if burst:
+        assert 'SetAttribute("EmitDuration", 0)' in text

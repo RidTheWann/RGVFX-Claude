@@ -49,7 +49,7 @@ SCREEN_FX = {
     "kinds": {"impact_frame", "flash", "grade", "fov_punch", "overlay"},
     "overlay_flash_max_f": 4,       # an overlay this short counts as a flash
     "flash_kinds": {"impact_frame", "flash"},
-    "styles": {"white", "black"},
+    "styles": {"white", "black", "ink", "ink_inverse"},
     "min_tier": 4,
     "max_impact_frame_f": 4,
     "max_flashes_per_second": 3,

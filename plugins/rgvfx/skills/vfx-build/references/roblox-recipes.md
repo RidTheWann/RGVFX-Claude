@@ -20,7 +20,7 @@ ReplicatedStorage
           ParticleEmitter / PointLight / ...
 ```
 
-Model attributes: `RGVFX`, `Branch`, `Tier`, `TotalSeconds`, `SpecVersion`, `CameraShake`, `Loop`. Per instance: `EmitCount`, `EmitDelay`, `ActiveTime`, `SourceFile`, `NeedsTexture`.
+Model attributes: `RGVFX`, `Branch`, `Tier`, `TotalSeconds`, `SpecVersion`, `CameraShake`, `Loop`. Per instance: `EmitCount`, `EmitDelay`, `ActiveTime`, `EmitDuration` (the community's name: how long a Rate layer stays enabled, 0 for a burst), `SourceFile`, `NeedsTexture`.
 
 The script returns (and prints) a JSON report: `{"id", "instances", "needs_texture": [files], "warnings": [...]}`.
 
@@ -46,7 +46,7 @@ local Play = require(RS.RGVFX.Play)
 Play.play(RS.RGVFX["<id>"], CFrame.new(0, 5, 0))
 ```
 
-`Play.play(template, cframe, parent?, options?)` clones the template, places it, fires each layer after its `EmitDelay`, and cleans up afterwards. For a looping effect it returns the clone and leaves it running; end it with `Play.stop(clone)`. Camera shake, screen effects and cutscene shots run only on a client.
+`Play.play(template, cframe, parent?, options?)` clones the template, places it, fires each layer after its `EmitDelay`, and cleans up afterwards. For a looping effect it returns the clone and leaves it running; end it with `Play.stop(clone)`. Camera shake, screen effects and cutscene shots run only on a client. The shake is smooth noise with a little roll that fades out; it takes its last offset back out before the default camera scripts run each frame, so it never drifts. The `ink` and `ink_inverse` impact frames push Contrast to ±25000 the way community impact-frame modules do; if Studio clamps that, they fall back to the flat frame.
 
 Tier 4 effects can carry screen effects, cutscene shots and timeline events. From a LocalScript:
 

@@ -317,6 +317,10 @@ def _attr_lines(layer, source_file, needs_texture, var="inst") -> list[str]:
         f'{var}:SetAttribute("EmitCount", {lua_num(emit)})',
         f'{var}:SetAttribute("EmitDelay", {lua_num(layer["start_f"] / R.FPS)})',
         f'{var}:SetAttribute("ActiveTime", {lua_num(layer["dur_f"] / R.FPS)})',
+        # The community's emit tools read EmitDelay / EmitCount / EmitDuration, where
+        # EmitDuration is how long the emitter stays Enabled at its Rate: the same as
+        # ActiveTime for a Rate-driven layer, 0 for a burst.
+        f'{var}:SetAttribute("EmitDuration", {lua_num(0 if emit else layer["dur_f"] / R.FPS)})',
     ]
     if source_file:
         lines.append(f'{var}:SetAttribute("SourceFile", {lua_str(source_file)})')
