@@ -22,13 +22,16 @@ def _check_frames(frames):
     return shape[0]
 
 
-def pack_frames(frames, grid, pad_px=2):
+def pack_frames(frames, grid, pad_px=2, bg="rgba"):
     """Pack square RGBA frames into a grid x grid sheet.
 
     The cell size is the frame size (no resampling), so the sheet is
     (grid * cell) pixels square. The outer ``pad_px`` border of every cell
     gets alpha 0 so neighbouring frames cannot bleed into each other when
     the texture is filtered. Unused cells stay fully transparent.
+
+    With ``bg="black"`` (additive sheets on opaque black) the whole sheet is
+    opaque and the padding border is painted black instead.
     """
     cell = _check_frames(frames)
     if grid < 1:
@@ -43,11 +46,12 @@ def pack_frames(frames, grid, pad_px=2):
         row, col = divmod(i, grid)
         tile = np.clip(np.asarray(frame, dtype=np.float32), 0.0, 1.0).copy()
         if pad_px:
-            tile[:pad_px, :, 3] = 0.0
-            tile[-pad_px:, :, 3] = 0.0
-            tile[:, :pad_px, 3] = 0.0
-            tile[:, -pad_px:, 3] = 0.0
+            border = np.ones((cell, cell), dtype=bool)
+            border[pad_px:-pad_px, pad_px:-pad_px] = False
+            tile[border] = 0.0
         sheet[row * cell:(row + 1) * cell, col * cell:(col + 1) * cell] = tile
+    if bg == "black":
+        sheet[..., 3] = 1.0
     return sheet
 
 

@@ -44,6 +44,14 @@ def test_padding_transparent():
             assert np.all(cell[..., 3][inner] == 1)
 
 
+def test_black_bg_is_opaque_with_black_padding():
+    sheet = rgvfx_sheet.pack_frames([_solid(1.0)] * 3, grid=2, pad_px=2, bg="black")
+    assert np.all(sheet[..., 3] == 1)
+    cell = _cell(sheet, 0, 0, 16)
+    assert cell[0, 0, 0] == 0 and cell[8, 8, 0] == 1
+    assert np.all(_cell(sheet, 1, 1, 16)[..., :3] == 0)
+
+
 def test_no_padding_keeps_frames():
     frames = [_solid(0.5) for _ in range(4)]
     sheet = rgvfx_sheet.pack_frames(frames, grid=2, pad_px=0)
