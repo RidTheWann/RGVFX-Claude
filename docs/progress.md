@@ -35,6 +35,13 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 
 - `vfx-build` now also builds `explosion` and `heal` at T1-T3. The generators were already branch-agnostic; both branches use only existing recipes (`erosion_puff`, `shockwave_ring`) and native sprites. New example specs `grenade_explosion_t1` and `heal_burst_t2` pass the checker, the job planner and `luau-compile`. Like the other branches, not yet run in the real apps.
 
+## Enhancer prompt pass (0.2.0)
+
+- `vfx-enhance/SKILL.md`: reads project context first, a five-point design pass, revising an existing spec (vague upgrades stay at the same tier), effect kits as one family, brief sections Production and How to check it.
+- Four trial runs by separate agents following the skill as written (new effect, revision, a three-skill kit, then a confirmation run through `spec_jobs.py`, `spec_to_luau.py` and `luau-compile`): every spec passed the checker on the first run. Reported guess points fell from about 15-20 per run to 6 on the final prompt; the rulings are in the references.
+- Found by those runs and fixed: `spec_to_luau.py` built a scalar `hitbox.size_studs` as a diameter while the references call it a radius; the ice projectile and poison AoE examples broke the sizing and primary-layer rules.
+- Still open from the runs: U01 forces a telegraphed one-hit AoE to 80 f; no recipe for jagged bolts, spikes or runes; no spec field for projectile range or a screen flash. The 22-case eval has not been re-run.
+
 ## Open items
 
 - The ambiguities the 22/22 LLM eval found in the references now have written rulings (0.2.0): implied element before the arcane/neutral default; `locked_terms` as phrases; tier words only when they describe scale; AoE primary by role; shake column as a cap (`hit_spark` none at T1-T2); a user value that breaks a patch clause; `hitbox.size_studs` meaning; `MeshPart` and `CameraShake` props; Beam/Trail strip textures; recording a skipped T4+ question; patch counts for T4-T5. The eval has not been re-run against the new wording.

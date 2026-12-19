@@ -39,6 +39,8 @@ Layer lists below are cumulative: T2 = T1 plus the T2 items; T3 = T2 plus the T3
 - **Triggers:** zone, circle, ground blast, field, pool, meteor mark, danger area (ID: area, lingkaran, zona, ledakan area).
 - **Play:** *mixed*, default one-shot · 0.5–3.0 s (15–90 f) · role `payoff` (or `telegraph`/`state`) · hitbox `cylinder`, radius 8–12 studs.
 - **T1:** outline ring `telegraph` (hard edge) + low-opacity fill `decal` + burst `core` (primary).
+- **One hit or lingering:** a single blast drops its outline ring within about 12 f of the hit and lets quiet residue (mist, frost, embers) fill the rest of the forced length; a zone that keeps hurting keeps the ring until it ends.
+- **Shake:** `none` at T1 and for lingering zones, `micro` at T2, `light` at T3 for a blast. A dark backing (R04) sits under the burst only, for the burst's few frames; it is not the fill and the 30% limit does not apply to it.
 - **Primary by role:** `payoff` → the burst `core`; `telegraph` (warning only, no burst) → the outline ring; `state` (a zone that stays) → the fill or cloud `body`.
 - **T2:** + expanding `shockwave` + rising motes/bubbles `secondary`.
 - **T3:** + lingering cloud `smoke` + `light` flash + inward pulse on the ring.
