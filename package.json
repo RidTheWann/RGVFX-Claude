@@ -1,0 +1,6 @@
+{
+  "name": "rgvfx-dev",
+  "private": true,
+  "description": "Dev-only tooling for RGVFX tests",
+  "devDependencies": { "acorn": "^8.0.0" }
+}
