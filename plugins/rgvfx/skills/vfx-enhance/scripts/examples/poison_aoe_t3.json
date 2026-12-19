@@ -168,7 +168,7 @@
       "texture": {
         "file": "shockwave_ring_4x4.png",
         "grid": "4x4",
-        "frames": 16,
+        "frames": 7,
         "size_px": 1024,
         "bg": "black",
         "mode": "OneShot",

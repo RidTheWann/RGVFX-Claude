@@ -103,23 +103,70 @@ def test_S01_bad_enum(spec):
 def test_S01_recipe_required(spec):
     ly = layer(spec, source="blender_flipbook")
     assert ly["texture"]["recipe"] == "slash_arc"
+    i = spec["layers"].index(ly)
+    path = f"layers[{i}].texture.recipe"
     del ly["texture"]["recipe"]
-    assert hits(cs.check_spec(spec), "S01", "error")
+    assert [x.path for x in hits(cs.check_spec(spec), "S01", "error")] == [path]
     ly["texture"]["recipe"] = "laser"
-    assert hits(cs.check_spec(spec), "S01", "error")
+    assert [x.path for x in hits(cs.check_spec(spec), "S01", "error")] == [path]
     ly["texture"]["recipe"] = "hitspark"  # AE recipe on a Blender layer
-    assert hits(cs.check_spec(spec), "S01", "error")
+    assert [x.path for x in hits(cs.check_spec(spec), "S01", "error")] == [path]
 
 
 def test_S01_ae_recipe_enum(spec):
     ly = layer(spec, source="ae_flipbook")
+    i = spec["layers"].index(ly)
     ly["texture"]["recipe"] = "slash_arc"  # Blender recipe on an AE layer
-    assert hits(cs.check_spec(spec), "S01", "error")
+    assert [x.path for x in hits(cs.check_spec(spec), "S01", "error")] == [f"layers[{i}].texture.recipe"]
 
 
 def test_S01_garbage_does_not_crash():
     issues = cs.check_spec({"layers": "nope", "timing": 3, "palette": [], "tier": "x"})
     assert hits(issues, "S01", "error")
+
+
+def _set(spec, path, value):
+    cur = spec
+    for k in path[:-1]:
+        cur = cur[k]
+    cur[path[-1]] = value
+
+
+UNHASHABLE_SLOTS = [
+    ["branch"], ["tier"], ["element"], ["role"], ["style"], ["camera", "shake"],
+    ["timing", "phases", 0, "name"], ["layers", 0, "source"], ["layers", 0, "role"],
+    ["layers", 0, "blend"], ["layers", 0, "roblox", "class"],
+    ["layers", 0, "texture", "grid"], ["layers", 0, "texture", "recipe"],
+    ["layers", 0, "texture", "bg"], ["layers", 0, "texture", "mode"],
+    ["budget", "devices"],
+]
+
+
+@pytest.mark.parametrize("bad", [[], {}, [["mobile"]], {"a": 1}])
+@pytest.mark.parametrize("slot", UNHASHABLE_SLOTS, ids=lambda s: ".".join(map(str, s)))
+def test_S01_unhashable_values_do_not_crash(spec, slot, bad):
+    _set(spec, slot, bad if slot != ["budget", "devices"] else [bad])
+    issues = cs.check_spec(spec)
+    assert hits(issues, "S01", "error")
+    ok, reason = cs.is_buildable(spec)
+    assert ok is False and isinstance(reason, str)
+
+
+def test_cli_json_survives_malformed_spec(tmp_path, spec):
+    spec["branch"] = ["slash"]
+    spec["layers"][0]["roblox"]["class"] = {"x": 1}
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps(spec))
+    r = run_cli(tmp_path, str(f), "--json")
+    assert r.returncode == 1
+    assert json.loads(r.stdout)["ok"] is False
+
+
+def test_S01_duplicate_phase_name(spec):
+    spec["timing"]["phases"].append({"name": "impact", "start_f": 9, "end_f": 10})
+    issues = cs.check_spec(spec)
+    dup = [i for i in hits(issues, "S01", "error") if i.path == "timing.phases[3].name"]
+    assert len(dup) == 1
 
 
 def test_S02_exactly_one_primary(spec):
@@ -151,6 +198,14 @@ def test_T02_impact_late(spec):
     assert hits(cs.check_spec(spec), "T02", "error")
     spec["loop"] = True
     assert hits(cs.check_spec(spec), "T02") == []
+
+
+def test_T02_boundary(spec):
+    spec["timing"]["total_f"] = 20
+    phase(spec, "impact")["start_f"] = 5  # exactly 25%
+    assert hits(cs.check_spec(spec), "T02") == []
+    phase(spec, "impact")["start_f"] = 6
+    assert hits(cs.check_spec(spec), "T02", "error")
 
 
 def test_T03_layer_past_end(spec):
@@ -189,9 +244,15 @@ def test_B01_too_few_layers_is_warning(spec):
     assert hits(issues, "B01", "error") == []
 
 
-def test_B02_emitters_and_lights(spec):
-    spec["tier"] = 2
-    assert hits(cs.check_spec(spec), "B02", "error")
+def test_B02_emitters_and_lights():
+    s = load("ice_projectile_t2")  # tier 2, 5 emitters (at the cap), no light
+    assert hits(cs.check_spec(s), "B02") == []
+    s["layers"].append({
+        "id": "lamp", "role": "light", "primary": False, "start_f": 2, "dur_f": 4,
+        "blend": "additive", "source": "roblox_native", "texture": None,
+        "roblox": {"class": "PointLight", "props": {"Brightness": 2, "Range": 10}}})
+    b02 = hits(cs.check_spec(s), "B02", "error")
+    assert len(b02) == 1 and "light" in b02[0].message
 
 
 def test_B02_emitter_count(spec):
@@ -202,6 +263,30 @@ def test_B02_emitter_count(spec):
 def test_B03_alive_estimate_oneshot(spec):
     layer(spec, role="core")["roblox"]["emit_count"] = 200
     assert hits(cs.check_spec(spec), "B03", "error")
+
+
+def test_R07_oneshot_effective_fps(spec):
+    ly = layer(spec, source="blender_flipbook")
+    props = ly["roblox"]["props"]
+    ly["texture"]["frames"] = 12
+    props["Lifetime"] = [0.1, 0.2]
+    found = hits(cs.check_spec(spec), "R07", "error")
+    assert found and found[0].path.endswith("texture.frames")
+    ly["texture"]["frames"] = 6
+    props["Lifetime"] = [0.2, 0.3]
+    assert hits(cs.check_spec(spec), "R07") == []
+    ly["texture"]["mode"] = "Loop"  # Loop uses FlipbookFramerate (R05), not R07
+    ly["texture"]["frames"] = 12
+    props["Lifetime"] = [0.1, 0.2]
+    assert hits(cs.check_spec(spec), "R07") == []
+
+
+def test_B03_loop_ignores_emit_count():
+    s = load("heal_aura_t2")
+    before = cs.estimate_alive(s)
+    layer(s, role="secondary")["roblox"]["emit_count"] = 500
+    assert cs.estimate_alive(s) == before
+    assert hits(cs.check_spec(s), "B03") == []
 
 
 def test_B03_alive_estimate_loop():

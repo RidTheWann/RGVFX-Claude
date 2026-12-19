@@ -51,6 +51,11 @@ def _int(x) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
+def _in(v, allowed) -> bool:
+    """Hash-safe membership: lists/dicts/None are simply not members."""
+    return isinstance(v, (str, int, float)) and not isinstance(v, bool) and v in allowed
+
+
 def _hi(v):
     """Upper bound of a number or [min, max] range, else None."""
     if _num(v):
@@ -77,7 +82,7 @@ class _Ctx:
 # ----------------------------------------------------------------- schema (S01)
 
 def _enum(c, path, value, allowed, label=None):
-    if value not in allowed:
+    if not _in(value, allowed):
         c.err("S01", path, f"{label or path} must be one of {sorted(allowed)}, got {value!r}")
 
 
@@ -100,7 +105,7 @@ def _schema(c: _Ctx, s: dict):
         c.err("S01", "purpose", "purpose must be a non-empty string")
     for key, allowed in (("branch", R.BRANCHES), ("role", R.ROLES),
                          ("element", R.ELEMENTS), ("style", R.STYLES), ("tier", R.TIERS)):
-        if key in s and (isinstance(s[key], bool) or s[key] not in allowed):
+        if key in s and (not _in(s[key], allowed) or (key == "tier" and not _int(s[key]))):
             c.err("S01", key, f"{key} must be one of {sorted(allowed, key=str)}, got {s[key]!r}")
     if "loop" in s and not isinstance(s["loop"], bool):
         c.err("S01", "loop", "loop must be true or false")
@@ -135,12 +140,17 @@ def _schema_timing(c, t, present):
     phases = t.get("phases")
     if not (isinstance(phases, list) and phases):
         return c.err("S01", "timing.phases", "timing.phases must be a non-empty list")
+    seen_phases = set()
     for i, p in enumerate(phases):
         path = f"timing.phases[{i}]"
         if not isinstance(p, dict):
             c.err("S01", path, "phase must be an object")
             continue
         _enum(c, path + ".name", p.get("name"), R.PHASES)
+        if _in(p.get("name"), R.PHASES):
+            if p["name"] in seen_phases:
+                c.err("S01", path + ".name", f"duplicate phase name {p['name']!r}")
+            seen_phases.add(p["name"])
         if not (_int(p.get("start_f")) and _int(p.get("end_f"))
                 and 0 <= p["start_f"] < p["end_f"]):
             c.err("S01", path, "phase needs integer start_f < end_f, both >= 0")
@@ -183,7 +193,7 @@ def _schema_small(c, s):
             c.err("S01", "budget", "budget must be an object")
         else:
             d = b.get("devices")
-            if not (isinstance(d, list) and d and all(x in R.DEVICES for x in d)):
+            if not (isinstance(d, list) and d and all(_in(x, R.DEVICES) for x in d)):
                 c.err("S01", "budget.devices", f"budget.devices must be a non-empty list from {sorted(R.DEVICES)}")
             for k in ("max_emitters", "max_alive"):
                 if not (_int(b.get(k)) and b[k] >= 0):
@@ -260,9 +270,9 @@ def _schema_texture(c, ly, p):
     for k in ("frames", "size_px"):
         if k in tex and not (_int(tex[k]) and tex[k] >= 1):
             c.err("S01", f"{p}.texture.{k}", f"texture.{k} must be a positive integer")
-    if src in R.RECIPES_BY_SOURCE:
+    if _in(src, R.RECIPES_BY_SOURCE):
         allowed = R.RECIPES_BY_SOURCE[src]
-        if tex.get("recipe") not in allowed:
+        if not _in(tex.get("recipe"), allowed):
             c.err("S01", f"{p}.texture.recipe",
                   f"source {src!r} requires texture.recipe in {sorted(allowed)}, got {tex.get('recipe')!r}")
 
@@ -299,7 +309,7 @@ def _phases(s):
 
 def _tier(s):
     t = s.get("tier")
-    return t if _int(t) and t in R.TIERS else None
+    return t if _int(t) and _in(t, R.TIERS) else None
 
 
 # ------------------------------------------------------------------ semantics
@@ -310,14 +320,14 @@ def _timing(c, s):
         return
     phases = _phases(s)
     br = s.get("branch")
-    if br in R.BRANCHES:
+    if _in(br, R.BRANCHES):
         lo, hi = R.BRANCHES[br]["duration_s"]
         secs = total / R.FPS
         if secs < lo - 1e-9 or secs > hi + 1e-9:
             c.warn("T01", "timing.total_f",
                    f"{secs:.2f}s is outside the typical {lo}-{hi}s for branch '{br}' "
                    "(kept: an explicit user value overrides the branch default)")
-    names = {p.get("name"): p for p in phases}
+    names = {p["name"]: p for p in phases if _in(p.get("name"), R.PHASES)}
     loop = s.get("loop")
     if loop is False:
         imp = names.get("impact")
@@ -344,7 +354,8 @@ def estimate_alive(s: dict) -> float:
             continue
         rb, props = ly["roblox"], _props(ly)
         ec = rb.get("emit_count")
-        total += ec if _int(ec) else 0
+        if s.get("loop") is not True:  # loops count Rate x Lifetime only
+            total += ec if _int(ec) else 0
         rate, life = props.get("Rate"), _hi(props.get("Lifetime"))
         if _num(rate) and rate > 0 and life is not None:
             if s.get("loop") is not True and _int(ly.get("dur_f")):
@@ -413,7 +424,7 @@ def _roblox(c, s):
     for i, ly in _layers(s):
         cls, props, base = _cls(ly), _props(ly), f"layers[{i}].roblox.props"
         seqs = {}
-        for name, kind in SEQ_PROPS.get(cls, {}).items():
+        for name, kind in (SEQ_PROPS[cls] if _in(cls, SEQ_PROPS) else {}).items():
             if name in props:
                 seqs[name] = _check_seq(c, f"{base}.{name}", props[name], kind)
         if cls in ("ParticleEmitter", "Trail"):
@@ -446,13 +457,30 @@ def _roblox(c, s):
         c.warn("R03", "layers", f"aggregate Rate {rate_sum:g}/s exceeds the mobile guidance of {R.ROBLOX['max_rate_mobile']}/s")
 
 
+def _flipbook_rate(c, s):
+    """R07: OneShot flipbooks play all frames over Lifetime, so fps = frames / Lifetime.min."""
+    for i, ly in _layers(s):
+        tex = ly.get("texture")
+        if not isinstance(tex, dict) or tex.get("mode") != "OneShot":
+            continue
+        frames, life = tex.get("frames"), _props(ly).get("Lifetime")
+        lo = life if _num(life) else (min(life) if isinstance(life, list) and life
+                                      and all(_num(x) for x in life) else None)
+        if _int(frames) and frames > 1 and lo and lo > 0:
+            fps = frames / lo
+            if fps > R.ROBLOX["max_flipbook_fps"]:
+                c.err("R07", f"layers[{i}].texture.frames",
+                      f"OneShot flipbook of {frames} frames over Lifetime {lo}s plays at "
+                      f"{fps:.0f} fps (> {R.ROBLOX['max_flipbook_fps']}); cut frames or lengthen Lifetime")
+
+
 def _textures(c, s):
     for i, ly in _layers(s):
         tex = ly.get("texture")
         if not isinstance(tex, dict):
             continue
         p = f"layers[{i}].texture"
-        size, n = tex.get("size_px"), R.ROBLOX["grids"].get(tex.get("grid"))
+        size, n = tex.get("size_px"), R.ROBLOX["grids"].get(tex["grid"]) if _in(tex.get("grid"), R.ROBLOX["grids"]) else None
         if _int(size):
             if size > R.ROBLOX["max_texture_px"]:
                 c.err("R04", f"{p}.size_px", f"size_px {size} exceeds {R.ROBLOX['max_texture_px']}")
@@ -479,6 +507,7 @@ def check_spec(spec: dict) -> list[Issue]:
     _budget(c, spec)
     _roblox(c, spec)
     _textures(c, spec)
+    _flipbook_rate(c, spec)
     return c.issues
 
 
@@ -488,7 +517,7 @@ def is_buildable(spec: dict) -> tuple[bool, str]:
         return False, "spec is not a JSON object"
     scope, problems = R.BUILD_SCOPE, []
     br, tier = spec.get("branch"), spec.get("tier")
-    if br not in scope["branches"]:
+    if not _in(br, scope["branches"]):
         problems.append(f"branch {br!r} is outside the v1 build scope ({', '.join(sorted(scope['branches']))})")
     if not (_int(tier) and tier <= scope["max_tier"]):
         problems.append(f"tier {tier!r} is above the v1 build maximum of tier {scope['max_tier']}")

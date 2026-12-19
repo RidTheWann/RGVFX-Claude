@@ -163,10 +163,10 @@
       "blend": "additive",
       "source": "blender_flipbook",
       "texture": {
-        "file": "star_flash_4x4.png",
-        "grid": "4x4",
-        "frames": 8,
-        "size_px": 1024,
+        "file": "star_flash_2x2.png",
+        "grid": "2x2",
+        "frames": 3,
+        "size_px": 512,
         "bg": "black",
         "mode": "OneShot",
         "recipe": "star_flash"
@@ -185,7 +185,7 @@
           "LightInfluence": 0,
           "Brightness": 2,
           "Rotation": [-20, 20],
-          "FlipbookLayout": "Grid4x4",
+          "FlipbookLayout": "Grid2x2",
           "FlipbookMode": "OneShot"
         }
       }

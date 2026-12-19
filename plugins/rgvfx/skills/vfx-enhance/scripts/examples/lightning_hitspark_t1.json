@@ -49,9 +49,9 @@
       "blend": "additive",
       "source": "ae_flipbook",
       "texture": {
-        "file": "hitspark_4x4.png",
-        "grid": "4x4",
-        "frames": 12,
+        "file": "hitspark_2x2.png",
+        "grid": "2x2",
+        "frames": 3,
         "size_px": 512,
         "bg": "black",
         "mode": "OneShot",
@@ -72,7 +72,7 @@
           "Brightness": 3,
           "ZOffset": 0.5,
           "Rotation": [-180, 180],
-          "FlipbookLayout": "Grid4x4",
+          "FlipbookLayout": "Grid2x2",
           "FlipbookMode": "OneShot"
         }
       }
@@ -123,7 +123,7 @@
       "texture": {
         "file": "shockwave_ring_4x4.png",
         "grid": "4x4",
-        "frames": 8,
+        "frames": 6,
         "size_px": 512,
         "bg": "black",
         "mode": "OneShot",
