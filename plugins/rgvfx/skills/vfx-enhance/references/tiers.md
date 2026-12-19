@@ -17,6 +17,7 @@ Numbers are `rgvfx_rules.TIERS`; the checker enforces them.
 - **Layers** = entries in `layers`. **Emitters** = layers whose class is ParticleEmitter, Beam or Trail. **Lights** = PointLight layers. **Alive** = worst-case particles on screen.
 - Alive estimate: one-shot = Σ `emit_count` + Σ `Rate × min(Lifetime.max, dur_f/30)`; loop = Σ `Rate × Lifetime.max`.
 - Set `budget.max_emitters` and `budget.max_alive` to the tier's values.
+- **Shake** is the most the tier allows. A branch in `taxonomy.md` may name less and then wins: `hit_spark` is `none` at T1–T2 and `micro` at T3.
 
 ## Choosing the tier
 
@@ -30,7 +31,9 @@ Numbers are `rgvfx_rules.TIERS`; the checker enforces them.
 | "legendary", "cinematic", "finisher", "mythic" (ID: legendaris, sinematik) | T5 |
 | "mobile only", "low-end", "must be cheap" | Cap at T2 and add patch R05 |
 
-A tier word the user states wins over a guess from the branch. "Simple" beats the T3 default even for a branch that usually looks rich (`aura api tapi simpel` → T2 or lower). T4+ is the only case where one clarifying question about references is worth asking.
+These words set the tier only when they describe how big or rich the effect is ("a simple slash", "keep it light"). They do not when they name the subject or the look: "light beam" and "holy light" are the `holy` element, "small fairy" is a subject, "simple shapes" is a style note. If you cannot tell, keep the default tier and list the word under assumptions.
+
+A tier word the user states wins over a guess from the branch. "Simple" beats the T3 default even for a branch that usually looks rich (`aura api tapi simpel` → T2 or lower). T4+ is the only case where one clarifying question about references is worth asking. If you do not ask it (the request is already specific, or the user asked not to be questioned), add `{"field": "question", "value": "skipped", "reason": "…"}` to `assumptions`.
 
 ## Checker rules tied to the tier
 

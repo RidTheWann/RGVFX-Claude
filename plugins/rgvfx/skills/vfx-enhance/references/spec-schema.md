@@ -17,10 +17,10 @@ All 19 are required.
 | `style` | enum | `stylized_toon` `anime` `semi_real` `realistic` `pixel` `low_poly` |
 | `tier` | int | 1–5 |
 | `loop` | bool | `true` needs a `sustain` phase; `false` needs an `impact` phase |
-| `locked_terms` | [string] | The user's own nouns and adjectives, verbatim and in their language. `[]` if none |
+| `locked_terms` | [string] | The user's own words, verbatim and in their language, one entry per phrase: a noun with its modifiers stays together (`"pedang api"`, `"grenade explosion"`), a number keeps its unit (`"2 seconds"`), a lone scale or style word is its own entry (`"basic"`). Leave out verbs and filler ("make", "please", "buat"). `[]` if none |
 | `timing` | object | See below |
 | `palette` | object | `core`, `mid`, `edge` as `#RRGGBB`; `smoke` as `#RRGGBB` or `null` (key required) |
-| `hitbox` | object | `shape`: non-empty string (`arc`, `sphere`, `cylinder`, `box`, `cone`, `screen`). `size_studs`: positive number or 1–3 positive numbers |
+| `hitbox` | object | `shape`: non-empty string (`arc`, `sphere`, `cylinder`, `box`, `cone`, `screen`). `size_studs`: one number = radius (`sphere`, `cylinder`); three numbers = bounding box `[width, height, reach]` in studs (`arc`, `box`, `cone`; `cylinder` may use `[radius, height]`); `screen` uses `1`. It is the gameplay hit area, not the size of the glow |
 | `camera` | object | `distance`: non-empty string (default `third_person`; also `first_person`, `top_down`, `cinematic`). `shake`: `none` `micro` `light` `medium` `heavy` |
 | `layers` | [object] | Non-empty; exactly one has `primary: true` |
 | `budget` | object | `devices`: non-empty list from `desktop` `mobile` `console`. `max_emitters`, `max_alive`: non-negative ints (use the tier's values) |

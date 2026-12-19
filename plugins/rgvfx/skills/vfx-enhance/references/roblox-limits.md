@@ -69,6 +69,12 @@ Default trap: an emitter created by script has `LightInfluence = 0`, one inserte
 | Trail | `Lifetime` (seconds, ≤ 20), `MinLength`, `WidthScale`, `TextureMode`, `FaceCamera`, `Color`, `Transparency`, `LightEmission` | Width = distance between its two attachments. Shorter `Lifetime` = shorter trail (0.15–0.4 s) |
 | PointLight | `Brightness`, `Range`, `Color` (hex string), `Shadows` | Flash: Brightness 2–4, Range 10–18, `Shadows` false, lit only for the layer's `dur_f` (3–5 f) |
 
+Other classes and textures:
+
+- `MeshPart` props: `Size` `[x, y, z]`, `Color` (hex), `Material` (enum name, usually `Neon` or `ForceField`), `Transparency`, `Reflectance`, `CastShadow` (false). The mesh file is `texture.file`.
+- `CameraShake` takes no props (`"props": {}`); strength is `camera.shake`, and the layer's `start_f` is when it fires.
+- Beam and Trail textures are one horizontal strip, not a flipbook: `grid` `1x1`, `frames` 1, source `roblox_native`, drawn to tile left-to-right. Use `TextureMode` `Wrap` with `TextureLength` in studs to repeat it, `Stretch` to span it once; `TextureSpeed` scrolls a Beam.
+
 ## Blend choice
 
 | Layer content | `blend` | `LightEmission` | Texture `bg` |

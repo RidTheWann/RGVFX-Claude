@@ -6,7 +6,9 @@ Stage 4 reference. A patch is a short clause that prevents a known failure. Appl
 
 Prefixes: **U** universal · **B** branch · **R** Roblox platform · **BL** Blender-made textures · **AE** After Effects-made textures.
 
-How many: T1 about 6–12 patches, T2 8–12, T3 10–15. Always U01 (one-shots), U03, U04, the branch patch and R01; add BL/AE patches only when a layer uses that source.
+How many: T1 about 6–12 patches, T2 8–12, T3 10–15, T4 12–18, T5 15–20. Always U01 (one-shots), U03, U04, the branch patch and R01; add BL/AE patches only when a layer uses that source.
+
+When the user's own value breaks one clause of a patch (a 2-second slash against B01's 0.6 s): keep the patch ID, apply its other clauses, add an `assumptions` entry naming the clause the user's value overrides, and pass the checker's warning on. Never change the user's value to satisfy a patch.
 
 ## Universal
 

@@ -9,7 +9,7 @@ Stage 1 (classify) and stage 2 (expand) reference. Pick exactly one `branch`, th
 | `branch` | Match the user's noun/verb to the triggers below. A compound request takes the branch of its longest-visible part: "fireball" = `projectile` (muzzle and impact are layers of it); "fire sword slash" = `slash`. |
 | `role` | `payoff` = slash, hit, explode, shoot · `telegraph` = warning, charge, danger zone · `state` = aura, buff, shield, persistent zone · `feedback` = hit-spark, pickup, UI flash · `ambience` = environment dressing |
 | `loop` | `true` only for a persistent state: aura, ambience, held beam, idle portal, persistent zone. Everything else `false`. Branches marked *mixed* default to `false` unless the user describes something that stays on. |
-| Element | See `elements.md`. Unknown or unstated → `arcane` if magical, else `neutral`. |
+| Element | See `elements.md`. Unstated: first the element the subject itself implies (grenade → `fire`, snowball → `ice`, thunder strike → `lightning`); otherwise `arcane` if magical, else `neutral`. Always an `assumptions` entry. |
 | Tier | See `tiers.md`. Unstated → T3. |
 
 Layer lists below are cumulative: T2 = T1 plus the T2 items; T3 = T2 plus the T3 items. Names in `code` are layer `role` values. T4/T5 extras are listed once in `tiers.md`.
@@ -38,6 +38,7 @@ Layer lists below are cumulative: T2 = T1 plus the T2 items; T3 = T2 plus the T3
 - **Triggers:** zone, circle, ground blast, field, pool, meteor mark, danger area (ID: area, lingkaran, zona, ledakan area).
 - **Play:** *mixed*, default one-shot · 0.5–3.0 s (15–90 f) · role `payoff` (or `telegraph`/`state`) · hitbox `cylinder`, radius 8–12 studs.
 - **T1:** outline ring `telegraph` (hard edge) + low-opacity fill `decal` + burst `core` (primary).
+- **Primary by role:** `payoff` → the burst `core`; `telegraph` (warning only, no burst) → the outline ring; `state` (a zone that stays) → the fill or cloud `body`.
 - **T2:** + expanding `shockwave` + rising motes/bubbles `secondary`.
 - **T3:** + lingering cloud `smoke` + `light` flash + inward pulse on the ring.
 - **Rule:** the hard outline is the exact hitbox; fill stays under ~30% opacity; a dodgeable telegraph lasts ≥ 0.65 s (20 f), which forces `total_f` ≥ 80 (see `timing.md`).

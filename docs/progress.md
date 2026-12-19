@@ -33,13 +33,8 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 
 ## Open items
 
-- LLM eval scored 22/22, but the run found ambiguities in the references to clean up:
-  default element when unstated (taxonomy says arcane/neutral, the grenade example uses fire);
-  `locked_terms` granularity (single words vs phrases); "light"/"simple" as tier words vs descriptions;
-  AoE primary layer (burst core vs telegraph ring); T1 hit-spark shake (none vs micro);
-  what to do with a branch patch (B01 duration) when the user's value breaks it;
-  `hitbox.shape` values and `size_studs` meaning; props for `MeshPart`/`CameraShake`;
-  tiling strip textures for Beam/Trail; recording a skipped T4+ question; patch counts for T4-T5.
+- The ambiguities the 22/22 LLM eval found in the references now have written rulings (0.2.0): implied element before the arcane/neutral default; `locked_terms` as phrases; tier words only when they describe scale; AoE primary by role; shake column as a cap (`hit_spark` none at T1-T2); a user value that breaks a patch clause; `hitbox.size_studs` meaning; `MeshPart` and `CameraShake` props; Beam/Trail strip textures; recording a skipped T4+ question; patch counts for T4-T5. The eval has not been re-run against the new wording.
+- Directory portal: it blocks `command` hooks and may refuse other executable components for organizations that are not Verified (seen 2026-12-19 on another plugin of the same owner; `claude plugin validate` does not run that check). RGVFX stays skills-only for that reason: no hooks, no bundled MCP server.
 - First real run on the user's machine: After Effects recipes and the generated Luau have never executed in the real apps. Uncertain API details are listed in the Task 5 and Task 8 notes below.
 - Not built in v1: `blender_mesh` layers, T4-T5 and out-of-scope branches.
 

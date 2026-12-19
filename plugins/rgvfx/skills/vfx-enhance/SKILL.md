@@ -43,7 +43,7 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 
 ### Stage 0 - lock
 
-- Locked terms stay in the user's language and spelling (`"tebasan"`, `"pedang"`, `"api"`). Do not translate them inside `locked_terms`.
+- Locked terms stay in the user's language and spelling, one entry per phrase (`"pedang api"`, `"2 detik"`), not split into single words. Do not translate them inside `locked_terms`.
 - A user-stated value is also a locked term (`"2 detik"`, `"#00FFAA"`, `"kecil"`).
 - Words about scale are instructions: "simple, basic, simpel, kecil" lower the tier; "ultimate, boss, epic" raise it. They never change the element or branch.
 
