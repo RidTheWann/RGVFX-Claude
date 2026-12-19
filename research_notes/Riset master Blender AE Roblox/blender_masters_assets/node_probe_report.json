@@ -1,0 +1,409 @@
+{
+ "version": "5.3.1",
+ "ShaderNodeRadialTiling": {
+  "in": [
+   "Vector",
+   "Sides",
+   "Roundness"
+  ],
+  "out": [
+   "Segment Coordinates",
+   "Segment ID",
+   "Segment Width",
+   "Segment Rotation"
+  ],
+  "normalize_default": false
+ },
+ "ShaderNodeTexGabor": {
+  "in": [
+   "Vector",
+   "Scale",
+   "Frequency",
+   "Anisotropy",
+   "Orientation",
+   "Orientation"
+  ],
+  "out": [
+   "Value",
+   "Phase",
+   "Intensity"
+  ],
+  "gabor_type": [
+   "2D",
+   "3D"
+  ]
+ },
+ "ShaderNodeRaycast": {
+  "in": [
+   "Position",
+   "Direction",
+   "Length",
+   ""
+  ],
+  "out": [
+   "Is Hit",
+   "Self Hit",
+   "Hit Distance",
+   "Hit Position",
+   "Hit Normal",
+   ""
+  ]
+ },
+ "ShaderNodeMix": {
+  "in": [
+   "Factor",
+   "Factor",
+   "A",
+   "B",
+   "A",
+   "B",
+   "A",
+   "B",
+   "A",
+   "B"
+  ],
+  "out": [
+   "Result",
+   "Result",
+   "Result",
+   "Result"
+  ],
+  "data_type": [
+   "FLOAT",
+   "VECTOR",
+   "RGBA",
+   "ROTATION"
+  ],
+  "blend_type": [
+   "MIX",
+   "DARKEN",
+   "MULTIPLY",
+   "BURN",
+   "LIGHTEN",
+   "SCREEN",
+   "DODGE",
+   "ADD",
+   "OVERLAY",
+   "SOFT_LIGHT",
+   "LINEAR_LIGHT",
+   "DIFFERENCE",
+   "EXCLUSION",
+   "SUBTRACT",
+   "DIVIDE",
+   "HUE",
+   "SATURATION",
+   "COLOR",
+   "VALUE"
+  ]
+ },
+ "ShaderNodeMixRGB": {
+  "in": [
+   "Factor",
+   "Color1",
+   "Color2"
+  ],
+  "out": [
+   "Color"
+  ],
+  "blend_type": [
+   "MIX",
+   "DARKEN",
+   "MULTIPLY",
+   "BURN",
+   "LIGHTEN",
+   "SCREEN",
+   "DODGE",
+   "ADD",
+   "OVERLAY",
+   "SOFT_LIGHT",
+   "LINEAR_LIGHT",
+   "DIFFERENCE",
+   "EXCLUSION",
+   "SUBTRACT",
+   "DIVIDE",
+   "HUE",
+   "SATURATION",
+   "COLOR",
+   "VALUE"
+  ]
+ },
+ "ShaderNodeShaderToRGB": {
+  "in": [
+   "Shader"
+  ],
+  "out": [
+   "Color",
+   "Alpha"
+  ]
+ },
+ "ShaderNodeTexNoise": {
+  "in": [
+   "Vector",
+   "W",
+   "Scale",
+   "Detail",
+   "Roughness",
+   "Lacunarity",
+   "Offset",
+   "Gain",
+   "Distortion"
+  ],
+  "out": [
+   "Factor",
+   "Color"
+  ],
+  "noise_type": [
+   "MULTIFRACTAL",
+   "RIDGED_MULTIFRACTAL",
+   "HYBRID_MULTIFRACTAL",
+   "FBM",
+   "HETERO_TERRAIN"
+  ],
+  "normalize_default": true
+ },
+ "ShaderNodeMapRange": {
+  "in": [
+   "Value",
+   "From Min",
+   "From Max",
+   "To Min",
+   "To Max",
+   "Steps",
+   "Vector",
+   "From Min",
+   "From Max",
+   "To Min",
+   "To Max",
+   "Steps"
+  ],
+  "out": [
+   "Result",
+   "Vector"
+  ],
+  "interpolation_type": [
+   "LINEAR",
+   "STEPPED",
+   "SMOOTHSTEP",
+   "SMOOTHERSTEP"
+  ],
+  "data_type": [
+   "FLOAT",
+   "FLOAT_VECTOR"
+  ]
+ },
+ "ShaderNodeTexMusgrave": "MISSING: Error: Node type ShaderNodeTexMusgrave undefined\n",
+ "ShaderNodeSeparateRGB": "MISSING: Error: Node type ShaderNodeSeparateRGB undefined\n",
+ "ShaderNodeSeparateColor": {
+  "in": [
+   "Color"
+  ],
+  "out": [
+   "Red",
+   "Green",
+   "Blue"
+  ]
+ },
+ "GeometryNodeRepeatInput": {
+  "in": [
+   "Iterations",
+   ""
+  ],
+  "out": [
+   "Iteration",
+   ""
+  ]
+ },
+ "GeometryNodeRepeatOutput": {
+  "in": [
+   ""
+  ],
+  "out": [
+   ""
+  ]
+ },
+ "NodeClosureInput": {
+  "in": [],
+  "out": [
+   ""
+  ]
+ },
+ "NodeEvaluateClosure": {
+  "in": [
+   "Closure",
+   ""
+  ],
+  "out": [
+   ""
+  ]
+ },
+ "NodeCombineBundle": {
+  "in": [
+   ""
+  ],
+  "out": [
+   "Bundle"
+  ]
+ },
+ "ShaderNodeGetVectorComponent": "MISSING: Error: Node type ShaderNodeGetVectorComponent undefined\n",
+ "NodeGetVectorComponent": "MISSING: Error: Node type NodeGetVectorComponent undefined\n",
+ "GeometryNodeMenuSwitch": {
+  "in": [
+   "Menu",
+   "A",
+   "B",
+   ""
+  ],
+  "out": [
+   "Output",
+   "A",
+   "B"
+  ],
+  "data_type": [
+   "FLOAT",
+   "INT",
+   "BOOLEAN",
+   "VECTOR",
+   "RGBA",
+   "ROTATION",
+   "MATRIX",
+   "STRING",
+   "MENU",
+   "SHADER",
+   "OBJECT",
+   "IMAGE",
+   "GEOMETRY",
+   "COLLECTION",
+   "TEXTURE",
+   "MATERIAL",
+   "BUNDLE",
+   "CLOSURE",
+   "FONT",
+   "SCENE",
+   "TEXT",
+   "MASK",
+   "SOUND",
+   "INT_VECTOR"
+  ]
+ },
+ "ShaderNodeVectorMath": {
+  "in": [
+   "Vector",
+   "Vector",
+   "Vector",
+   "Scale"
+  ],
+  "out": [
+   "Vector",
+   "Value"
+  ],
+  "operation": [
+   "ADD",
+   "SUBTRACT",
+   "MULTIPLY",
+   "DIVIDE",
+   "MULTIPLY_ADD",
+   "CROSS_PRODUCT",
+   "PROJECT",
+   "REFLECT",
+   "REFRACT",
+   "FACEFORWARD",
+   "DOT_PRODUCT",
+   "DISTANCE",
+   "LENGTH",
+   "SCALE",
+   "NORMALIZE",
+   "ABSOLUTE",
+   "POWER",
+   "SIGN",
+   "MINIMUM",
+   "MAXIMUM",
+   "ROUND",
+   "FLOOR",
+   "CEIL",
+   "FRACTION",
+   "MODULO",
+   "WRAP",
+   "SNAP",
+   "SINE",
+   "COSINE",
+   "TANGENT"
+  ]
+ },
+ "ShaderNodeTexGradient": {
+  "in": [
+   "Vector"
+  ],
+  "out": [
+   "Color",
+   "Factor"
+  ]
+ },
+ "ColorRamp.interpolation": [
+  "EASE",
+  "CARDINAL",
+  "LINEAR",
+  "B_SPLINE",
+  "CONSTANT"
+ ],
+ "engines": [
+  "BLENDER_EEVEE"
+ ],
+ "view_transforms": [
+  "NONE"
+ ],
+ "Standard_ok": true,
+ "material_props": {
+  "blend_method": true,
+  "surface_render_method": true,
+  "use_transparency_overlap": true
+ },
+ "loop": {
+  "circular_|f0-fN|_max": 5.960464477539063e-08,
+  "circular_|f0-fhalf|_mean": 0.07861270010471344,
+  "circular_step_1/16_mean": 0.08678220957517624,
+  "linearW_|f0-fN|_mean": 0.08138618618249893
+ },
+ "edge": {
+  "step_1spp_filter0.01": {
+   "partial_px": 0,
+   "max_neighbour_jump": 1.0
+  },
+  "smoothstep1.5px_1spp_filter0.01": {
+   "partial_px": 300,
+   "max_neighbour_jump": 0.8460464477539062
+  },
+  "step_16spp_filter1.5": {
+   "partial_px": 378,
+   "max_neighbour_jump": 0.875
+  },
+  "smoothstep1.5px_16spp_filter1.5": {
+   "partial_px": 520,
+   "max_neighbour_jump": 0.6929969787597656
+  }
+ },
+ "warp_circle": {
+  "amp_0.0": {
+   "area_px": 4628,
+   "edge_px": 261
+  },
+  "amp_0.3": {
+   "area_px": 4712,
+   "edge_px": 267
+  },
+  "amp_0.8": {
+   "area_px": 4657,
+   "edge_px": 285
+  }
+ },
+ "radial_tiling_pentagon": {
+  "area_px": 16384,
+  "props": [
+   "bl_width_min",
+   "bl_width_max",
+   "bl_height_default",
+   "bl_height_min",
+   "bl_height_max",
+   "normalize"
+  ]
+ }
+}

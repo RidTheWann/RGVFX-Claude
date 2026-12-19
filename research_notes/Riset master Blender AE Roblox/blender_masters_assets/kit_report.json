@@ -1,0 +1,277 @@
+{
+ "bpy_version": "5.3.1",
+ "background": true,
+ "fbx_args": {
+  "use_selection": true,
+  "object_types": [
+   "MESH"
+  ],
+  "use_mesh_modifiers": true,
+  "mesh_smooth_type": "OFF",
+  "use_triangles": true,
+  "colors_type": "SRGB",
+  "prioritize_active_color": true,
+  "apply_unit_scale": true,
+  "apply_scale_options": "FBX_SCALE_UNITS",
+  "global_scale": 1.0,
+  "axis_forward": "-Z",
+  "axis_up": "Y",
+  "bake_space_transform": false,
+  "add_leaf_bones": false,
+  "bake_anim": false,
+  "path_mode": "AUTO",
+  "embed_textures": false
+ },
+ "shapes": {
+  "slash_arc": {
+   "verts": 75,
+   "faces": 48,
+   "tris": 96,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 52,
+   "bbox_min": [
+    -2.9544,
+    0.5209,
+    0.0
+   ],
+   "bbox_max": [
+    2.9544,
+    3.0,
+    0.2499
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 15276
+  },
+  "ring": {
+   "verts": 66,
+   "faces": 32,
+   "tris": 64,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 66,
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 13292
+  },
+  "ring_radial": {
+   "verts": 66,
+   "faces": 32,
+   "tris": 64,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 66,
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    0.0
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 13292
+  },
+  "dome": {
+   "verts": 175,
+   "faces": 144,
+   "tris": 288,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 60,
+   "bbox_min": [
+    -1.0,
+    -1.0,
+    0.0
+   ],
+   "bbox_max": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 18476
+  },
+  "spike": {
+   "verts": 36,
+   "faces": 24,
+   "tris": 48,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 22,
+   "bbox_min": [
+    -0.35,
+    -0.35,
+    0.0
+   ],
+   "bbox_max": [
+    0.35,
+    0.35,
+    2.0
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 13116
+  },
+  "tornado": {
+   "verts": 225,
+   "faces": 192,
+   "tris": 384,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 64,
+   "bbox_min": [
+    -1.2,
+    -1.2,
+    0.0
+   ],
+   "bbox_max": [
+    1.2,
+    1.2,
+    3.0
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 20796
+  },
+  "helix_ribbon": {
+   "verts": 66,
+   "faces": 32,
+   "tris": 64,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 66,
+   "bbox_min": [
+    -0.8,
+    -0.75,
+    0.0
+   ],
+   "bbox_max": [
+    0.9,
+    0.85,
+    2.5
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 14412
+  },
+  "shard": {
+   "verts": 24,
+   "faces": 8,
+   "tris": 8,
+   "u_range": [
+    0.0,
+    1.0
+   ],
+   "v_range": [
+    0.0,
+    1.0
+   ],
+   "uv_in_01": true,
+   "degenerate_faces": 0,
+   "boundary_edges": 24,
+   "bbox_min": [
+    -0.3278,
+    -0.1696,
+    -0.4229
+   ],
+   "bbox_max": [
+    0.3487,
+    0.1663,
+    0.5771
+   ],
+   "fbx_result": [
+    "FINISHED"
+   ],
+   "fbx_bytes": 12524
+  }
+ },
+ "operators_present": {
+  "export_scene.fbx": true,
+  "export_scene.gltf": true,
+  "wm.obj_export": true,
+  "wm.fbx_import": true,
+  "import_scene.fbx": true,
+  "wm.stl_export": true,
+  "wm.ply_export": true,
+  "wm.usd_export": true
+ }
+}
