@@ -1,0 +1,138 @@
+# spec.json Schema
+
+The machine contract between `vfx-enhance` and `vfx-build`. Always English, whatever language the brief is in. Validate with `python scripts/check_spec.py SPEC.json --json` (exit 0 = no errors, 1 = errors, 2 = unreadable file or invalid JSON). Complete, passing specs: `scripts/examples/*.json`.
+
+## Top-level fields
+
+All 19 are required.
+
+| Field | Type | Rule |
+|---|---|---|
+| `rgvfx_spec` | int | Always `1` |
+| `id` | string | `^[a-z0-9_]{3,48}$`, e.g. `fire_slash`; also the folder name `RGVFX/<id>/` |
+| `purpose` | string | One sentence: what the player must understand from the effect |
+| `branch` | enum | `slash` `projectile` `aoe` `aura` `explosion` `beam` `summon` `heal` `ambience` `ui_screen` `hit_spark` `death_dissolve` |
+| `role` | enum | `telegraph` `payoff` `state` `feedback` `ambience` |
+| `element` | enum | `fire` `ice` `lightning` `poison` `water` `earth` `wind` `holy` `shadow` `arcane` `nature` `tech` `neutral` |
+| `style` | enum | `stylized_toon` `anime` `semi_real` `realistic` `pixel` `low_poly` |
+| `tier` | int | 1–5 |
+| `loop` | bool | `true` needs a `sustain` phase; `false` needs an `impact` phase |
+| `locked_terms` | [string] | The user's own nouns and adjectives, verbatim and in their language. `[]` if none |
+| `timing` | object | See below |
+| `palette` | object | `core`, `mid`, `edge` as `#RRGGBB`; `smoke` as `#RRGGBB` or `null` (key required) |
+| `hitbox` | object | `shape`: non-empty string (`arc`, `sphere`, `cylinder`, `box`, `cone`, `screen`). `size_studs`: positive number or 1–3 positive numbers |
+| `camera` | object | `distance`: non-empty string (default `third_person`; also `first_person`, `top_down`, `cinematic`). `shake`: `none` `micro` `light` `medium` `heavy` |
+| `layers` | [object] | Non-empty; exactly one has `primary: true` |
+| `budget` | object | `devices`: non-empty list from `desktop` `mobile` `console`. `max_emitters`, `max_alive`: non-negative ints (use the tier's values) |
+| `patches` | [string] | Patch IDs from `patches.md`: prefix `U`, `B`, `R`, `BL` or `AE` + two digits |
+| `assumptions` | [object] | Each `{field, value, reason}`: one per value the user did not state |
+| `acceptance` | [string] | 3–6 observable checks a reviewer can tick off in Studio |
+
+## timing
+
+```
+"timing": {"fps": 30, "total_f": 17,
+           "phases": [{"name": "anticipation", "start_f": 0, "end_f": 3}, ...]}
+```
+
+| Field | Rule |
+|---|---|
+| `fps` | Exactly `30` |
+| `total_f` | Positive int, frames at 30 fps |
+| `phases[].name` | `telegraph` `anticipation` `impact` `sustain` `dissipation`; each name at most once |
+| `phases[].start_f`, `end_f` | Ints, `0 ≤ start_f < end_f ≤ total_f` |
+
+## layers[]
+
+All nine keys are required; `texture` may be `null`.
+
+| Field | Type | Rule |
+|---|---|---|
+| `id` | string | Unique within the spec, e.g. `arc_core` |
+| `role` | enum | `core` `body` `glow` `secondary` `smoke` `shockwave` `decal` `light` `camera` `telegraph` `trail` `beam` |
+| `primary` | bool | `true` on exactly one layer |
+| `start_f` | int ≥ 0 | Frame the layer begins |
+| `dur_f` | int ≥ 1 | `start_f + dur_f ≤ total_f` |
+| `blend` | enum | `additive` or `alpha` |
+| `source` | enum | `roblox_native` `blender_flipbook` `blender_mesh` `ae_flipbook` `ae_texture` |
+| `texture` | object or null | Required (not null) for `blender_flipbook`, `ae_flipbook`, `ae_texture`; `null` for lights and untextured layers |
+| `roblox` | object | `class`, `props`, optional `emit_count` |
+
+### texture
+
+| Field | Rule |
+|---|---|
+| `file` | PNG file name, e.g. `slash_arc_4x4.png`; never an asset ID |
+| `grid` | `1x1` `2x2` `4x4` `8x8` |
+| `frames` | Int ≥ 1 and ≤ grid cells (1, 4, 16, 64) |
+| `size_px` | Int, power of two, ≤ 1024, exact multiple of the grid |
+| `bg` | `black` (additive, RGB on black) or `rgba` (straight alpha) |
+| `mode` | `OneShot` `Loop` `PingPong` `Random` |
+| `recipe` | **Required** when `source` is `blender_flipbook`: `slash_arc` `shockwave_ring` `glow_orb` `spark_streak` `star_flash` `erosion_puff`. **Required** when `source` is `ae_flipbook` or `ae_texture`: `hitspark` `glow_grade` `sheet_comp`. Omit for `roblox_native` |
+
+Recipe guide: `slash_arc` crescent sweep · `shockwave_ring` expanding ring · `glow_orb` pulsing soft orb · `spark_streak` stretched spark · `star_flash` pointed flash · `erosion_puff` smoke puff that erodes away · `hitspark` hand-timed impact star · `glow_grade` graded soft glow still · `sheet_comp` generic sheet assembled in After Effects.
+
+### roblox
+
+| Field | Rule |
+|---|---|
+| `class` | `ParticleEmitter` `Beam` `Trail` `PointLight` `MeshPart` `CameraShake` |
+| `emit_count` | Optional int ≥ 0: particles fired once at `start_f` (one-shot layers, with `Rate: 0`) |
+| `props` | Object of Roblox property name → encoded value |
+
+## Roblox prop encodings
+
+| Roblox type | JSON | Example |
+|---|---|---|
+| number, bool | as is | `"Rate": 0`, `"LockedToPart": true` |
+| NumberRange | `[min, max]` | `"Lifetime": [0.15, 0.26]` |
+| NumberSequence | `[[t, value], …]` or `[[t, value, envelope], …]`; a bare number = constant | `"Size": [[0, 4.2], [0.3, 5.4], [1, 5.8]]` |
+| ColorSequence | `[[t, "#RRGGBB"], …]` | `"Color": [[0, "#FFF7D6"], [1, "#FF6A13"]]` |
+| Color3 | `"#RRGGBB"` | PointLight `"Color": "#FFC23A"` |
+| Vector2 | `[x, y]` | `"SpreadAngle": [25, 25]` |
+| Vector3 | `[x, y, z]` | `"Acceleration": [0, -30, 0]` |
+| Enum | Item name as a string | `"Orientation": "VelocityParallel"`, `"FlipbookLayout": "Grid4x4"` |
+
+Sequences: 2–20 keypoints, first `t` = 0, last `t` = 1, strictly ascending. Checked sequence props: ParticleEmitter `Size`, `Transparency`, `Squash`, `Color`; Beam `Transparency`, `Color`; Trail `Transparency`, `WidthScale`, `Color`. Trail `Lifetime` is a single number. Property meanings and typical values: `roblox-limits.md`.
+
+## Checker rules
+
+`check_spec.py` returns issues `{rule, level, path, message}`. Fix every **error** before showing the result; report every **warning** under "What I assumed".
+
+| Rule | Level | Fires when |
+|---|---|---|
+| S01 | error | Missing field, wrong type, bad enum, bad hex, bad `id`, invalid patch ID, duplicate layer id or phase name, texture missing for a texture source, missing or wrong `texture.recipe` |
+| S02 | error | Not exactly one primary layer |
+| T01 | warning | Duration outside the branch's typical range (a user-stated value is kept) |
+| T02 | error | One-shot whose `impact.start_f` is later than 25% of `total_f` |
+| T03 | error | A phase or layer ends past `total_f` |
+| L01 | error | One-shot without an `impact` phase, or loop without a `sustain` phase |
+| B01 | error / warning | More layers than the tier maximum (error); fewer than the minimum (warning) |
+| B02 | error | More emitters (ParticleEmitter + Beam + Trail) or PointLights than the tier allows |
+| B03 | error | Estimated particles alive above the tier maximum |
+| R01 | error | Sequence malformed, over 20 keypoints, or times not 0 → 1 ascending |
+| R02 | error | ParticleEmitter or Trail `Lifetime` above 20 s |
+| R03 | error / warning | An emitter's `Rate` above 400/s (error); aggregate `Rate` above 100/s with `mobile` in devices (warning) |
+| R04 | error | `size_px` above 1024, not a power of two, or not a multiple of the grid; `frames` above the grid's cells |
+| R05 | error | `FlipbookFramerate` above 30 |
+| R06 | error | `additive` emitter, beam or trail without `LightEmission` ≥ 1 |
+| R07 | error | OneShot flipbook with `frames / Lifetime.min` above 30 fps |
+| P01 | error / warning | ParticleEmitter `Transparency` not ending at 1 (error); no `Transparency` at all (warning) |
+| V01 | warning | A `body` layer's `Color` contains `#FFFFFF` |
+
+**Namespaces.** These checker rule IDs and the patch IDs in `spec.patches` are separate. `R01` here means "sequence malformed"; patch `R01` in `patches.md` means "additive = LightEmission 1". Only patch IDs go into `spec.patches`.
+
+## Buildable
+
+`is_buildable(spec)` (in the `--json` output: `buildable`, `buildable_reason`) is true when the branch is `slash`, `projectile`, `aoe`, `aura` or `hit_spark`, the tier is 1–3, and the spec has no errors. A spec outside that scope is still valid and complete; it stops at brief + spec.
+
+## Writing rules
+
+| Do | Why |
+|---|---|
+| Record every default in `assumptions` with a reason | The brief's "What I assumed" is generated from it |
+| Keep user-stated numbers exactly, even out of range | The user's intent wins; T01 is only a warning |
+| Keep `locked_terms` in the user's language | They prove nothing the user said was dropped |
+| One-shot particle layers: `Rate: 0` + `emit_count` | `Rate` is for loops and continuous layers |
+| Set `LightEmission`, `LightInfluence` and `Transparency` on every emitter | Defaults differ between Studio and scripts |
+| Name each texture file `<what>_<grid>.png` | The build stage reports which files to upload |

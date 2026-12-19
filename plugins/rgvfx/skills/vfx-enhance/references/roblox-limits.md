@@ -1,0 +1,108 @@
+# Roblox Limits and Property Semantics
+
+Stage 2–5 reference. These limits are law, not suggestions: a spec that breaks one cannot be built. The numbers live in `rgvfx_rules.ROBLOX`; `check_spec.py` enforces the ones marked with a checker rule.
+
+## Hard limits
+
+| Limit | Value | Checker rule |
+|---|---|---|
+| Flipbook playback | ≤ 30 fps (`FlipbookFramerate`) | R05 |
+| OneShot flipbook | Plays all frames once over the particle Lifetime, so `frames / Lifetime.min` ≤ 30 | R07 |
+| Flipbook layouts | Grid2x2, Grid4x4, Grid8x8 (spec `grid`: `2x2`, `4x4`, `8x8`; `1x1` = plain sprite) | S01 |
+| Texture size | ≤ 1024 px per side, power of two, exact multiple of the grid | R04 |
+| Frames | ≤ grid cells (4, 16, 64) | R04 |
+| Particle and Trail `Lifetime` | ≤ 20 s | R02 |
+| `Rate` per emitter | ≤ 400/s on desktop | R03 (error) |
+| Aggregate `Rate` on mobile | ≤ 100/s across the effect | R03 (warning) |
+| NumberSequence / ColorSequence | ≤ 20 keypoints, first time 0, last time 1, strictly ascending | R01 |
+| Additive blend | `LightEmission = 1` (0 = normal alpha blend) | R06 |
+| Texture reference | The **image** asset ID, not the decal ID | – |
+| Distortion / refraction | Not available on particles; never promise heat haze | – |
+
+## What Roblox cannot do, and the substitute
+
+| Wanted | Substitute |
+|---|---|
+| Heat haze, shockwave refraction | Faint additive shimmer ring or soft alpha ring |
+| Per-particle lighting of the world | A PointLight layer (T3+) |
+| Soft particles (depth fade) | Raise the emitter; `ZOffset`; ground decals for floor elements |
+| Bloom control per effect | `Brightness` > 1 on the core with `LightInfluence = 0` |
+| More than 30 fps flipbooks | Fewer frames, longer holds |
+| Mesh particles | MeshPart layers tweened by script (T4+, outside v1 build scope) |
+
+## ParticleEmitter properties
+
+| Property | Meaning | Typical values |
+|---|---|---|
+| `Rate` | Particles per second while enabled | One-shots: 0 and use `emit_count`. Loops: 4–40 per layer |
+| `emit_count` (spec field) | Particles fired once by `Emit(n)` | Core/arc/star 1 · ring 1 · sparks 8–20 · embers 6–12 · smoke 3–6 |
+| `Lifetime` | `[min, max]` seconds | Flash 0.05–0.1 · core 0.15–0.3 · sparks 0.15–0.5 · smoke 0.3–2 |
+| `Speed` | `[min, max]` studs/s | Static sprite 0 · embers 2–5 · sparks 14–30 · debris 20–40 |
+| `SpreadAngle` | `[x, y]` degrees | Directional 15–40 · omni `[180,180]` |
+| `Size` | NumberSequence, studs | Ease curves live here; see `timing.md` |
+| `Transparency` | NumberSequence, 0 opaque → 1 invisible | Must end at 1 (checker P01) |
+| `Color` | ColorSequence | The element gradient from `elements.md` |
+| `Squash` | NumberSequence; positive = taller and narrower | Sparks `[[0,1],[1,0.5]]` |
+| `LightEmission` | 0 alpha blend, 1 additive | Core/glow/sparks 1 · smoke/debris 0 |
+| `LightInfluence` | How much world light tints it | Energy 0 · smoke 0.3–1 · ambience 0.5–1 |
+| `Brightness` | Emission multiplier (only when `LightInfluence = 0`) | Body 1 · core 2 · flash 3 |
+| `ZOffset` | Studs toward (+) or away (−) from the camera | Core +0.5 · body +0.2 · smoke −0.5 |
+| `Orientation` | `FacingCamera`, `FacingCameraWorldUp`, `VelocityParallel`, `VelocityPerpendicular` | Sparks `VelocityParallel` · ground rings `VelocityPerpendicular` |
+| `Drag` | Velocity half-life in seconds | Sparks 0.1–0.3 · embers 0.5 |
+| `Acceleration` | `[x, y, z]` constant force | Gravity `[0,-30,0]` · buoyancy `[0,3..8,0]` |
+| `Rotation`, `RotSpeed` | `[min, max]` degrees, degrees/s | `[0,360]` kills repetition; `[0,0]` for directional shapes |
+| `LockedToPart` | Particles move with the parent | Auras, slash arcs, projectile heads |
+| `VelocityInheritance` | Fraction of parent velocity inherited | Shed embers 0.3–1 |
+| `Shape`, `ShapeStyle`, `ShapeInOut` | `Box`/`Sphere`/`Cylinder`/`Disc`; `Volume`/`Surface`; `Outward`/`Inward`/`InAndOut` | Ring: Disc + Surface + Outward · implosion: Sphere + Inward |
+| `FlipbookLayout` | `Grid2x2`, `Grid4x4`, `Grid8x8` | Must match `texture.grid` |
+| `FlipbookMode` | `OneShot`, `Loop`, `PingPong`, `Random` | Must match `texture.mode` |
+| `FlipbookFramerate` | `[min, max]` fps, ≤ 30; used by Loop and PingPong | 12–24 |
+| `FlipbookStartRandom` | Start on a random frame | `true` on loop layers |
+
+Default trap: an emitter created by script has `LightInfluence = 0`, one inserted in Studio has 1. Always set it explicitly.
+
+## Beam, Trail, PointLight
+
+| Class | Key properties | Notes |
+|---|---|---|
+| Beam | `Width0`, `Width1`, `CurveSize0`, `CurveSize1`, `Segments`, `TextureMode`, `TextureLength`, `TextureSpeed`, `FaceCamera`, `Color`, `Transparency`, `LightEmission`, `ZOffset` | Needs two attachments. Core + sheath = two Beams stacked with `ZOffset`. `TextureSpeed` scrolls the texture |
+| Trail | `Lifetime` (seconds, ≤ 20), `MinLength`, `WidthScale`, `TextureMode`, `FaceCamera`, `Color`, `Transparency`, `LightEmission` | Width = distance between its two attachments. Shorter `Lifetime` = shorter trail (0.15–0.4 s) |
+| PointLight | `Brightness`, `Range`, `Color` (hex string), `Shadows` | Flash: Brightness 2–4, Range 10–18, `Shadows` false, lit only for the layer's `dur_f` (3–5 f) |
+
+## Blend choice
+
+| Layer content | `blend` | `LightEmission` | Texture `bg` |
+|---|---|---|---|
+| Light: core, glow, sparks, energy rings | `additive` | 1 | `black` (RGB on black, no alpha needed) |
+| Matter: smoke, dust, debris, leaves, shards | `alpha` | 0 | `rgba` (straight alpha) |
+| Dark magic body | `alpha` | 0 | `rgba`, plus a thin additive rim layer |
+
+Additive layers cannot darken the frame, so anything that must look dark is alpha-blended. Additive disappears against bright sky or snow; give additive effects a dark alpha backing.
+
+## Performance
+
+| Rule | Reason |
+|---|---|
+| Design the mobile-safe version first; devices default to `["desktop","mobile"]` | Mobile caps particles and may disable flipbooks under memory pressure |
+| On mobile a flipbook may show a single frame | Frame 0 (or the strongest frame) must read on its own |
+| Keep aggregate `Rate` ≤ 100/s on mobile, never above 400/s per emitter | Roblox guidance for particle rate |
+| Prefer few, small, short-lived particles | Large overlapping transparent quads cause overdraw |
+| Pre-author sequences; do not tween emitter properties every frame | Emitter property changes are expensive |
+| One grayscale sheet tinted per use | Each unique texture loads separately; 1024² = 4× the memory of 512² |
+| ≤ 20 keypoints is a cap, not a target | 3–5 keypoints cover almost every curve |
+
+## Common failures
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Texture blank or grey | Decal ID used in a script | Use the image asset ID |
+| Particles dark at night | `LightInfluence = 1` | Set 0 for energy layers |
+| Burst never appears | Rig destroyed right after `Emit`, or not yet in the workspace | Parent first; clean up after the longest Lifetime |
+| Whole sheet shows as one sprite | `FlipbookLayout` unset, or size not a multiple of the grid | Set the layout; use 512 or 1024 sheets |
+| Sphere/Cylinder emission wrong | Emitter parented to an Attachment | Parent shaped emitters to a Part |
+| Beam or Trail invisible edge-on | Flat ribbon | `FaceCamera = true` |
+| Effect trails behind the character | World-space particles | `LockedToPart` or `VelocityInheritance` |
+
+## What the user must do by hand
+
+Textures become usable only after the user uploads them and gives back the image IDs. Until then the build uses a placeholder image and marks the layer as needing a texture. The spec names files (`texture.file`), never asset IDs.
