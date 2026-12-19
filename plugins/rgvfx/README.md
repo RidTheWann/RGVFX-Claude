@@ -36,6 +36,7 @@ Just describe the effect:
 
 - `fire sword slash`
 - `simple heal aura, green, loops`
+- `small grenade explosion, basic`
 - `tebasan es 2 detik` (Indonesian: "ice slash lasting 2 seconds") - the brief comes back in Indonesian, and your 2 seconds are kept even though it is long for a slash.
 
 You get the brief and `RGVFX/<id>/spec.json`. Correct any line under "What I assumed", then ask to build it:
@@ -57,7 +58,7 @@ A project style profile (`RGVFX/style.json`) keeps all effects of one game in th
 ## Scope (v1)
 
 - **Brief and spec:** all 12 effect types (slash, projectile, AoE, aura, explosion, beam, summon, heal, ambience, UI/screen, hit-spark, death/dissolve), tiers T1-T5.
-- **Build:** slash, projectile, AoE, aura and hit-spark at tiers T1-T3. Other requests stop at the brief and spec.
+- **Build:** slash, projectile, AoE, aura, hit-spark, explosion and heal at tiers T1-T3. Other requests stop at the brief and spec.
 - **Roblox output:** a rig and `play()`. Wiring into combat code, characters and hitboxes is up to you.
 
 ## Known limits

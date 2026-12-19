@@ -19,6 +19,8 @@ EXAMPLE_NAMES = [
     "ice_projectile_t2",
     "poison_aoe_t3",
     "heal_aura_t2",
+    "grenade_explosion_t1",
+    "heal_burst_t2",
     "lightning_hitspark_t1",
 ]
 
@@ -65,7 +67,8 @@ def test_rules_constants():
         "heal", "ambience", "ui_screen", "hit_spark", "death_dissolve"}
     assert rules.BRANCHES["slash"]["duration_s"] == (0.3, 0.6)
     assert rules.TIERS[3] == {"layers": (6, 8), "max_emitters": 8, "max_lights": 1, "max_alive": 150}
-    assert rules.BUILD_SCOPE == {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark"}, "max_tier": 3}
+    assert rules.BUILD_SCOPE == {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark",
+                                                "explosion", "heal"}, "max_tier": 3}
     assert rules.ROBLOX["grids"] == {"1x1": 1, "2x2": 2, "4x4": 4, "8x8": 8}
     assert "slash_arc" in rules.BLENDER_RECIPES and "hitspark" in rules.AE_RECIPES
 
@@ -381,7 +384,7 @@ def test_not_buildable(spec):
     ok, reason = cs.is_buildable(spec)
     assert ok is False and "tier" in reason
     s = load("ice_projectile_t2")
-    s["branch"] = "explosion"
+    s["branch"] = "beam"
     ok, reason = cs.is_buildable(s)
     assert ok is False and "branch" in reason
 

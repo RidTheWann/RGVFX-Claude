@@ -108,7 +108,7 @@ Keep technical identifiers (hex codes, `spec.json` field names, layer ids) as th
 Then one closing line:
 
 - If the checker says `buildable` is true: offer to build it with `vfx-build`.
-- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura and hit-spark at T1-T3. Offer an in-scope variant if one makes sense.
+- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal at T1-T3. Offer an in-scope variant if one makes sense.
 
 ## Quality bar
 

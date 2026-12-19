@@ -31,6 +31,10 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 - `tests/test_structure.py`: guards for the above.
 - Submit `plugins/rgvfx` as the plugin path, not the repository root.
 
+## Build scope extended (0.2.0)
+
+- `vfx-build` now also builds `explosion` and `heal` at T1-T3. The generators were already branch-agnostic; both branches use only existing recipes (`erosion_puff`, `shockwave_ring`) and native sprites. New example specs `grenade_explosion_t1` and `heal_burst_t2` pass the checker, the job planner and `luau-compile`. Like the other branches, not yet run in the real apps.
+
 ## Open items
 
 - The ambiguities the 22/22 LLM eval found in the references now have written rulings (0.2.0): implied element before the arcane/neutral default; `locked_terms` as phrases; tier words only when they describe scale; AoE primary by role; shake column as a cap (`hit_spark` none at T1-T2); a user value that breaks a patch clause; `hitbox.size_studs` meaning; `MeshPart` and `CameraShake` props; Beam/Trail strip textures; recording a skipped T4+ question; patch counts for T4-T5. The eval has not been re-run against the new wording.

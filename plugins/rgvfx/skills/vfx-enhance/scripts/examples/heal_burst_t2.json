@@ -1,0 +1,451 @@
+{
+  "rgvfx_spec": 1,
+  "id": "heal_burst",
+  "purpose": "A one-shot heal on a character: light gathers at the feet and rises, reading as safe and friendly.",
+  "branch": "heal",
+  "role": "payoff",
+  "element": "nature",
+  "style": "stylized_toon",
+  "tier": 2,
+  "loop": false,
+  "locked_terms": [
+    "heal"
+  ],
+  "timing": {
+    "fps": 30,
+    "total_f": 36,
+    "phases": [
+      {
+        "name": "anticipation",
+        "start_f": 0,
+        "end_f": 4
+      },
+      {
+        "name": "impact",
+        "start_f": 4,
+        "end_f": 9
+      },
+      {
+        "name": "dissipation",
+        "start_f": 9,
+        "end_f": 36
+      }
+    ]
+  },
+  "palette": {
+    "core": "#F4FFE8",
+    "mid": "#7CF29A",
+    "edge": "#2FA86B",
+    "accent": "#FFF1B0",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "cylinder",
+    "size_studs": 3
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "layers": [
+    {
+      "id": "foot_ring",
+      "role": "decal",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 20,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "ring_soft_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "shockwave_ring"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Rate": 0,
+          "Lifetime": [
+            0.6,
+            0.66
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              2
+            ],
+            [
+              0.4,
+              6
+            ],
+            [
+              1,
+              6.6
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.15,
+              0.35
+            ],
+            [
+              0.6,
+              0.5
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#F4FFE8"
+            ],
+            [
+              0.4,
+              "#7CF29A"
+            ],
+            [
+              1,
+              "#2FA86B"
+            ]
+          ],
+          "Orientation": "VelocityPerpendicular",
+          "ZOffset": 0,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        },
+        "emit_count": 1
+      }
+    },
+    {
+      "id": "motes",
+      "role": "body",
+      "primary": true,
+      "start_f": 4,
+      "dur_f": 26,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "mote_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Rate": 0,
+          "Lifetime": [
+            0.6,
+            0.85
+          ],
+          "Speed": [
+            3,
+            6
+          ],
+          "SpreadAngle": [
+            12,
+            12
+          ],
+          "Size": [
+            [
+              0,
+              0
+            ],
+            [
+              0.2,
+              0.45
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.1
+            ],
+            [
+              0.7,
+              0.3
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#F4FFE8"
+            ],
+            [
+              0.5,
+              "#7CF29A"
+            ],
+            [
+              1,
+              "#2FA86B"
+            ]
+          ],
+          "Drag": 1.2,
+          "Acceleration": [
+            0,
+            4,
+            0
+          ],
+          "Brightness": 2,
+          "ZOffset": 0.3,
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -60,
+            60
+          ]
+        },
+        "emit_count": 14
+      }
+    },
+    {
+      "id": "glow",
+      "role": "glow",
+      "primary": false,
+      "start_f": 2,
+      "dur_f": 22,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "glow_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Rate": 0,
+          "Lifetime": [
+            0.7,
+            0.7
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              2
+            ],
+            [
+              0.3,
+              5.5
+            ],
+            [
+              1,
+              6
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.25,
+              0.6
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#7CF29A"
+            ],
+            [
+              1,
+              "#2FA86B"
+            ]
+          ],
+          "ZOffset": -0.3
+        },
+        "emit_count": 1
+      }
+    },
+    {
+      "id": "leaves",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 6,
+      "dur_f": 24,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "star_small_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Rate": 0,
+          "Lifetime": [
+            0.5,
+            0.75
+          ],
+          "Speed": [
+            2,
+            4.5
+          ],
+          "SpreadAngle": [
+            25,
+            25
+          ],
+          "Size": [
+            [
+              0,
+              0.2
+            ],
+            [
+              0.3,
+              0.7
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.2
+            ],
+            [
+              0.6,
+              0.4
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFF1B0"
+            ],
+            [
+              1,
+              "#7CF29A"
+            ]
+          ],
+          "Drag": 0.8,
+          "Acceleration": [
+            0,
+            3,
+            0
+          ],
+          "ZOffset": 0.4,
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -90,
+            90
+          ]
+        },
+        "emit_count": 6
+      }
+    }
+  ],
+  "budget": {
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "max_emitters": 5,
+    "max_alive": 80
+  },
+  "patches": [
+    "U01",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "U16",
+    "B09",
+    "R01",
+    "R02",
+    "BL01"
+  ],
+  "assumptions": [
+    {
+      "field": "element",
+      "value": "nature",
+      "reason": "green is the usual heal colour and cannot be mistaken for damage"
+    },
+    {
+      "field": "tier",
+      "value": 2,
+      "reason": "a regular skill, not a signature ability"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 36,
+      "reason": "1.2 s, inside the 0.6-1.5 s heal range"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": 3,
+      "reason": "radius around one character"
+    },
+    {
+      "field": "style",
+      "value": "stylized_toon",
+      "reason": "most common Roblox look; no style profile found"
+    }
+  ],
+  "acceptance": [
+    "The ring opens at the feet before the motes rise",
+    "Every shape is round and moves upward",
+    "Nothing is red, purple or spiky",
+    "All layers are gone by 1.2 s",
+    "At most 22 particles alive at once"
+  ]
+}

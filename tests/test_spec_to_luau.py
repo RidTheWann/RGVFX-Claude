@@ -22,6 +22,8 @@ EXAMPLE_NAMES = [
     "ice_projectile_t2",
     "poison_aoe_t3",
     "heal_aura_t2",
+    "grenade_explosion_t1",
+    "heal_burst_t2",
     "lightning_hitspark_t1",
 ]
 
@@ -284,7 +286,7 @@ def test_rejects_invalid_spec(spec):
     assert "R03" in str(e.value) and "R06" in str(e.value)
 
     out_of_scope = load("fire_slash_t3")
-    out_of_scope["branch"] = "explosion"
+    out_of_scope["branch"] = "beam"
     sys.path.insert(0, str(ENHANCE_SCRIPTS))
     import check_spec as cs
     ok, reason = cs.is_buildable(out_of_scope)

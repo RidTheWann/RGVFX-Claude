@@ -1,6 +1,6 @@
 ---
 name: vfx-build
-description: Builds a checked RGVFX spec.json into real game VFX assets through the Blender, After Effects and Roblox Studio MCP servers - flipbook textures, glow sheets, and a Roblox particle rig with a play() module. Use when the user asks to build, make, generate or assemble a VFX effect (efek) in Roblox Studio, Blender or After Effects, or to continue from a VFX brief. v1 builds slash, projectile, AoE, aura and hit-spark effects at tiers T1-T3; anything else stops at the brief.
+description: Builds a checked RGVFX spec.json into real game VFX assets through the Blender, After Effects and Roblox Studio MCP servers - flipbook textures, glow sheets, and a Roblox particle rig with a play() module. Use when the user asks to build, make, generate or assemble a VFX effect (efek) in Roblox Studio, Blender or After Effects, or to continue from a VFX brief. v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal effects at tiers T1-T3; anything else stops at the brief.
 ---
 
 # vfx-build
@@ -22,7 +22,7 @@ A missing app does not block the others; see the fallback ladder in Step 1.
 1. No `spec.json` yet: run the `vfx-enhance` skill first and continue with its spec.
 2. Run `python <enhance>/scripts/check_spec.py <spec.json> --json`.
    - `ok` false: fix the spec (that is `vfx-enhance` stage 5), do not build.
-   - `buildable` false: stop. Tell the user the brief and spec are complete, quote `buildable_reason`, and say v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark` at T1-T3. Offer an in-scope variant (for example the same effect at T3, or its hit-spark alone). This is a normal outcome, not an error.
+   - `buildable` false: stop. Tell the user the brief and spec are complete, quote `buildable_reason`, and say v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion`, `heal` at T1-T3. Offer an in-scope variant (for example the same effect at T3, or its hit-spark alone). This is a normal outcome, not an error.
 
 ## Step 1 - detect the MCP servers
 

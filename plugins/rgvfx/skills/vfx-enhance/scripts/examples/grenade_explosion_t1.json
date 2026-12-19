@@ -1,0 +1,363 @@
+{
+  "rgvfx_spec": 1,
+  "id": "grenade_explosion",
+  "purpose": "A small grenade blast that shows where the damage radius is and clears within a second.",
+  "branch": "explosion",
+  "role": "payoff",
+  "element": "fire",
+  "style": "stylized_toon",
+  "tier": 1,
+  "loop": false,
+  "locked_terms": [
+    "small",
+    "grenade explosion",
+    "basic"
+  ],
+  "timing": {
+    "fps": 30,
+    "total_f": 30,
+    "phases": [
+      {
+        "name": "impact",
+        "start_f": 0,
+        "end_f": 5
+      },
+      {
+        "name": "dissipation",
+        "start_f": 5,
+        "end_f": 30
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFF7D6",
+    "mid": "#FF6A13",
+    "edge": "#B3200A",
+    "smoke": "#2B2220"
+  },
+  "hitbox": {
+    "shape": "sphere",
+    "size_studs": 6
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "layers": [
+    {
+      "id": "flash",
+      "role": "core",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 3,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "glow_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.1,
+            0.1
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              3
+            ],
+            [
+              0.3,
+              9
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.3
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFF7D6"
+            ],
+            [
+              1,
+              "#FFC23A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.5
+        }
+      }
+    },
+    {
+      "id": "fireball",
+      "role": "body",
+      "primary": true,
+      "start_f": 1,
+      "dur_f": 12,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "fire_puff_4x4.png",
+        "grid": "4x4",
+        "frames": 10,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "erosion_puff"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 5,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.34,
+            0.4
+          ],
+          "Speed": [
+            4,
+            9
+          ],
+          "SpreadAngle": [
+            180,
+            180
+          ],
+          "Size": [
+            [
+              0,
+              2.4
+            ],
+            [
+              0.3,
+              5
+            ],
+            [
+              1,
+              5.6
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.08,
+              0.1
+            ],
+            [
+              0.5,
+              0.3
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFC23A"
+            ],
+            [
+              0.4,
+              "#FF6A13"
+            ],
+            [
+              1,
+              "#B3200A"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 1.5,
+          "ZOffset": 0.2,
+          "Drag": 0.2,
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -40,
+            40
+          ],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "smoke",
+      "role": "smoke",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 26,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "smoke_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 5,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.6,
+            0.85
+          ],
+          "Speed": [
+            2,
+            5
+          ],
+          "SpreadAngle": [
+            180,
+            180
+          ],
+          "Size": [
+            [
+              0,
+              2.5
+            ],
+            [
+              1,
+              6
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.15,
+              0.45
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#2B2220"
+            ],
+            [
+              1,
+              "#2B2220"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0.5,
+          "ZOffset": -0.5,
+          "Drag": 0.4,
+          "Acceleration": [
+            0,
+            3,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -30,
+            30
+          ]
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "max_emitters": 3,
+    "max_alive": 40
+  },
+  "patches": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "B06",
+    "R01",
+    "R02",
+    "R04",
+    "R10",
+    "BL01"
+  ],
+  "assumptions": [
+    {
+      "field": "element",
+      "value": "fire",
+      "reason": "a grenade blast is a fire-and-smoke explosion"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 30,
+      "reason": "1.0 s; short end of the 0.6-2.5 s explosion range because the request says small"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": 6,
+      "reason": "small blast radius in studs; set it to the real damage radius"
+    },
+    {
+      "field": "camera.shake",
+      "value": "none",
+      "reason": "tier 1 has no screen response"
+    },
+    {
+      "field": "style",
+      "value": "stylized_toon",
+      "reason": "most common Roblox look; no style profile found"
+    }
+  ],
+  "acceptance": [
+    "The flash is over within 3 frames and the fireball peaks by f5",
+    "The fireball edge is spiky and reaches the 6-stud radius, not beyond",
+    "Smoke is the darkest and longest layer and is gone by 1.0 s",
+    "No pure white on the fireball",
+    "At most 11 particles alive at once"
+  ]
+}

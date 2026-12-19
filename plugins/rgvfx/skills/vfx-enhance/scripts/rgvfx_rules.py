@@ -64,7 +64,8 @@ ROBLOX = {
 }
 
 # What vfx-build can construct in v1.
-BUILD_SCOPE = {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark"}, "max_tier": 3}
+BUILD_SCOPE = {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark",
+                            "explosion", "heal"}, "max_tier": 3}
 
 PATCH_ID_RE = r"^(U|B|R|BL|AE)\d{2}$"
 ID_RE = r"^[a-z0-9_]{3,48}$"

@@ -119,11 +119,11 @@ A slash normally lasts 0.3–0.6 s. The user said 2 seconds, so `total_f` is 60 
 "acceptance":["The effect lasts 2.0 s (60 f), as requested","The arc is fully visible by f6 and its leading edge is the brightest element","The frozen arc after-image is dimmer than the core and has no pure white","Shards fall with gravity; mist and glints fade out with no popping","Reads on both bright and dark maps"]}
 ```
 
-## 3. A tier word, and a branch outside the build scope
+## 3. A tier word that beats the branch
 
 **Input:** `small grenade explosion, basic`
 
-"Small" and "basic" set the tier to T1, so the design gets three layers and no shockwave, decal, light or shake, even though an explosion can carry far more. No element is named; a grenade is a fire-and-smoke blast, recorded as an assumption. `explosion` is outside the v1 build scope, so the result is a complete brief and spec with a scope note.
+"Small" and "basic" set the tier to T1, so the design gets three layers and no shockwave, decal, light or shake, even though an explosion can carry far more. No element is named; a grenade is a fire-and-smoke blast, recorded as an assumption.
 
 | Stage | Decision |
 |---|---|
@@ -132,7 +132,7 @@ A slash normally lasts 0.3–0.6 s. The user said 2 seconds, so `total_f` is 60 
 | 2 Expand | 30 f (short end of the range); impact f0–5 with no anticipation; flash + fireball (primary) + smoke |
 | 3 Route | One Blender flipbook for the primary; flash and smoke are native sprites |
 | 4 Patch | B06 as far as T1 allows: short flash, spiky fireball, smoke darkest and longest |
-| 5 Check | 0 errors, 0 warnings; `buildable: false` (branch) |
+| 5 Check | 0 errors, 0 warnings; `buildable: true` |
 
 **VFX Brief**
 
@@ -143,7 +143,6 @@ A slash normally lasts 0.3–0.6 s. The user said 2 seconds, so `total_f` is 60 
 - **Palette & shape:** `#FFF7D6` → `#FFC23A` → `#FF6A13` → `#B3200A`, smoke `#2B2220`; spiky, not a perfect ball; fast out, slow fade.
 - **Patches:** U01, U02, U03, U04, U05, U06, B06, R01, R02, R04, R10, BL01.
 - **What I assumed:** fire element · 1.0 s total · 6-stud radius (set it to your real damage radius) · no camera shake at T1 · stylized toon.
-- **Scope:** the brief and spec are complete. `vfx-build` v1 builds slash, projectile, AoE, aura and hit-spark effects at T1–T3, so this one is for you or a later version to build.
 
 ```json
 {"rgvfx_spec":1,
