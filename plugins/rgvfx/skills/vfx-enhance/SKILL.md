@@ -73,6 +73,7 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 - Pick the branch from what the effect does in gameplay, not from the element. "Fire aura" is `aura`, not `explosion`.
 - Tier: unspecified is **T3**. "simple/basic" is T1-T2, "ultimate/boss/epic" is T4, "legendary/cinematic/finisher" is T5. A scale word always beats the default: "fire aura but simple" is at most T2.
 - Loop follows the branch unless the user says otherwise.
+- An area effect aimed at enemies is dodgeable unless the user says it is instant, so it gets the telegraph; record that.
 - If two branches fit and the choice changes the anatomy (for example "lightning strike": beam or AoE?), this is the one case for a question. If one is clearly more likely, choose it and record the assumption instead.
 
 ### Stage 2 - expand
@@ -95,6 +96,8 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 - Prefer `roblox_native`. Use `blender_flipbook`, `ae_flipbook` or `ae_texture` only for a layer that needs an authored shape or animation, and name the `recipe`.
 - If the user said an app is unavailable, do not route to it.
 - The recipes are the only authored shapes v1 can make. When none matches the shape the element wants (a jagged bolt, a rune, a feather), pick the closest recipe, say so under "What I assumed", and tell the user that file is the one to replace with their own art. Never invent a recipe name.
+- What the After Effects recipes can do: `hitspark` draws a star with streaks, `glow_grade` adds glow to frames Blender rendered, `sheet_comp` only packs an existing comp into a sheet. None of them draws a new shape.
+- `blender_mesh` layers are not built in v1 and make the spec harder to use; use sprites unless the user asks for meshes.
 - A `roblox_native` layer may still name a texture. `vfx-build` then renders one generic sprite for it, chosen by a keyword in the file name: `streak`/`tail`/`trail`/`shard` gives a stretched streak, `ring`/`shock`/`edge` a ring, `smoke`/`wisp`/`cloud`/`puff`/`dust` a soft puff, `star`/`sparkle`/`plus`/`flash` a four-point star, anything else a soft round glow. Name the file after the sprite you want (`spark_streak_1x1.png`), and count these under "no asset to author" in the brief.
 
 ### Stage 4 - patch
@@ -146,7 +149,10 @@ For a kit ("three skills for an ice mage", "satu set jurus pedang api"):
 - One spec per effect, each with its own `id` and folder, each run through the full pipeline and the checker.
 - Design them as a family: one palette, one shape language, and a clear ladder of importance. The basic attack is the quietest, the ultimate the loudest; no cheaper skill outshines a more important one in brightness, size or duration.
 - Set tiers from that ladder (for example T1 basic, T2-T3 skills, T4 ultimate) unless the user gave them, and record it.
-- Reply with one short overview table (effect, branch, tier, duration, buildable), then the brief for each. If there are more than three, give full briefs for the first three and offer the rest.
+- The ladder compares the hit, not the warning: a telegraph does not count toward duration, so a dodgeable mid skill may run longer than an instant ultimate.
+- A member with only a rank and no shape ("an ultimate") takes the branch that best completes the kit's fantasy. Do not hold the kit back for a question: deliver all of it, record `question: skipped`, and ask about that member under "What I assumed".
+- `locked_terms`: each spec gets the shared subject (`"ice mage"`) and its own phrase (`"basic attack"`), not the whole message.
+- Reply with one overview table (effect, branch, tier, duration, buildable), then what the family shares, stated once (palette, shape language, style, camera, devices), then a compact brief per effect: Purpose, Summary, Timeline, Layers, Production, How to check it, and only the assumptions specific to that effect. One style-profile offer and one closing line for the whole kit. If there are more than three effects, give briefs for the first three and offer the rest.
 
 ## Style profile
 

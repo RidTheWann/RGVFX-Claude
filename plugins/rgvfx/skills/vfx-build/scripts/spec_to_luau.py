@@ -268,11 +268,12 @@ def _asset_uri(file: str, value) -> str:
 
 
 def _hitbox_size(spec) -> tuple[float, float, float]:
-    """Hitbox extents in studs as (x, y, z); a scalar is a diameter on the ground plane."""
+    """Hitbox extents in studs as (x, y, z); a scalar is a radius, so the extent is twice it."""
     size = spec["hitbox"].get("size_studs") if isinstance(spec.get("hitbox"), dict) else None
     if _is_num(size):
         flat = spec["hitbox"].get("shape") not in ("sphere", "point", "box")
-        return (float(size), 0.2 if flat else float(size), float(size))
+        full = 2.0 * float(size)
+        return (full, 0.2 if flat else full, full)
     if isinstance(size, list) and len(size) == 3 and all(_is_num(x) for x in size):
         return tuple(float(x) for x in size)
     return (1.0, 1.0, 1.0)

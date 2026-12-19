@@ -33,7 +33,7 @@ Numbers are `rgvfx_rules.TIERS`; the checker enforces them.
 
 These words set the tier only when they describe how big or rich the effect is ("a simple slash", "keep it light"). They do not when they name the subject or the look: "light beam" and "holy light" are the `holy` element, "small fairy" is a subject, "simple shapes" is a style note. If you cannot tell, keep the default tier and list the word under assumptions.
 
-A tier word the user states wins over a guess from the branch. "Simple" beats the T3 default even for a branch that usually looks rich (`aura api tapi simpel` → T2 or lower). T4+ is the only case where one clarifying question about references is worth asking. If you do not ask it (the request is already specific, or the user asked not to be questioned), add `{"field": "question", "value": "skipped", "reason": "…"}` to `assumptions`.
+A tier word the user states wins over a guess from the branch. "Simple" beats the T3 default even for a branch that usually looks rich (`aura api tapi simpel` → T2 or lower). T4+ is the only case where one clarifying question about references is worth asking. If you do not ask it (the request is already specific, the user asked not to be questioned, or the effect is one of a kit), add `{"field": "question", "value": "skipped", "reason": "…"}` to `assumptions`.
 
 ## Checker rules tied to the tier
 
@@ -79,7 +79,9 @@ A premium variant must stay at least as readable as the basic one and must not c
 | `light` | Dynamic light on the environment | additive | PointLight |
 | `camera` | Shake or screen response as its own layer (T4+) | additive | CameraShake |
 
-At T1–T3, camera response is the `camera.shake` field, not a layer, so it costs no layer slot.
+At T1–T3, camera response is the `camera.shake` field, not a layer, so it costs no layer slot. A full-screen flash has no spec class in v1; mention it in the brief as a suggestion for the game's own UI.
+
+The blend in this table is the usual one. A solid primary (ice spikes, rock, a dark body) may be `alpha` even in the `core` role.
 
 ## Production routing
 

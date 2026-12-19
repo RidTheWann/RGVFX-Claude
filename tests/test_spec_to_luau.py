@@ -391,3 +391,10 @@ def test_cli(tmp_path):
     bad_path.write_text(json.dumps(bad), encoding="utf-8")
     r = subprocess.run([sys.executable, str(script), str(bad_path)], capture_output=True, text=True)
     assert r.returncode == 1 and r.stdout == "" and r.stderr.strip()
+
+
+def test_scalar_hitbox_is_a_radius():
+    # spec-schema.md: one number is a radius, so the built extent is twice it.
+    assert s2l._hitbox_size({"hitbox": {"shape": "sphere", "size_studs": 3}}) == (6.0, 6.0, 6.0)
+    assert s2l._hitbox_size({"hitbox": {"shape": "cylinder", "size_studs": 7}}) == (14.0, 0.2, 14.0)
+    assert s2l._hitbox_size({"hitbox": {"shape": "arc", "size_studs": [5, 0.5, 5]}}) == (5.0, 0.5, 5.0)

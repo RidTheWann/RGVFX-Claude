@@ -42,8 +42,8 @@
     "smoke": "#2A3A1A"
   },
   "hitbox": {
-    "shape": "circle",
-    "size_studs": 14
+    "shape": "cylinder",
+    "size_studs": 7
   },
   "camera": {
     "distance": "third_person",
@@ -53,7 +53,7 @@
     {
       "id": "ring_edge",
       "role": "telegraph",
-      "primary": true,
+      "primary": false,
       "start_f": 0,
       "dur_f": 66,
       "blend": "alpha",
@@ -71,12 +71,57 @@
         "emit_count": 1,
         "props": {
           "Rate": 0,
-          "Lifetime": [2.2, 2.2],
-          "Speed": [0.01, 0.01],
+          "Lifetime": [
+            2.2,
+            2.2
+          ],
+          "Speed": [
+            0.01,
+            0.01
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 14], [1, 14]],
-          "Transparency": [[0, 1], [0.05, 0.15], [0.9, 0.25], [1, 1]],
-          "Color": [[0, "#E8FF6B"], [0.5, "#8BE03A"], [1, "#3F8F2A"]],
+          "Size": [
+            [
+              0,
+              14
+            ],
+            [
+              1,
+              14
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.05,
+              0.15
+            ],
+            [
+              0.9,
+              0.25
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#E8FF6B"
+            ],
+            [
+              0.5,
+              "#8BE03A"
+            ],
+            [
+              1,
+              "#3F8F2A"
+            ]
+          ],
           "LightEmission": 0,
           "LightInfluence": 0,
           "ZOffset": 0.3,
@@ -105,12 +150,53 @@
         "emit_count": 1,
         "props": {
           "Rate": 0,
-          "Lifetime": [2.2, 2.2],
-          "Speed": [0.01, 0.01],
+          "Lifetime": [
+            2.2,
+            2.2
+          ],
+          "Speed": [
+            0.01,
+            0.01
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 14], [1, 14]],
-          "Transparency": [[0, 1], [0.1, 0.82], [0.9, 0.85], [1, 1]],
-          "Color": [[0, "#8BE03A"], [1, "#3F8F2A"]],
+          "Size": [
+            [
+              0,
+              14
+            ],
+            [
+              1,
+              14
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.1,
+              0.82
+            ],
+            [
+              0.9,
+              0.85
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#8BE03A"
+            ],
+            [
+              1,
+              "#3F8F2A"
+            ]
+          ],
           "LightEmission": 0,
           "LightInfluence": 0,
           "ZOffset": 0.1,
@@ -121,7 +207,7 @@
     {
       "id": "burst_core",
       "role": "core",
-      "primary": false,
+      "primary": true,
       "start_f": 20,
       "dur_f": 26,
       "blend": "alpha",
@@ -140,17 +226,75 @@
         "emit_count": 10,
         "props": {
           "Rate": 0,
-          "Lifetime": [0.6, 0.86],
-          "Speed": [3, 8],
-          "SpreadAngle": [70, 70],
+          "Lifetime": [
+            0.6,
+            0.86
+          ],
+          "Speed": [
+            3,
+            8
+          ],
+          "SpreadAngle": [
+            70,
+            70
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 2], [0.4, 5], [1, 6.5]],
-          "Transparency": [[0, 1], [0.12, 0.2], [0.6, 0.5], [1, 1]],
-          "Color": [[0, "#E8FF6B"], [0.4, "#8BE03A"], [1, "#3F8F2A"]],
+          "Size": [
+            [
+              0,
+              2
+            ],
+            [
+              0.4,
+              5
+            ],
+            [
+              1,
+              6.5
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.12,
+              0.2
+            ],
+            [
+              0.6,
+              0.5
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#E8FF6B"
+            ],
+            [
+              0.4,
+              "#8BE03A"
+            ],
+            [
+              1,
+              "#3F8F2A"
+            ]
+          ],
           "LightEmission": 0,
           "LightInfluence": 0,
-          "Rotation": [0, 360],
-          "RotSpeed": [-40, 40],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -40,
+            40
+          ],
           "Drag": 0.6,
           "FlipbookLayout": "Grid4x4",
           "FlipbookMode": "OneShot"
@@ -179,12 +323,53 @@
         "emit_count": 1,
         "props": {
           "Rate": 0,
-          "Lifetime": [0.26, 0.26],
-          "Speed": [0.01, 0.01],
+          "Lifetime": [
+            0.26,
+            0.26
+          ],
+          "Speed": [
+            0.01,
+            0.01
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 2], [0.3, 13], [1, 15]],
-          "Transparency": [[0, 0.1], [0.5, 0.4], [1, 1]],
-          "Color": [[0, "#E8FF6B"], [1, "#8BE03A"]],
+          "Size": [
+            [
+              0,
+              2
+            ],
+            [
+              0.3,
+              13
+            ],
+            [
+              1,
+              15
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.1
+            ],
+            [
+              0.5,
+              0.4
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#E8FF6B"
+            ],
+            [
+              1,
+              "#8BE03A"
+            ]
+          ],
           "LightEmission": 1,
           "LightInfluence": 0,
           "Orientation": "VelocityPerpendicular",
@@ -213,17 +398,72 @@
         "class": "ParticleEmitter",
         "props": {
           "Rate": 12,
-          "Lifetime": [0.9, 1.3],
-          "Speed": [0.8, 2],
-          "SpreadAngle": [30, 30],
+          "Lifetime": [
+            0.9,
+            1.3
+          ],
+          "Speed": [
+            0.8,
+            2
+          ],
+          "SpreadAngle": [
+            30,
+            30
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 0.2], [0.2, 0.5], [1, 0.3]],
-          "Transparency": [[0, 1], [0.1, 0.1], [0.8, 0.2], [1, 1]],
-          "Color": [[0, "#E8FF6B"], [1, "#8BE03A"]],
+          "Size": [
+            [
+              0,
+              0.2
+            ],
+            [
+              0.2,
+              0.5
+            ],
+            [
+              1,
+              0.3
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.1,
+              0.1
+            ],
+            [
+              0.8,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#E8FF6B"
+            ],
+            [
+              1,
+              "#8BE03A"
+            ]
+          ],
           "LightEmission": 0,
           "LightInfluence": 0.3,
-          "Acceleration": [0, 2.5, 0],
-          "Rotation": [0, 360]
+          "Acceleration": [
+            0,
+            2.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ]
         }
       }
     },
@@ -248,18 +488,72 @@
         "class": "ParticleEmitter",
         "props": {
           "Rate": 4,
-          "Lifetime": [1.8, 2.0],
-          "Speed": [0.5, 1.5],
-          "SpreadAngle": [60, 60],
+          "Lifetime": [
+            1.8,
+            2.0
+          ],
+          "Speed": [
+            0.5,
+            1.5
+          ],
+          "SpreadAngle": [
+            60,
+            60
+          ],
           "EmissionDirection": "Top",
-          "Size": [[0, 4], [0.5, 8], [1, 9]],
-          "Transparency": [[0, 1], [0.2, 0.6], [0.7, 0.7], [1, 1]],
-          "Color": [[0, "#3F8F2A"], [1, "#2A3A1A"]],
+          "Size": [
+            [
+              0,
+              4
+            ],
+            [
+              0.5,
+              8
+            ],
+            [
+              1,
+              9
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.2,
+              0.6
+            ],
+            [
+              0.7,
+              0.7
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#3F8F2A"
+            ],
+            [
+              1,
+              "#2A3A1A"
+            ]
+          ],
           "LightEmission": 0,
           "LightInfluence": 0.5,
           "ZOffset": -0.5,
-          "Rotation": [0, 360],
-          "RotSpeed": [-15, 15],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -15,
+            15
+          ],
           "FlipbookLayout": "Grid4x4",
           "FlipbookMode": "Random"
         }
@@ -286,11 +580,26 @@
     }
   ],
   "budget": {
-    "devices": ["desktop", "mobile"],
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
     "max_emitters": 8,
     "max_alive": 150
   },
-  "patches": ["U01", "U03", "U04", "U05", "U06", "B03", "R01", "R02", "R04", "R05", "BL01"],
+  "patches": [
+    "U01",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "B03",
+    "R01",
+    "R02",
+    "R04",
+    "R05",
+    "BL01"
+  ],
   "assumptions": [
     {
       "field": "tier",
@@ -299,8 +608,8 @@
     },
     {
       "field": "hitbox.size_studs",
-      "value": 14,
-      "reason": "zone diameter in studs; the ring edge equals the hitbox"
+      "value": 7,
+      "reason": "zone radius in studs; the 14-stud-wide ring edge equals the hitbox"
     },
     {
       "field": "timing.telegraph",
@@ -313,5 +622,11 @@
       "reason": "2.8 s: telegraph, burst, lingering cloud, fade"
     }
   ],
-  "acceptance": ["The hard ring edge matches the 14-stud hitbox exactly", "Telegraph is visible for at least 0.65 s before the burst", "Burst peaks within the first 25% of the effect", "Poison green stays distinct from heal green (yellow-shifted, bubbles)", "Everything fades to transparent with no popping"]
+  "acceptance": [
+    "The hard ring edge sits exactly on the 7-stud hitbox radius",
+    "Telegraph is visible for at least 0.65 s before the burst",
+    "Burst peaks within the first 25% of the effect",
+    "Poison green stays distinct from heal green (yellow-shifted, bubbles)",
+    "Everything fades to transparent with no popping"
+  ]
 }
