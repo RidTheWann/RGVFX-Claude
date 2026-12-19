@@ -13,7 +13,7 @@ Last updated: 2026-12-19
 | 1 | Plugin scaffold, dev tooling, structure test | ✅ Done, reviewed |
 | 2 | `rgvfx_rules.py` + `check_spec.py` + 5 example specs | ✅ Done, reviewed (2 fix rounds) |
 | 3 | `vfx-enhance` reference files (9) | ✅ Done |
-| 4 | `vfx-enhance` SKILL.md + eval set (22 cases) | ✅ Done (LLM eval score: see below) |
+| 4 | `vfx-enhance` SKILL.md + eval set (22 cases) | ✅ Done (LLM eval: 22/22) |
 | 5 | `spec_to_luau.py` + `RGVFXPlay.luau` | ✅ Done (syntax-checked with luau-compile; not run in Studio) |
 | 6 | Flipbook sheet packing (numpy) | ✅ Done |
 | 7 | Blender recipes | ✅ Done (headless-tested on Blender 5.3.1) |
@@ -25,7 +25,13 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 
 ## Open items
 
-- Record the LLM eval score for `vfx-enhance` (`evals/score_specs.py`) and fix whatever it finds.
+- LLM eval scored 22/22, but the run found ambiguities in the references to clean up:
+  default element when unstated (taxonomy says arcane/neutral, the grenade example uses fire);
+  `locked_terms` granularity (single words vs phrases); "light"/"simple" as tier words vs descriptions;
+  AoE primary layer (burst core vs telegraph ring); T1 hit-spark shake (none vs micro);
+  what to do with a branch patch (B01 duration) when the user's value breaks it;
+  `hitbox.shape` values and `size_studs` meaning; props for `MeshPart`/`CameraShake`;
+  tiling strip textures for Beam/Trail; recording a skipped T4+ question; patch counts for T4-T5.
 - First real run on the user's machine: After Effects recipes and the generated Luau have never executed in the real apps. Uncertain API details are listed in the Task 5 and Task 8 notes below.
 - Not built in v1: `blender_mesh` layers, T4-T5 and out-of-scope branches.
 
