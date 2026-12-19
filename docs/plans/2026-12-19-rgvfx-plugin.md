@@ -1,14 +1,12 @@
 # RGVFX Plugin Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Build the RGVFX Claude Code plugin: skill `vfx-enhance` (turns a vague VFX request into a premium brief + machine-checked `spec.json`) and skill `vfx-build` (builds in-scope effects through Blender, After Effects and Roblox Studio MCP servers), distributed from this repo as a plugin marketplace.
 
 **Architecture:** Knowledge lives in Markdown reference files the skills load on demand; every hard rule (Roblox limits, tier budgets, timing rules) lives once in `rgvfx_rules.py` and is enforced by a deterministic checker `check_spec.py`, which is the enhancer's stage-5 self-check and the build gate. App-side code is deterministic: a Python generator turns `spec.json` into Luau, parametric bpy recipes render flipbooks, and ExtendScript templates are filled with a CFG block. Claude orchestrates; generated code does the precise work.
 
 **Tech Stack:** Markdown skills (Claude Code plugin format), Python 3.10+ stdlib (+ numpy, only inside Blender or for sheet packing), Blender 5.2+ `bpy`, ExtendScript (ES3) for AE, Luau for Roblox. Dev-only: pytest, Node 22 + `acorn` (ES3 parse check), Luau CLI `luau-compile` (syntax check), Blender 5.3.1 headless at `/usr/local/bin/blender`.
 
-**Spec:** `docs/superpowers/specs/2026-12-19-rgvfx-enhancer-design.md` (research backing: `docs/research/*.md`)
+**Spec:** `docs/design/2026-12-19-rgvfx-enhancer-design.md` (research backing: `docs/research/*.md`)
 
 ## Global Constraints
 
