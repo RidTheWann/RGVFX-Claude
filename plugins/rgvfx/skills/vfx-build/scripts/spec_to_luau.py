@@ -287,6 +287,24 @@ def _mesh_file(layer) -> str:
     return f if isinstance(f, str) and f else f"{layer['id']}.fbx"
 
 
+def _mesh_motion_lines(layer, var="inst") -> list[str]:
+    """Pose A to pose B: Play scales, spins and fades the mesh over ActiveTime.
+
+    The template is built invisible; MeshTransparency keeps the authored value."""
+    rb = layer["roblox"]
+    motion = rb.get("motion") or {}
+    shown = (rb.get("props") or {}).get("Transparency", 0)
+    return [
+        f'{var}:SetAttribute("MeshTransparency", {lua_num(shown)})',
+        f'{var}:SetAttribute("MeshScaleFrom", {lua_num(motion.get("scale_from", 1))})',
+        f'{var}:SetAttribute("MeshScaleTo", {lua_num(motion.get("scale_to", 1))})',
+        f'{var}:SetAttribute("MeshSpin", {lua_num(motion.get("spin_deg", 0))})',
+        f'{var}:SetAttribute("MeshFadeOut", {lua_num(motion.get("fade_out", 0.5))})',
+        f'{var}:SetAttribute("MeshEase", {lua_str(motion.get("ease", "out_cubic"))})',
+        f"{var}.Transparency = 1",
+    ]
+
+
 def _prop_lines(layer, cls, var="inst") -> list[str]:
     types = CLASS_PROP_TYPES[cls]
     props = dict(layer["roblox"].get("props") or {})
@@ -533,7 +551,7 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
                 "\tinst.CanQuery = false",
                 "\tinst.CanTouch = false",
                 "\tinst.CastShadow = false",
-                *("\t" + ln for ln in tex_lines + props + attrs),
+                *("\t" + ln for ln in tex_lines + props + attrs + _mesh_motion_lines(layer)),
                 "\tinst:PivotTo(root.CFrame)",
                 "\tinst.Parent = model",
                 "else",

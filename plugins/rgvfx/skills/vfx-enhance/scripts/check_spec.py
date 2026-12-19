@@ -245,12 +245,50 @@ def _schema_layers(c, layers, present):
                     c.err("S01", f"{p}.roblox.props", "roblox.props must be an object")
                 if "emit_count" in rb and not (_int(rb["emit_count"]) and rb["emit_count"] >= 0):
                     c.err("S01", f"{p}.roblox.emit_count", "emit_count must be an integer >= 0")
+                _schema_mesh(c, ly, rb, p)
                 if "at" in rb:
                     _enum(c, f"{p}.roblox.at", rb["at"], R.LAYER_AT)
                     shaped = isinstance(rb.get("props"), dict) and "Shape" in rb["props"]
                     if not _in(rb.get("class"), R.LAYER_AT_CLASSES) or shaped:
                         c.err("S01", f"{p}.roblox.at", "roblox.at is only for an unshaped "
                                                        "ParticleEmitter or a PointLight")
+
+
+def _schema_mesh(c, ly, rb, p):
+    cls, src = rb.get("class"), ly.get("source")
+    if src == "blender_mesh":
+        if cls != "MeshPart":
+            c.err("S01", f"{p}.roblox.class", "source 'blender_mesh' needs roblox.class 'MeshPart'")
+        mesh = ly.get("mesh")
+        if not (isinstance(mesh, dict) and _in(mesh.get("recipe"), R.MESH_RECIPES)):
+            c.err("S01", f"{p}.mesh.recipe",
+                  f"source 'blender_mesh' needs mesh.recipe in {sorted(R.MESH_RECIPES)}")
+        elif "params" in mesh and not isinstance(mesh["params"], dict):
+            c.err("S01", f"{p}.mesh.params", "mesh.params must be an object")
+    elif "mesh" in ly:
+        c.err("S01", f"{p}.mesh", "mesh is only for source 'blender_mesh'")
+    if "motion" in rb:
+        motion = rb["motion"]
+        if cls != "MeshPart":
+            c.err("S01", f"{p}.roblox.motion", "roblox.motion is only for a MeshPart")
+        elif not isinstance(motion, dict):
+            c.err("S01", f"{p}.roblox.motion", "roblox.motion must be an object")
+        else:
+            for k, v in motion.items():
+                if k == "ease":
+                    _enum(c, f"{p}.roblox.motion.ease", v, R.MESH_EASES)
+                elif k not in R.MESH_MOTION:
+                    c.err("S01", f"{p}.roblox.motion.{k}",
+                          f"unknown motion key; known: {sorted(R.MESH_MOTION) + ['ease']}")
+                elif not (_num(v) and R.MESH_MOTION[k][0] <= v <= R.MESH_MOTION[k][1]):
+                    lo, hi = R.MESH_MOTION[k]
+                    c.err("S01", f"{p}.roblox.motion.{k}", f"{k} must be a number in {lo:g}..{hi:g}")
+    tex = ly.get("texture")
+    if cls == "MeshPart" and isinstance(tex, dict) and tex.get("grid") not in (None, "1x1"):
+        c.err("S01", f"{p}.texture.grid", "a MeshPart texture is one image: grid '1x1'")
+    if src == "blender_mesh" and isinstance(tex, dict) and tex.get("recipe") is not None \
+            and not _in(tex.get("recipe"), R.BLENDER_RECIPES):
+        c.err("S01", f"{p}.texture.recipe", "a mesh texture's recipe must be a Blender recipe")
 
 
 def _schema_texture(c, ly, p):

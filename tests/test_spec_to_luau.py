@@ -254,8 +254,14 @@ def test_camera_shake_layer_creates_no_instance(spec):
 def mesh_spec():
     s = load("fire_slash_t3")
     s["layers"][1]["source"] = "blender_mesh"
+    s["layers"][1]["mesh"] = {"recipe": "slash_arc", "params": {"sweep_deg": 150}}
+    s["layers"][1]["texture"] = {"file": "arc_streaks_1x1.png", "grid": "1x1", "frames": 1,
+                                 "size_px": 512, "bg": "black", "mode": "OneShot",
+                                 "recipe": "tile_streaks"}
     s["layers"][1]["roblox"] = {"class": "MeshPart", "mesh_file": "arc_mesh.fbx",
-                                "props": {"Transparency": 0.2, "Color": "#FF6A13"}}
+                                "props": {"Transparency": 0.2, "Color": "#FF6A13"},
+                                "motion": {"scale_from": 0.6, "scale_to": 1.3, "spin_deg": 120,
+                                           "fade_out": 0.6, "ease": "out_quint"}}
     return s
 
 
@@ -272,6 +278,11 @@ def test_mesh_part_created_with_asset(luau_compile):
     assert 'inst.Color = Color3.fromHex("FF6A13")' in block and "inst.Transparency = 0.2" in block
     assert "AssetService" in out and "CreateMeshPartAsync" in out
     assert "mesh_missing" not in out
+    for line in ('SetAttribute("MeshScaleFrom", 0.6)', 'SetAttribute("MeshScaleTo", 1.3)',
+                 'SetAttribute("MeshSpin", 120)', 'SetAttribute("MeshFadeOut", 0.6)',
+                 'SetAttribute("MeshEase", "out_quint")', 'SetAttribute("MeshTransparency", 0.2)'):
+        assert line in block, line
+    assert block.index("inst.Transparency = 0.2") < block.index("inst.Transparency = 1")  # built hidden
     OUT.mkdir(exist_ok=True)
     path = OUT / "fire_slash_mesh.luau"
     path.write_text(out, encoding="utf-8")

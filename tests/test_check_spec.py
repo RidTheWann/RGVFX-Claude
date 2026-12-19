@@ -625,3 +625,43 @@ def test_V02_spares_the_primary_a_flash_and_tier_4():
     assert any(k[1] == "#FFFFFF" for ly in s["layers"] if not ly.get("primary")
                for k in ly["roblox"].get("props", {}).get("Color", []) if isinstance(k, list))
     assert "V02" not in _ids(s)                      # an ultimate may use white widely
+
+
+def _mesh(s):
+    ly = s["layers"][1]
+    ly["source"] = "blender_mesh"
+    ly["mesh"] = {"recipe": "slash_arc"}
+    ly["texture"] = None
+    ly["roblox"] = {"class": "MeshPart", "props": {"Transparency": 0.2},
+                    "motion": {"scale_from": 0.6, "scale_to": 1.3, "spin_deg": 120,
+                               "fade_out": 0.5, "ease": "out_quint"}}
+    return ly
+
+
+def test_mesh_layer_is_valid():
+    s = load("fire_slash_t3")
+    _mesh(s)
+    assert "S01" not in _ids(s)
+
+
+@pytest.mark.parametrize("change", [
+    lambda ly: ly.update(mesh={"recipe": "teapot"}),
+    lambda ly: ly.pop("mesh"),
+    lambda ly: ly["roblox"].update({"class": "ParticleEmitter"}),
+    lambda ly: ly["roblox"]["motion"].update(scale_to=-1),
+    lambda ly: ly["roblox"]["motion"].update(wobble=1),
+    lambda ly: ly["roblox"]["motion"].update(ease="bounce"),
+    lambda ly: ly.update(texture={"file": "a_4x4.png", "grid": "4x4", "frames": 16, "size_px": 1024,
+                                  "bg": "black", "mode": "OneShot"}),
+])
+def test_mesh_layer_errors(change):
+    s = load("fire_slash_t3")
+    change(_mesh(s))
+    assert "S01" in _ids(s)
+
+
+def test_mesh_recipes_match_the_blender_module():
+    src = (ROOT / "plugins/rgvfx/skills/vfx-build/recipes/blender/rgvfx_mesh.py").read_text()
+    block = src[src.index("MESHES = {"):src.index("}", src.index("MESHES = {"))]
+    import re
+    assert set(re.findall(r'"(\w+)":', block)) == rules.MESH_RECIPES

@@ -81,6 +81,15 @@ AE_RECIPES = {"hitspark", "glow_grade", "cel_finish", "sheet_comp"}
 # Blender recipe that draws the shape. Required for cel_finish; glow_grade defaults to glow_orb.
 AE_FINISH_RECIPES = {"glow_grade", "cel_finish"}
 AE_BASE_REQUIRED = {"cel_finish"}
+# Meshes vfx-build makes in Blender (recipes/blender/rgvfx_mesh.py), exported as FBX
+# for a MeshPart. U runs along the flow (swing, travel, scroll), V across it.
+MESH_RECIPES = {"slash_arc", "ring", "ring_radial", "dome", "spike", "tornado",
+                "helix_ribbon", "shard"}
+# roblox.motion on a MeshPart: pose A to pose B over the layer's dur_f.
+MESH_MOTION = {"scale_from": (0.0, 10.0), "scale_to": (0.0, 10.0),
+               "spin_deg": (-1080.0, 1080.0), "fade_out": (0.0, 1.0)}
+MESH_EASES = {"out_cubic", "out_quint", "linear"}
+
 RECIPES_BY_SOURCE = {
     "blender_flipbook": BLENDER_RECIPES,
     "ae_flipbook": AE_RECIPES,

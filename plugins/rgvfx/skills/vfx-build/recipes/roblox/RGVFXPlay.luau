@@ -163,6 +163,59 @@ local function shakeCamera(level: string, origin: Vector3)
 	end)
 end
 
+-- Mesh layers: pose A to pose B. The mesh appears after its delay at MeshScaleFrom of
+-- its built size, eases to MeshScaleTo while spinning MeshSpin degrees about its own
+-- up axis, and fades out over the last MeshFadeOut fraction of ActiveTime.
+local MESH_STEP = 1 / 60
+local MESH_EASES = {
+	out_cubic = function(a: number): number
+		return 1 - (1 - a) ^ 3
+	end,
+	out_quint = function(a: number): number
+		return 1 - (1 - a) ^ 5
+	end,
+	linear = function(a: number): number
+		return a
+	end,
+}
+local function animateMesh(part: BasePart, delay: number, active: number)
+	local size, baseCFrame = part.Size, part.CFrame
+	local shown = part:GetAttribute("MeshTransparency")
+	shown = if type(shown) == "number" then shown else 0
+	local from = part:GetAttribute("MeshScaleFrom") or 1
+	local to = part:GetAttribute("MeshScaleTo") or 1
+	local spin = math.rad(part:GetAttribute("MeshSpin") or 0)
+	local fade = math.clamp(part:GetAttribute("MeshFadeOut") or 0.5, 0, 1)
+	local ease = MESH_EASES[part:GetAttribute("MeshEase")] or MESH_EASES.out_cubic
+	local length = math.max(active, MESH_STEP)
+	part.Transparency = 1
+	local started
+	local function step()
+		if not isLive(part) then
+			return
+		end
+		local a = math.clamp((os.clock() - started) / length, 0, 1)
+		local k = ease(a)
+		part.Size = size * (from + (to - from) * k)
+		part.CFrame = baseCFrame * CFrame.Angles(0, spin * k, 0)
+		local fadeStart = 1 - fade
+		part.Transparency = if a <= fadeStart or fade <= 0 then shown
+			else shown + (1 - shown) * ((a - fadeStart) / fade)
+		if a < 1 then
+			task.delay(MESH_STEP, step)
+		else
+			part.Transparency = 1
+		end
+	end
+	task.delay(delay, function()
+		if isLive(part) then
+			baseCFrame = part.CFrame -- the clone may have been moved since it was built
+			started = os.clock()
+			step()
+		end
+	end)
+end
+
 local function numberOr(inst: Instance, name: string, default: number): number
 	local value = inst:GetAttribute(name)
 	return if type(value) == "number" then value else default
@@ -590,6 +643,9 @@ function Play.play(template: Instance, cf: CFrame, parent: Instance?, options: P
 				-- A Trail's segments outlive the moment it is disabled by its Lifetime.
 				local tail = if inst:IsA("Trail") then inst.Lifetime else 0
 				cleanupAfter = math.max(cleanupAfter, delay + active + tail)
+			elseif inst:IsA("BasePart") and inst:GetAttribute("MeshScaleFrom") ~= nil then
+				animateMesh(inst, delay, active)
+				cleanupAfter = math.max(cleanupAfter, delay + active)
 			elseif inst:IsA("Light") then
 				inst.Enabled = false
 				task.delay(delay, function()

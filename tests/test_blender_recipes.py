@@ -152,3 +152,15 @@ def test_lightning_flickers_through_blank_cells(tmp_path):
         {"fn": "_sheet_stats", "args": [str(tmp_path / "out" / "lightning_2x2.png"), 2]}])
     peaks = [c["max_rgb"] for c in stats["cells"]]
     assert peaks[2] < 0.02 and min(peaks[0], peaks[1]) > 0.3, peaks
+
+
+def test_mesh_kit_exports_fbx(tmp_path):
+    """Every mesh recipe exports an FBX with UVs in 0..1 and no degenerate faces,
+    and leaves nothing behind in the file."""
+    calls = [{"fn": "rgvfx_mesh.run_mesh_job", "args": [{"effect_id": "t", "mesh": name,
+              "params": {"sweep_deg": 140}, "out_dir": str(tmp_path / "m"), "file": f"{name}.fbx"}]}
+             for name in ("slash_arc", "ring", "ring_radial", "dome", "spike", "tornado",
+                          "helix_ribbon", "shard")]
+    for res in run_calls(tmp_path, calls):
+        assert res["ok"] and res["uv_in_01"] and res["degenerate_faces"] == 0, res
+        assert res["bytes"] > 1000 and res["tris"] >= 8

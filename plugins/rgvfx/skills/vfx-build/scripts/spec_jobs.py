@@ -112,7 +112,10 @@ def plan_jobs(spec, root):
                                    "source_comp": source_comp or f"RGVFX_{ae_id}_source",
                                    "out_path": str(ae_dir / name)}})
             final = ae_dir / name
-        elif source == "roblox_native":
+        elif source == "blender_mesh" and recipe:
+            blender.append(blender_job(recipe, tex, blender_dir, name))
+            final = blender_dir / name
+        elif source in ("roblox_native", "blender_mesh"):
             element, extra = _basic_sprite(name)
             blender.append(blender_job(element, tex, blender_dir, name, extra, basic=True))
             final = blender_dir / name
@@ -120,8 +123,21 @@ def plan_jobs(spec, root):
             textures.append({"file": name, "path": str(final), "layer": layer["id"],
                              "source": source})
 
-    return {"id": effect_id, "handoff": str(handoff), "blender": blender, "ae": ae,
+    # Meshes: one Blender export per blender_mesh layer, uploaded like a texture.
+    meshes = []
+    for layer in spec["layers"]:
+        if layer["source"] != "blender_mesh":
+            continue
+        rb = layer["roblox"]
+        file_name = rb.get("mesh_file") or f"{layer['id']}.fbx"
+        meshes.append({"effect_id": effect_id, "mesh": layer["mesh"]["recipe"],
+                       "params": dict(layer["mesh"].get("params") or {}),
+                       "out_dir": str(blender_dir), "file": file_name, "layer": layer["id"]})
+
+    return {"id": effect_id, "handoff": str(handoff), "blender": blender, "meshes": meshes, "ae": ae,
             "roblox": {"textures": textures,
+                       "meshes": [{"file": m["file"], "path": str(blender_dir / m["file"]),
+                                   "layer": m["layer"]} for m in meshes],
                        "asset_ids": str(roblox_dir / "asset_ids.json"),
                        "build": str(roblox_dir / "build.luau")}}
 

@@ -55,7 +55,11 @@ def main():
     try:
         import rgvfx_bl
         for call in job["calls"]:
-            fn = LOCAL.get(call["fn"]) or getattr(rgvfx_bl, call["fn"])
+            if call["fn"].startswith("rgvfx_mesh."):
+                import rgvfx_mesh
+                fn = getattr(rgvfx_mesh, call["fn"].split(".", 1)[1])
+            else:
+                fn = LOCAL.get(call["fn"]) or getattr(rgvfx_bl, call["fn"])
             out["results"].append(fn(*call.get("args", [])))
     except Exception:
         out["ok"] = False

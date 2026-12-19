@@ -93,3 +93,26 @@ def test_blender_to_after_effects_chain(tmp_path):
 def test_single_after_effects_texture_keeps_the_plain_effect_id(tmp_path):
     plan = spec_jobs.plan_jobs(load("fire_slash_t3"), tmp_path)
     assert {a["cfg"]["effect_id"] for a in plan["ae"]} == {"fire_slash"}
+
+
+def _mesh_layer(s):
+    ly = s["layers"][1]
+    ly["source"] = "blender_mesh"
+    ly["mesh"] = {"recipe": "slash_arc", "params": {"sweep_deg": 150}}
+    ly["texture"] = {"file": "arc_streaks_1x1.png", "grid": "1x1", "frames": 1, "size_px": 512,
+                     "bg": "black", "mode": "OneShot", "recipe": "tile_streaks"}
+    ly["roblox"] = {"class": "MeshPart", "props": {"Transparency": 0.2},
+                    "motion": {"scale_from": 0.6, "scale_to": 1.3}}
+    return ly
+
+
+def test_mesh_layer_gets_a_mesh_export_and_its_texture(tmp_path):
+    s = load("fire_slash_t3")
+    ly = _mesh_layer(s)
+    plan = spec_jobs.plan_jobs(s, tmp_path)
+    (mesh,) = plan["meshes"]
+    assert mesh["mesh"] == "slash_arc" and mesh["params"] == {"sweep_deg": 150}
+    assert mesh["file"] == f"{ly['id']}.fbx" and mesh["out_dir"].endswith("blender")
+    assert plan["roblox"]["meshes"][0]["file"] == mesh["file"]
+    tex = [j for j in plan["blender"] if j["file"] == "arc_streaks_1x1.png"]
+    assert len(tex) == 1 and tex[0]["element"] == "tile_streaks" and not tex[0]["basic"]

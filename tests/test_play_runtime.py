@@ -282,3 +282,42 @@ check(whiteFill, "subjects turn white against the inverted world")
 def test_ink_impact_frame(tmp_path, luau_cli):
     r = run_scenario(tmp_path, "ice_nova_ultimate_t4", INK)
     assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
+
+
+MESH = SCENARIO + r"""
+-- A mesh layer: pose A to pose B with a fade, built invisible.
+local mesh = Instance.new("MeshPart")
+mesh.Name = "arc"
+mesh.Size = Vector3.new(10, 2, 10)
+mesh.CFrame = CFrame.new(0, 0, 0)
+mesh.Transparency = 1
+mesh:SetAttribute("EmitDelay", 0.1)
+mesh:SetAttribute("ActiveTime", 0.5)
+mesh:SetAttribute("MeshTransparency", 0.2)
+mesh:SetAttribute("MeshScaleFrom", 0.5)
+mesh:SetAttribute("MeshScaleTo", 1.5)
+mesh:SetAttribute("MeshSpin", 90)
+mesh:SetAttribute("MeshFadeOut", 0.4)
+mesh:SetAttribute("MeshEase", "out_cubic")
+mesh.Parent = template
+local clone = Play.play(template, CFrame.new(0, 0, 0))
+local arc = clone:FindFirstChild("arc")
+check(arc.Transparency == 1, "hidden before its delay")
+advance(0.05)
+check(arc.Transparency == 1, "still hidden at 0.05 s")
+advance(0.1)
+check(arc.Transparency < 0.25, "shown after its delay, got " .. arc.Transparency)
+check(arc.Size.X > 5 and arc.Size.X < 15, "grows from half size, got " .. arc.Size.X)
+advance(0.2)
+check(arc.Size.X > 12, "most of the growth is early (ease out), got " .. arc.Size.X)
+advance(0.15)
+check(arc.Transparency > 0.3 and arc.Transparency < 1, "fading in its last 40%, got " .. arc.Transparency)
+advance(0.2)
+check(arc.Transparency == 1 and near(arc.Size.X, 15), "ends hidden at full size")
+check(template:FindFirstChild("arc").Size.X == 10, "the template is untouched")
+"""
+
+
+def test_mesh_layer_poses_and_fades(tmp_path, luau_cli):
+    r = run_scenario(tmp_path, "fire_slash_t3", MESH)
+    assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
