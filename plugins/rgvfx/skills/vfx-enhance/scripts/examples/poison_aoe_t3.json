@@ -1,0 +1,317 @@
+{
+  "rgvfx_spec": 1,
+  "id": "poison_aoe",
+  "purpose": "A telegraphed poison cloud zone: hard-edged warning ring, toxic burst, then a lingering bubbling cloud.",
+  "branch": "aoe",
+  "role": "payoff",
+  "element": "poison",
+  "style": "stylized_toon",
+  "tier": 3,
+  "loop": false,
+  "locked_terms": [],
+  "timing": {
+    "fps": 30,
+    "total_f": 84,
+    "phases": [
+      {
+        "name": "telegraph",
+        "start_f": 0,
+        "end_f": 20
+      },
+      {
+        "name": "impact",
+        "start_f": 20,
+        "end_f": 27
+      },
+      {
+        "name": "sustain",
+        "start_f": 27,
+        "end_f": 66
+      },
+      {
+        "name": "dissipation",
+        "start_f": 66,
+        "end_f": 84
+      }
+    ]
+  },
+  "palette": {
+    "core": "#E8FF6B",
+    "mid": "#8BE03A",
+    "edge": "#3F8F2A",
+    "smoke": "#2A3A1A"
+  },
+  "hitbox": {
+    "shape": "circle",
+    "size_studs": 14
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "layers": [
+    {
+      "id": "ring_edge",
+      "role": "telegraph",
+      "primary": true,
+      "start_f": 0,
+      "dur_f": 66,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "ring_edge_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [2.2, 2.2],
+          "Speed": [0.01, 0.01],
+          "EmissionDirection": "Top",
+          "Size": [[0, 14], [1, 14]],
+          "Transparency": [[0, 1], [0.05, 0.15], [0.9, 0.25], [1, 1]],
+          "Color": [[0, "#E8FF6B"], [0.5, "#8BE03A"], [1, "#3F8F2A"]],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "ZOffset": 0.3,
+          "Orientation": "VelocityPerpendicular"
+        }
+      }
+    },
+    {
+      "id": "fill",
+      "role": "decal",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 66,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "fill_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [2.2, 2.2],
+          "Speed": [0.01, 0.01],
+          "EmissionDirection": "Top",
+          "Size": [[0, 14], [1, 14]],
+          "Transparency": [[0, 1], [0.1, 0.82], [0.9, 0.85], [1, 1]],
+          "Color": [[0, "#8BE03A"], [1, "#3F8F2A"]],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "ZOffset": 0.1,
+          "Orientation": "VelocityPerpendicular"
+        }
+      }
+    },
+    {
+      "id": "burst_core",
+      "role": "core",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 26,
+      "blend": "alpha",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "toxic_burst_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 1024,
+        "bg": "rgba",
+        "mode": "OneShot",
+        "recipe": "erosion_puff"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 10,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.6, 0.86],
+          "Speed": [3, 8],
+          "SpreadAngle": [70, 70],
+          "EmissionDirection": "Top",
+          "Size": [[0, 2], [0.4, 5], [1, 6.5]],
+          "Transparency": [[0, 1], [0.12, 0.2], [0.6, 0.5], [1, 1]],
+          "Color": [[0, "#E8FF6B"], [0.4, "#8BE03A"], [1, "#3F8F2A"]],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "Rotation": [0, 360],
+          "RotSpeed": [-40, 40],
+          "Drag": 0.6,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "shockwave",
+      "role": "shockwave",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "shockwave_ring_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "shockwave_ring"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.26, 0.26],
+          "Speed": [0.01, 0.01],
+          "EmissionDirection": "Top",
+          "Size": [[0, 2], [0.3, 13], [1, 15]],
+          "Transparency": [[0, 0.1], [0.5, 0.4], [1, 1]],
+          "Color": [[0, "#E8FF6B"], [1, "#8BE03A"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Orientation": "VelocityPerpendicular",
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "bubbles",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 27,
+      "dur_f": 39,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "bubble_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 12,
+          "Lifetime": [0.9, 1.3],
+          "Speed": [0.8, 2],
+          "SpreadAngle": [30, 30],
+          "EmissionDirection": "Top",
+          "Size": [[0, 0.2], [0.2, 0.5], [1, 0.3]],
+          "Transparency": [[0, 1], [0.1, 0.1], [0.8, 0.2], [1, 1]],
+          "Color": [[0, "#E8FF6B"], [1, "#8BE03A"]],
+          "LightEmission": 0,
+          "LightInfluence": 0.3,
+          "Acceleration": [0, 2.5, 0],
+          "Rotation": [0, 360]
+        }
+      }
+    },
+    {
+      "id": "cloud",
+      "role": "smoke",
+      "primary": false,
+      "start_f": 22,
+      "dur_f": 62,
+      "blend": "alpha",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "toxic_cloud_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 1024,
+        "bg": "rgba",
+        "mode": "Random",
+        "recipe": "erosion_puff"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 4,
+          "Lifetime": [1.8, 2.0],
+          "Speed": [0.5, 1.5],
+          "SpreadAngle": [60, 60],
+          "EmissionDirection": "Top",
+          "Size": [[0, 4], [0.5, 8], [1, 9]],
+          "Transparency": [[0, 1], [0.2, 0.6], [0.7, 0.7], [1, 1]],
+          "Color": [[0, "#3F8F2A"], [1, "#2A3A1A"]],
+          "LightEmission": 0,
+          "LightInfluence": 0.5,
+          "ZOffset": -0.5,
+          "Rotation": [0, 360],
+          "RotSpeed": [-15, 15],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "Random"
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "role": "light",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 6,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "PointLight",
+        "props": {
+          "Brightness": 2,
+          "Range": 16,
+          "Color": "#8BE03A",
+          "Shadows": false
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": ["desktop", "mobile"],
+    "max_emitters": 8,
+    "max_alive": 150
+  },
+  "patches": ["U01", "U03", "U04", "U05", "U06", "B03", "R01", "R02", "R04", "R05", "BL01"],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 3,
+      "reason": "default tier"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": 14,
+      "reason": "zone diameter in studs; the ring edge equals the hitbox"
+    },
+    {
+      "field": "timing.telegraph",
+      "value": "0.67 s",
+      "reason": "dodgeable zone: telegraph at least 0.65 s"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 84,
+      "reason": "2.8 s: telegraph, burst, lingering cloud, fade"
+    }
+  ],
+  "acceptance": ["The hard ring edge matches the 14-stud hitbox exactly", "Telegraph is visible for at least 0.65 s before the burst", "Burst peaks within the first 25% of the effect", "Poison green stays distinct from heal green (yellow-shifted, bubbles)", "Everything fades to transparent with no popping"]
+}

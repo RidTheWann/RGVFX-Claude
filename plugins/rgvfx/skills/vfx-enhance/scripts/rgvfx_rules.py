@@ -1,0 +1,73 @@
+"""Single source of hard rules and constants for RGVFX (stdlib only)."""
+
+FPS = 30
+IMPACT_MAX_FRACTION = 0.25
+
+# Typical total duration per branch (seconds) and playback style.
+BRANCHES = {
+    "slash": {"duration_s": (0.3, 0.6), "loop": "one_shot"},
+    "projectile": {"duration_s": (0.3, 2.0), "loop": "mixed"},
+    "aoe": {"duration_s": (0.5, 3.0), "loop": "mixed"},
+    "aura": {"duration_s": (1.0, 3.0), "loop": "loop"},
+    "explosion": {"duration_s": (0.6, 2.5), "loop": "one_shot"},
+    "beam": {"duration_s": (0.3, 3.0), "loop": "mixed"},
+    "summon": {"duration_s": (0.5, 4.0), "loop": "mixed"},
+    "heal": {"duration_s": (0.6, 1.5), "loop": "one_shot"},
+    "ambience": {"duration_s": (1.0, 10.0), "loop": "loop"},
+    "ui_screen": {"duration_s": (0.1, 0.5), "loop": "mixed"},
+    "hit_spark": {"duration_s": (0.15, 0.4), "loop": "one_shot"},
+    "death_dissolve": {"duration_s": (0.6, 2.0), "loop": "one_shot"},
+}
+
+# Intensity tiers: layer range, max emitters, max lights, max particles alive.
+TIERS = {
+    1: {"layers": (2, 3), "max_emitters": 3, "max_lights": 0, "max_alive": 40},
+    2: {"layers": (4, 5), "max_emitters": 5, "max_lights": 0, "max_alive": 80},
+    3: {"layers": (6, 8), "max_emitters": 8, "max_lights": 1, "max_alive": 150},
+    4: {"layers": (9, 14), "max_emitters": 12, "max_lights": 2, "max_alive": 250},
+    5: {"layers": (15, 24), "max_emitters": 20, "max_lights": 3, "max_alive": 400},
+}
+
+ROLES = {"telegraph", "payoff", "state", "feedback", "ambience"}
+ELEMENTS = {"fire", "ice", "lightning", "poison", "water", "earth", "wind", "holy",
+            "shadow", "arcane", "nature", "tech", "neutral"}
+STYLES = {"stylized_toon", "anime", "semi_real", "realistic", "pixel", "low_poly"}
+PHASES = ("telegraph", "anticipation", "impact", "sustain", "dissipation")
+LAYER_ROLES = {"core", "body", "glow", "secondary", "smoke", "shockwave", "decal",
+               "light", "camera", "telegraph", "trail", "beam"}
+SOURCES = {"roblox_native", "blender_flipbook", "blender_mesh", "ae_flipbook", "ae_texture"}
+ROBLOX_CLASSES = {"ParticleEmitter", "Beam", "Trail", "PointLight", "MeshPart", "CameraShake"}
+
+# texture.recipe is required for these sources and must come from the matching set.
+BLENDER_RECIPES = {"slash_arc", "shockwave_ring", "glow_orb", "spark_streak",
+                   "star_flash", "erosion_puff"}
+AE_RECIPES = {"hitspark", "glow_grade", "sheet_comp"}
+RECIPES_BY_SOURCE = {
+    "blender_flipbook": BLENDER_RECIPES,
+    "ae_flipbook": AE_RECIPES,
+    "ae_texture": AE_RECIPES,
+}
+
+BLENDS = {"additive", "alpha"}
+SHAKES = {"none", "micro", "light", "medium", "heavy"}
+TEXTURE_BGS = {"black", "rgba"}
+FLIPBOOK_MODES = {"OneShot", "Loop", "PingPong", "Random"}
+
+ROBLOX = {
+    "max_lifetime": 20,
+    "max_rate_pc": 400,
+    "max_rate_mobile": 100,
+    "max_keypoints": 20,
+    "max_texture_px": 1024,
+    "grids": {"1x1": 1, "2x2": 2, "4x4": 4, "8x8": 8},
+    "max_flipbook_fps": 30,
+}
+
+# What vfx-build can construct in v1.
+BUILD_SCOPE = {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark"}, "max_tier": 3}
+
+PATCH_ID_RE = r"^(U|B|R|BL|AE)\d{2}$"
+ID_RE = r"^[a-z0-9_]{3,48}$"
+HEX_RE = r"^#[0-9A-Fa-f]{6}$"
+
+DEVICES = {"desktop", "mobile", "console"}

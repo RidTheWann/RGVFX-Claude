@@ -1,0 +1,249 @@
+{
+  "rgvfx_spec": 1,
+  "id": "heal_aura",
+  "purpose": "A calm looping healing aura: soft glow, pulsing ground ring and slowly rising motes.",
+  "branch": "aura",
+  "role": "state",
+  "element": "nature",
+  "style": "stylized_toon",
+  "tier": 2,
+  "loop": true,
+  "locked_terms": [],
+  "timing": {
+    "fps": 30,
+    "total_f": 60,
+    "phases": [
+      {
+        "name": "anticipation",
+        "start_f": 0,
+        "end_f": 5
+      },
+      {
+        "name": "sustain",
+        "start_f": 5,
+        "end_f": 54
+      },
+      {
+        "name": "dissipation",
+        "start_f": 54,
+        "end_f": 60
+      }
+    ]
+  },
+  "palette": {
+    "core": "#F3FFD6",
+    "mid": "#9BE564",
+    "edge": "#3FAF4F",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "ring",
+    "size_studs": 5
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "layers": [
+    {
+      "id": "glow_body",
+      "role": "glow",
+      "primary": true,
+      "start_f": 0,
+      "dur_f": 60,
+      "blend": "additive",
+      "source": "ae_texture",
+      "texture": {
+        "file": "soft_glow_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "Loop",
+        "recipe": "glow_grade"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 0.5,
+          "Lifetime": [2, 2],
+          "Speed": [0, 0],
+          "Size": [[0, 3], [0.5, 4.2], [1, 3.4]],
+          "Transparency": [[0, 1], [0.3, 0.65], [0.7, 0.7], [1, 1]],
+          "Color": [[0, "#F3FFD6"], [0.5, "#9BE564"], [1, "#3FAF4F"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 1.2,
+          "ZOffset": -0.2,
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "ring_base",
+      "role": "decal",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 60,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "ring_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 0.5,
+          "Lifetime": [2, 2],
+          "Speed": [0.01, 0.01],
+          "EmissionDirection": "Top",
+          "Size": [[0, 2], [0.6, 5], [1, 5.6]],
+          "Transparency": [[0, 1], [0.2, 0.5], [1, 1]],
+          "Color": [[0, "#9BE564"], [1, "#3FAF4F"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Orientation": "VelocityPerpendicular",
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "motes",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 60,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "mote_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 14,
+          "Lifetime": [1.2, 1.8],
+          "Speed": [1, 2.5],
+          "SpreadAngle": [20, 20],
+          "EmissionDirection": "Top",
+          "Shape": "Cylinder",
+          "ShapeStyle": "Volume",
+          "Size": [[0, 0.15], [0.3, 0.3], [1, 0.05]],
+          "Transparency": [[0, 1], [0.15, 0.2], [0.7, 0.4], [1, 1]],
+          "Color": [[0, "#F3FFD6"], [0.5, "#9BE564"], [1, "#3FAF4F"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Acceleration": [0, 1.5, 0],
+          "Drag": 1,
+          "Rotation": [0, 360],
+          "RotSpeed": [-45, 45],
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "wisps",
+      "role": "body",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 60,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "wisp_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 4,
+          "Lifetime": [1.6, 2],
+          "Speed": [0.8, 1.6],
+          "SpreadAngle": [15, 15],
+          "EmissionDirection": "Top",
+          "Size": [[0, 0.6], [1, 1.4]],
+          "Transparency": [[0, 1], [0.25, 0.6], [0.7, 0.7], [1, 1]],
+          "Color": [[0, "#9BE564"], [1, "#3FAF4F"]],
+          "LightEmission": 0,
+          "LightInfluence": 0.3,
+          "Rotation": [0, 360],
+          "RotSpeed": [-20, 20],
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "accent",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 60,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "plus_sparkle_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 2.5,
+          "Lifetime": [0.8, 1],
+          "Speed": [1, 2],
+          "SpreadAngle": [25, 25],
+          "EmissionDirection": "Top",
+          "Size": [[0, 0.1], [0.3, 0.45], [1, 0.1]],
+          "Transparency": [[0, 1], [0.2, 0], [1, 1]],
+          "Color": [[0, "#F3FFD6"], [1, "#9BE564"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 1.5,
+          "Rotation": [-15, 15],
+          "LockedToPart": true
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": ["desktop", "mobile"],
+    "max_emitters": 5,
+    "max_alive": 80
+  },
+  "patches": ["U03", "U04", "U05", "U06", "B04", "R01", "R05", "AE01"],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 2,
+      "reason": "standard buff/aura tier"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 60,
+      "reason": "one 2 s pulse per loop, slower than 60 BPM"
+    },
+    {
+      "field": "element",
+      "value": "nature",
+      "reason": "heal reads as green; leaves and motes keep it distinct from poison"
+    }
+  ],
+  "acceptance": ["The loop is seamless with no visible pulse or jump at the seam", "Pulse period is 2 s, slower than 60 BPM", "The character silhouette stays readable inside the aura", "Looks calm and non-threatening, clearly different from poison"]
+}

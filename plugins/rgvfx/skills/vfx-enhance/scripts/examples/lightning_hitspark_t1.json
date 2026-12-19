@@ -1,0 +1,174 @@
+{
+  "rgvfx_spec": 1,
+  "id": "lightning_hitspark",
+  "purpose": "A crisp lightning hit-spark for basic attacks: impact star, stretched sparks, small ring.",
+  "branch": "hit_spark",
+  "role": "feedback",
+  "element": "lightning",
+  "style": "stylized_toon",
+  "tier": 1,
+  "loop": false,
+  "locked_terms": [],
+  "timing": {
+    "fps": 30,
+    "total_f": 9,
+    "phases": [
+      {
+        "name": "impact",
+        "start_f": 0,
+        "end_f": 3
+      },
+      {
+        "name": "dissipation",
+        "start_f": 3,
+        "end_f": 9
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFFFFF",
+    "mid": "#E6E0FF",
+    "edge": "#8A7CFF",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "point",
+    "size_studs": 1
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "micro"
+  },
+  "layers": [
+    {
+      "id": "star",
+      "role": "core",
+      "primary": true,
+      "start_f": 0,
+      "dur_f": 3,
+      "blend": "additive",
+      "source": "ae_flipbook",
+      "texture": {
+        "file": "hitspark_4x4.png",
+        "grid": "4x4",
+        "frames": 12,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "hitspark"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.1, 0.1],
+          "Speed": [0, 0],
+          "Size": [[0, 1], [0.3, 3.2], [1, 2.6]],
+          "Transparency": [[0, 0], [0.5, 0.15], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.4, "#E6E0FF"], [1, "#8A7CFF"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.5,
+          "Rotation": [-180, 180],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "sparks",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 9,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_dot_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 10,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.12, 0.28],
+          "Speed": [18, 34],
+          "SpreadAngle": [35, 35],
+          "Size": [[0, 0.4], [1, 0.05]],
+          "Squash": [[0, 1], [1, 0.5]],
+          "Transparency": [[0, 0], [0.6, 0.1], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.3, "#E6E0FF"], [1, "#8A7CFF"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Orientation": "VelocityParallel",
+          "Drag": 0.15
+        }
+      }
+    },
+    {
+      "id": "ring",
+      "role": "shockwave",
+      "primary": false,
+      "start_f": 1,
+      "dur_f": 6,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "shockwave_ring_4x4.png",
+        "grid": "4x4",
+        "frames": 8,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "shockwave_ring"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.2, 0.2],
+          "Speed": [0, 0],
+          "Size": [[0, 0.5], [0.4, 5], [1, 6]],
+          "Transparency": [[0, 0.2], [0.5, 0.5], [1, 1]],
+          "Color": [[0, "#E6E0FF"], [1, "#8A7CFF"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": ["desktop", "mobile"],
+    "max_emitters": 3,
+    "max_alive": 40
+  },
+  "patches": ["U01", "U03", "U04", "B05", "R01", "R02", "R03", "AE01"],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 1,
+      "reason": "basic attack feedback"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 9,
+      "reason": "0.3 s, inside the 0.15-0.4 s hit-spark range"
+    },
+    {
+      "field": "palette",
+      "value": "pale violet-blue",
+      "reason": "lightning gradient from the element recipe"
+    }
+  ],
+  "acceptance": ["Star appears on the exact frame damage is dealt (f0)", "Sparks are short, stretched streaks, not round dots", "Whole effect is over in 0.3 s", "Micro camera shake is not distracting"]
+}

@@ -1,0 +1,340 @@
+import copy
+import json
+import subprocess
+import sys
+
+import pytest
+
+from conftest import ROOT
+
+SCRIPTS = ROOT / "plugins" / "rgvfx" / "skills" / "vfx-enhance" / "scripts"
+EXAMPLES = SCRIPTS / "examples"
+sys.path.insert(0, str(SCRIPTS))
+
+import check_spec as cs  # noqa: E402
+import rgvfx_rules as rules  # noqa: E402
+
+EXAMPLE_NAMES = [
+    "fire_slash_t3",
+    "ice_projectile_t2",
+    "poison_aoe_t3",
+    "heal_aura_t2",
+    "lightning_hitspark_t1",
+]
+
+
+def load(name):
+    return json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def spec():
+    return load("fire_slash_t3")
+
+
+def hits(issues, rule, level=None):
+    return [i for i in issues if i.rule == rule and (level is None or i.level == level)]
+
+
+def errors(issues):
+    return [i for i in issues if i.level == "error"]
+
+
+def layer(spec, role=None, source=None, cls=None):
+    for ly in spec["layers"]:
+        if role and ly["role"] != role:
+            continue
+        if source and ly["source"] != source:
+            continue
+        if cls and ly["roblox"]["class"] != cls:
+            continue
+        return ly
+    raise AssertionError("layer not found")
+
+
+def phase(spec, name):
+    return next(p for p in spec["timing"]["phases"] if p["name"] == name)
+
+
+# ---------------------------------------------------------------- constants
+
+def test_rules_constants():
+    assert rules.FPS == 30 and rules.IMPACT_MAX_FRACTION == 0.25
+    assert set(rules.BRANCHES) == {
+        "slash", "projectile", "aoe", "aura", "explosion", "beam", "summon",
+        "heal", "ambience", "ui_screen", "hit_spark", "death_dissolve"}
+    assert rules.BRANCHES["slash"]["duration_s"] == (0.3, 0.6)
+    assert rules.TIERS[3] == {"layers": (6, 8), "max_emitters": 8, "max_lights": 1, "max_alive": 150}
+    assert rules.BUILD_SCOPE == {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark"}, "max_tier": 3}
+    assert rules.ROBLOX["grids"] == {"1x1": 1, "2x2": 2, "4x4": 4, "8x8": 8}
+    assert "slash_arc" in rules.BLENDER_RECIPES and "hitspark" in rules.AE_RECIPES
+
+
+# ----------------------------------------------------------------- examples
+
+@pytest.mark.parametrize("name", EXAMPLE_NAMES)
+def test_examples_pass(name):
+    s = load(name)
+    issues = cs.check_spec(s)
+    assert errors(issues) == []
+    ok, reason = cs.is_buildable(s)
+    assert ok, reason
+
+
+@pytest.mark.parametrize("name", EXAMPLE_NAMES)
+def test_examples_have_no_warnings(name):
+    assert cs.check_spec(load(name)) == []
+
+
+# ------------------------------------------------------------------- schema
+
+def test_S01_missing_field(spec):
+    del spec["layers"]
+    issues = cs.check_spec(spec)
+    assert any(i.rule == "S01" and i.level == "error" and i.path == "layers" for i in issues)
+
+
+def test_S01_bad_enum(spec):
+    spec["branch"] = "laser"
+    issues = cs.check_spec(spec)
+    assert any(i.rule == "S01" and i.path == "branch" for i in issues)
+
+
+def test_S01_recipe_required(spec):
+    ly = layer(spec, source="blender_flipbook")
+    assert ly["texture"]["recipe"] == "slash_arc"
+    del ly["texture"]["recipe"]
+    assert hits(cs.check_spec(spec), "S01", "error")
+    ly["texture"]["recipe"] = "laser"
+    assert hits(cs.check_spec(spec), "S01", "error")
+    ly["texture"]["recipe"] = "hitspark"  # AE recipe on a Blender layer
+    assert hits(cs.check_spec(spec), "S01", "error")
+
+
+def test_S01_ae_recipe_enum(spec):
+    ly = layer(spec, source="ae_flipbook")
+    ly["texture"]["recipe"] = "slash_arc"  # Blender recipe on an AE layer
+    assert hits(cs.check_spec(spec), "S01", "error")
+
+
+def test_S01_garbage_does_not_crash():
+    issues = cs.check_spec({"layers": "nope", "timing": 3, "palette": [], "tier": "x"})
+    assert hits(issues, "S01", "error")
+
+
+def test_S02_exactly_one_primary(spec):
+    spec["layers"][1]["primary"] = True
+    assert hits(cs.check_spec(spec), "S02", "error")
+    for ly in spec["layers"]:
+        ly["primary"] = False
+    assert hits(cs.check_spec(spec), "S02", "error")
+
+
+def test_patch_ids(spec):
+    spec["patches"] = ["U01", "X9"]
+    issues = cs.check_spec(spec)
+    assert any(i.rule == "S01" and i.path.startswith("patches") for i in issues)
+
+
+# ------------------------------------------------------------------- timing
+
+def test_T01_duration_out_of_branch_range_is_warning(spec):
+    spec["timing"]["total_f"] = 60  # 2.0 s slash: user-stated length must survive
+    issues = cs.check_spec(spec)
+    assert hits(issues, "T01", "warning")
+    assert errors(issues) == []
+
+
+def test_T02_impact_late(spec):
+    spec["timing"]["total_f"] = 20
+    phase(spec, "impact")["start_f"] = 6  # 30% of 20
+    assert hits(cs.check_spec(spec), "T02", "error")
+    spec["loop"] = True
+    assert hits(cs.check_spec(spec), "T02") == []
+
+
+def test_T03_layer_past_end(spec):
+    spec["layers"][0]["dur_f"] = spec["timing"]["total_f"]
+    assert hits(cs.check_spec(spec), "T03", "error")
+
+
+def test_L01_loop_needs_sustain():
+    s = load("heal_aura_t2")
+    assert s["loop"] is True
+    s["timing"]["phases"] = [p for p in s["timing"]["phases"] if p["name"] != "sustain"]
+    assert hits(cs.check_spec(s), "L01", "error")
+
+
+def test_L01_oneshot_needs_impact(spec):
+    spec["timing"]["phases"] = [p for p in spec["timing"]["phases"] if p["name"] != "impact"]
+    assert hits(cs.check_spec(spec), "L01", "error")
+
+
+# ------------------------------------------------------------------- budget
+
+def test_B01_too_many_layers_for_tier():
+    s = load("lightning_hitspark_t1")
+    extra = copy.deepcopy(s["layers"][-1])
+    extra["id"] = "extra"
+    s["layers"].append(extra)
+    assert len(s["layers"]) == 4
+    assert hits(cs.check_spec(s), "B01", "error")
+
+
+def test_B01_too_few_layers_is_warning(spec):
+    spec["layers"] = spec["layers"][:5]
+    spec["layers"][0]["primary"] = True
+    issues = cs.check_spec(spec)
+    assert hits(issues, "B01", "warning")
+    assert hits(issues, "B01", "error") == []
+
+
+def test_B02_emitters_and_lights(spec):
+    spec["tier"] = 2
+    assert hits(cs.check_spec(spec), "B02", "error")
+
+
+def test_B02_emitter_count(spec):
+    spec["tier"] = 1
+    assert any("emitter" in i.message for i in hits(cs.check_spec(spec), "B02", "error"))
+
+
+def test_B03_alive_estimate_oneshot(spec):
+    layer(spec, role="core")["roblox"]["emit_count"] = 200
+    assert hits(cs.check_spec(spec), "B03", "error")
+
+
+def test_B03_alive_estimate_loop():
+    s = load("heal_aura_t2")
+    expected = sum(
+        ly["roblox"]["props"]["Rate"] * ly["roblox"]["props"]["Lifetime"][1]
+        for ly in s["layers"] if ly["roblox"]["class"] == "ParticleEmitter")
+    assert cs.estimate_alive(s) == pytest.approx(expected)
+    assert hits(cs.check_spec(s), "B03") == []
+    layer(s, role="secondary")["roblox"]["props"]["Rate"] = 100
+    assert hits(cs.check_spec(s), "B03", "error")
+
+
+# ------------------------------------------------------------------- roblox
+
+def test_R01_keypoints(spec):
+    props = layer(spec, role="core")["roblox"]["props"]
+    props["Size"] = [[i / 20, 1] for i in range(21)]
+    assert hits(cs.check_spec(spec), "R01", "error")
+    for bad in ([[0.1, 1], [1, 0]], [[0, 1], [0.9, 0]], [[0, 1], [0.6, 1], [0.5, 0], [1, 0]]):
+        props["Size"] = bad
+        assert hits(cs.check_spec(spec), "R01", "error"), bad
+    props["Size"] = [[0, 1], [1, 0]]
+    assert hits(cs.check_spec(spec), "R01") == []
+
+
+def test_R01_color_sequence(spec):
+    props = layer(spec, role="body")["roblox"]["props"]
+    props["Color"] = [[0, "#FFC23A"], [0.8, "#FF6A13"]]
+    assert hits(cs.check_spec(spec), "R01", "error")
+
+
+def test_R02_lifetime_cap(spec):
+    layer(spec, role="smoke")["roblox"]["props"]["Lifetime"] = [0.5, 21]
+    assert hits(cs.check_spec(spec), "R02", "error")
+
+
+def test_R03_rate(spec):
+    smoke = layer(spec, role="smoke")["roblox"]["props"]
+    smoke["Rate"] = 500
+    assert hits(cs.check_spec(spec), "R03", "error")
+
+
+def test_R03_mobile_aggregate_warning(spec):
+    layer(spec, role="smoke")["roblox"]["props"]["Rate"] = 150
+    assert "mobile" in spec["budget"]["devices"]
+    issues = cs.check_spec(spec)
+    assert hits(issues, "R03", "warning")
+    assert hits(issues, "R03", "error") == []
+    spec["budget"]["devices"] = ["desktop"]
+    assert hits(cs.check_spec(spec), "R03") == []
+
+
+@pytest.mark.parametrize("size_px, grid, frames", [
+    (1536, "4x4", 12),   # over the 1024 cap
+    (1000, "8x8", 40),   # not a power of two
+    (1022, "4x4", 12),   # not a multiple of the grid
+    (1024, "4x4", 20),   # more frames than cells
+])
+def test_R04_texture(spec, size_px, grid, frames):
+    tex = layer(spec, source="blender_flipbook")["texture"]
+    tex.update(size_px=size_px, grid=grid, frames=frames)
+    assert hits(cs.check_spec(spec), "R04", "error")
+
+
+def test_R05_flipbook_fps(spec):
+    layer(spec, source="blender_flipbook")["roblox"]["props"]["FlipbookFramerate"] = [24, 40]
+    assert hits(cs.check_spec(spec), "R05", "error")
+
+
+def test_R06_blend_light_emission(spec):
+    ly = layer(spec, role="core")
+    assert ly["blend"] == "additive"
+    ly["roblox"]["props"]["LightEmission"] = 0
+    assert hits(cs.check_spec(spec), "R06", "error")
+
+
+def test_P01_popping(spec):
+    layer(spec, role="smoke")["roblox"]["props"]["Transparency"] = [[0, 1], [0.1, 0.3], [1, 0.4]]
+    assert hits(cs.check_spec(spec), "P01", "error")
+
+
+def test_V01_white_body(spec):
+    layer(spec, role="body")["roblox"]["props"]["Color"] = [[0, "#FFFFFF"], [1, "#B3200A"]]
+    assert hits(cs.check_spec(spec), "V01", "warning")
+
+
+# -------------------------------------------------------------- build scope
+
+def test_not_buildable(spec):
+    spec["tier"] = 4
+    ok, reason = cs.is_buildable(spec)
+    assert ok is False and "tier" in reason
+    s = load("ice_projectile_t2")
+    s["branch"] = "explosion"
+    ok, reason = cs.is_buildable(s)
+    assert ok is False and "branch" in reason
+
+
+def test_not_buildable_when_spec_has_errors(spec):
+    spec["branch"] = "slash"
+    del spec["layers"]
+    ok, reason = cs.is_buildable(spec)
+    assert ok is False and "error" in reason
+
+
+# ---------------------------------------------------------------------- CLI
+
+def run_cli(cwd, *args):
+    return subprocess.run([sys.executable, str(SCRIPTS / "check_spec.py"), *args],
+                          capture_output=True, text=True, cwd=cwd)
+
+
+def test_cli_exit_codes(tmp_path, spec):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(spec))
+    assert run_cli(tmp_path, str(good)).returncode == 0
+
+    del spec["layers"]
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(spec))
+    r = run_cli(tmp_path, str(bad))
+    assert r.returncode == 1 and "S01" in r.stdout
+
+    junk = tmp_path / "junk.json"
+    junk.write_text("not json {")
+    assert run_cli(tmp_path, str(junk)).returncode == 2
+    assert run_cli(tmp_path, str(tmp_path / "missing.json")).returncode == 2
+
+    r = run_cli(tmp_path, str(good), "--json")
+    out = json.loads(r.stdout)
+    assert set(out) == {"ok", "buildable", "buildable_reason", "issues"}
+    assert out["ok"] is True and out["buildable"] is True and out["issues"] == []
+
+    out = json.loads(run_cli(tmp_path, str(bad), "--json").stdout)
+    assert out["ok"] is False and out["issues"][0].keys() == {"rule", "level", "path", "message"}

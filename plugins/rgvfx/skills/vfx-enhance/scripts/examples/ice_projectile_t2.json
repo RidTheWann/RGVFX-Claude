@@ -1,0 +1,259 @@
+{
+  "rgvfx_spec": 1,
+  "id": "ice_projectile",
+  "purpose": "A frost bolt with a bright head and fading tail that shatters at the end of its flight.",
+  "branch": "projectile",
+  "role": "payoff",
+  "element": "ice",
+  "style": "stylized_toon",
+  "tier": 2,
+  "loop": false,
+  "locked_terms": [],
+  "timing": {
+    "fps": 30,
+    "total_f": 36,
+    "phases": [
+      {
+        "name": "anticipation",
+        "start_f": 0,
+        "end_f": 2
+      },
+      {
+        "name": "impact",
+        "start_f": 2,
+        "end_f": 6
+      },
+      {
+        "name": "sustain",
+        "start_f": 6,
+        "end_f": 26
+      },
+      {
+        "name": "dissipation",
+        "start_f": 26,
+        "end_f": 36
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFFFFF",
+    "mid": "#5CC8F2",
+    "edge": "#2E6FA8",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "sphere",
+    "size_studs": 1.2
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "layers": [
+    {
+      "id": "head",
+      "role": "core",
+      "primary": true,
+      "start_f": 2,
+      "dur_f": 24,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "glow_orb_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "Loop",
+        "recipe": "glow_orb"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.8, 0.8],
+          "Speed": [0, 0],
+          "Size": [[0, 0.8], [0.1, 1.4], [1, 1.2]],
+          "Transparency": [[0, 1], [0.06, 0], [0.9, 0], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.5, "#BFF3FF"], [1, "#5CC8F2"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 2,
+          "ZOffset": 0.5,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "Loop",
+          "FlipbookFramerate": [24, 24],
+          "FlipbookStartRandom": false,
+          "LockedToPart": true
+        }
+      }
+    },
+    {
+      "id": "trail",
+      "role": "trail",
+      "primary": false,
+      "start_f": 2,
+      "dur_f": 24,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "trail_soft_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "Trail",
+        "props": {
+          "Lifetime": 0.35,
+          "MinLength": 0.1,
+          "FaceCamera": true,
+          "TextureMode": "Stretch",
+          "WidthScale": [[0, 1], [1, 0]],
+          "Transparency": [[0, 0.3], [1, 1]],
+          "Color": [[0, "#BFF3FF"], [0.5, "#5CC8F2"], [1, "#2E6FA8"]],
+          "LightEmission": 0.3,
+          "LightInfluence": 0
+        }
+      }
+    },
+    {
+      "id": "shards",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 4,
+      "dur_f": 22,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "shard_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 18,
+          "Lifetime": [0.35, 0.5],
+          "Speed": [1, 3],
+          "SpreadAngle": [180, 180],
+          "Size": [[0, 0.25], [0.5, 0.35], [1, 0.1]],
+          "Transparency": [[0, 1], [0.1, 0.1], [0.7, 0.3], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.4, "#BFF3FF"], [1, "#2E6FA8"]],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "Acceleration": [0, -12, 0],
+          "Rotation": [0, 360],
+          "RotSpeed": [-120, 120]
+        }
+      }
+    },
+    {
+      "id": "muzzle",
+      "role": "glow",
+      "primary": false,
+      "start_f": 2,
+      "dur_f": 4,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "star_flash_4x4.png",
+        "grid": "4x4",
+        "frames": 8,
+        "size_px": 1024,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "star_flash"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.12, 0.12],
+          "Speed": [0, 0],
+          "Size": [[0, 1.5], [0.3, 3.2], [1, 2.4]],
+          "Transparency": [[0, 0], [0.5, 0.3], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.5, "#BFF3FF"], [1, "#5CC8F2"]],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 2,
+          "Rotation": [-20, 20],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "shatter",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 26,
+      "dur_f": 10,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "shard_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 16,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [0.25, 0.33],
+          "Speed": [10, 18],
+          "SpreadAngle": [180, 180],
+          "Size": [[0, 0.4], [1, 0.1]],
+          "Transparency": [[0, 0], [0.6, 0.3], [1, 1]],
+          "Color": [[0, "#FFFFFF"], [0.4, "#BFF3FF"], [1, "#2E6FA8"]],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "Drag": 0.3,
+          "Acceleration": [0, -40, 0],
+          "Rotation": [0, 360],
+          "RotSpeed": [-300, 300]
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": ["desktop", "mobile"],
+    "max_emitters": 5,
+    "max_alive": 80
+  },
+  "patches": ["U01", "U03", "U04", "U05", "U06", "B02", "R01", "R02", "R05", "BL01"],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 2,
+      "reason": "standard ability tier"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 36,
+      "reason": "assumed 0.8 s flight plus 0.33 s shatter"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": 1.2,
+      "reason": "head size equals the collision radius"
+    },
+    {
+      "field": "timing.phases.impact",
+      "value": "f2-6",
+      "reason": "for a projectile, impact is the launch pop; the shatter is a second burst at f26"
+    }
+  ],
+  "acceptance": ["The head is the brightest and largest-value element", "The tail is darker and blurrier than the head and shows travel direction", "Muzzle flash and shatter burst are both visible", "Head size matches the collision radius"]
+}
