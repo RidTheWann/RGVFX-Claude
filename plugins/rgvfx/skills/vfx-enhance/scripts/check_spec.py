@@ -245,6 +245,12 @@ def _schema_layers(c, layers, present):
                     c.err("S01", f"{p}.roblox.props", "roblox.props must be an object")
                 if "emit_count" in rb and not (_int(rb["emit_count"]) and rb["emit_count"] >= 0):
                     c.err("S01", f"{p}.roblox.emit_count", "emit_count must be an integer >= 0")
+                if "at" in rb:
+                    _enum(c, f"{p}.roblox.at", rb["at"], R.LAYER_AT)
+                    shaped = isinstance(rb.get("props"), dict) and "Shape" in rb["props"]
+                    if not _in(rb.get("class"), R.LAYER_AT_CLASSES) or shaped:
+                        c.err("S01", f"{p}.roblox.at", "roblox.at is only for an unshaped "
+                                                       "ParticleEmitter or a PointLight")
 
 
 def _schema_texture(c, ly, p):

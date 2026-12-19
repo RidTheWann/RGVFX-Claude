@@ -1,0 +1,396 @@
+{
+  "rgvfx_spec": 1,
+  "id": "lightning_beam",
+  "purpose": "A lightning beam fired from the caster to a target: a quarter-second tell at the hand, then a jagged bolt that holds for under a second.",
+  "branch": "beam",
+  "role": "payoff",
+  "element": "lightning",
+  "style": "anime",
+  "tier": 2,
+  "loop": false,
+  "locked_terms": [
+    "sinar petir"
+  ],
+  "timing": {
+    "fps": 30,
+    "total_f": 36,
+    "phases": [
+      {
+        "name": "anticipation",
+        "start_f": 0,
+        "end_f": 8
+      },
+      {
+        "name": "impact",
+        "start_f": 8,
+        "end_f": 12
+      },
+      {
+        "name": "sustain",
+        "start_f": 12,
+        "end_f": 30
+      },
+      {
+        "name": "dissipation",
+        "start_f": 30,
+        "end_f": 36
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFFFFF",
+    "mid": "#9FE8FF",
+    "edge": "#3D6BFF",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "box",
+    "size_studs": [
+      30,
+      1.5,
+      1.5
+    ]
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "none"
+  },
+  "budget": {
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "max_emitters": 5,
+    "max_alive": 80
+  },
+  "patches": [
+    "U01",
+    "U03",
+    "U04",
+    "U05",
+    "U14",
+    "B07",
+    "R01",
+    "R03",
+    "R12",
+    "BL01",
+    "BL07"
+  ],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 2,
+      "reason": "a basic ranged ability, not a signature move"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": [
+        30,
+        1.5,
+        1.5
+      ],
+      "reason": "30 studs long by default; the game passes the real target, and the beam stretches to it"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 36,
+      "reason": "1.2 s: 8 f tell, 22 f beam, 6 f fade"
+    },
+    {
+      "field": "style",
+      "value": "anime",
+      "reason": "jagged cel bolt from the lightning_tile recipe, scrolled by the engine"
+    }
+  ],
+  "events": [
+    {
+      "name": "hit",
+      "kind": "hit",
+      "f": 8,
+      "note": "the beam connects; apply damage along the box"
+    }
+  ],
+  "acceptance": [
+    "A glint at the caster's end is the only thing on screen for the first 8 frames",
+    "The jagged core runs source to target and visibly travels toward the target",
+    "The sheath is wider and dimmer than the core along the whole length",
+    "Sparks leave from the target end only",
+    "Both beams are gone by f30 and the last sparks by f36",
+    "At most 15 particles alive at once"
+  ],
+  "layers": [
+    {
+      "id": "core",
+      "role": "beam",
+      "primary": true,
+      "start_f": 8,
+      "dur_f": 22,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "lightning_tile_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "lightning_tile"
+      },
+      "roblox": {
+        "class": "Beam",
+        "props": {
+          "Width0": 2.2,
+          "Width1": 2.2,
+          "Segments": 1,
+          "TextureMode": "Wrap",
+          "TextureLength": 9,
+          "TextureSpeed": 6,
+          "FaceCamera": true,
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              0.5,
+              "#9FE8FF"
+            ],
+            [
+              1,
+              "#9FE8FF"
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "ZOffset": 0.5
+        }
+      }
+    },
+    {
+      "id": "sheath",
+      "role": "beam",
+      "primary": false,
+      "start_f": 8,
+      "dur_f": 22,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "tile_streaks_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "tile_streaks"
+      },
+      "roblox": {
+        "class": "Beam",
+        "props": {
+          "Width0": 3.4,
+          "Width1": 4.2,
+          "Segments": 1,
+          "TextureMode": "Wrap",
+          "TextureLength": 12,
+          "TextureSpeed": 3,
+          "FaceCamera": true,
+          "Color": [
+            [
+              0,
+              "#9FE8FF"
+            ],
+            [
+              1,
+              "#3D6BFF"
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.35
+            ],
+            [
+              1,
+              0.5
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "ZOffset": 0
+        }
+      }
+    },
+    {
+      "id": "source_flare",
+      "role": "glow",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 30,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "glint_2x2.png",
+        "grid": "2x2",
+        "frames": 4,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "glint"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "at": "start",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.27,
+            0.27
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              1
+            ],
+            [
+              0.4,
+              3.5
+            ],
+            [
+              1,
+              2.5
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.8,
+              0.1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              1,
+              "#9FE8FF"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.8,
+          "FlipbookLayout": "Grid2x2",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "end_splash",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 8,
+      "dur_f": 22,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_streak_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 256,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "at": "end",
+        "emit_count": 0,
+        "props": {
+          "Rate": 40,
+          "Lifetime": [
+            0.15,
+            0.3
+          ],
+          "Speed": [
+            14,
+            26
+          ],
+          "SpreadAngle": [
+            180,
+            180
+          ],
+          "Size": [
+            [
+              0,
+              0.45
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.7,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              1,
+              "#9FE8FF"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Drag": 3,
+          "Orientation": "VelocityParallel",
+          "Squash": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

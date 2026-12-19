@@ -130,4 +130,4 @@ Layer lists below are cumulative: T2 = T1 plus the T2 items; T3 = T2 plus the T3
 
 ## Build scope
 
-`vfx-build` v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion`, `heal` at T1–T4. Every other branch, and any T4/T5 effect, still gets a complete brief and spec; say so instead of trimming the design.
+`vfx-build` v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion`, `heal`, `beam` at T1–T4. Every other branch, and any T4/T5 effect, still gets a complete brief and spec; say so instead of trimming the design.

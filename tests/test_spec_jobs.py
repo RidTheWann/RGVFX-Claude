@@ -55,7 +55,7 @@ def test_glow_grade_gets_blender_source(tmp_path):
 def test_rejects_out_of_scope_and_invalid(tmp_path):
     spec = load("fire_slash_t3")
     bad = copy.deepcopy(spec)
-    bad["branch"] = "beam"
+    bad["branch"] = "summon"
     with pytest.raises(ValueError, match="scope"):
         spec_jobs.plan_jobs(bad, tmp_path)
     del spec["layers"]

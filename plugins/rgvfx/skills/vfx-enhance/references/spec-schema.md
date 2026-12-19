@@ -80,6 +80,7 @@ What each recipe draws, and how the three apps share the work: `recipes.md`.
 | Field | Rule |
 |---|---|
 | `class` | `ParticleEmitter` `Beam` `Trail` `PointLight` `MeshPart` `CameraShake` `ScreenFx` `CameraShot` (the last three: role `camera`, no layer slot, `texture` null except a `ScreenFx` overlay) |
+| `at` | Optional, unshaped `ParticleEmitter` or `PointLight` only: `center` (default), `start` or `end` of the effect's length. Use `start` for a source flare and `end` for an end splash or impact light; with `play(..., {target = ...})` they follow the caster and the target |
 | `emit_count` | Optional int ≥ 0: particles fired once at `start_f` (one-shot layers, with `Rate: 0`) |
 | `props` | Object of Roblox property name → encoded value |
 

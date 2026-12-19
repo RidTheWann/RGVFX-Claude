@@ -67,6 +67,7 @@ local SCREEN_FX_RANGE = 120 -- studs; cameras farther away than this get no scre
 
 export type PlayOptions = {
 	subjects: { Instance }?,
+	target: Vector3?,
 	cutscene: boolean?,
 	onEvent: ((name: string, kind: string, clone: Instance, note: string) -> ())?,
 }
@@ -464,9 +465,37 @@ local function place(clone: Instance, cf: CFrame)
 	end
 end
 
+-- Stretches the effect from `origin` to `target`: its length (the X axis) is turned to point
+-- at the target, and everything marked `At` = start / end (beam ends, source flares, end
+-- splashes) moves to the two ends. Layers without the mark stay at the midpoint.
+local function aim(clone: Instance, origin: Vector3, target: Vector3)
+	local span = target - origin
+	local length = span.Magnitude
+	if length < 0.05 then
+		return
+	end
+	local right = span.Unit
+	local up = if math.abs(right.Y) > 0.99 then Vector3.new(1, 0, 0) else Vector3.new(0, 1, 0)
+	local back = right:Cross(up).Unit
+	place(clone, CFrame.fromMatrix(origin + span / 2, right, back:Cross(right), back))
+	for _, inst in clone:GetDescendants() do
+		if inst:IsA("Attachment") then
+			local at = inst:GetAttribute("At")
+			if at == "start" then
+				inst.Position = Vector3.new(-length / 2, 0, 0)
+			elseif at == "end" then
+				inst.Position = Vector3.new(length / 2, 0, 0)
+			end
+		end
+	end
+end
+
 function Play.play(template: Instance, cf: CFrame, parent: Instance?, options: PlayOptions?): Instance
 	local clone = template:Clone()
 	place(clone, cf)
+	if options and typeof(options.target) == "Vector3" then
+		aim(clone, cf.Position, options.target)
+	end
 	clone.Parent = parent or workspace
 
 	local looping = clone:GetAttribute("Loop") == true

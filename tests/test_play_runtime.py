@@ -155,6 +155,37 @@ def run_scenario(tmp_path, example, scenario):
     return subprocess.run([str(LUAU), str(path)], capture_output=True, text=True, timeout=120)
 
 
+BEAM = SCENARIO + r"""
+local origin, target = Vector3.new(0, 5, 0), Vector3.new(0, 5, -40)
+local clone = Play.play(template, CFrame.new(0, 5, 0), nil, { target = target })
+local root = clone:FindFirstChild("Root", true)
+check(clone._pivot.Position == Vector3.new(0, 5, -20), "the effect sits at the midpoint")
+check(near(clone._pivot.Right.Z, -1), "its length axis points at the target")
+local starts, ends = 0, 0
+for _, inst in clone:GetDescendants() do
+	if inst:IsA("Attachment") then
+		local at = inst:GetAttribute("At")
+		if at == "start" then
+			starts += 1
+			check(inst.Position.X == -20, "start points sit at the caster")
+		elseif at == "end" then
+			ends += 1
+			check(inst.Position.X == 20, "end points sit at the target")
+		end
+	end
+end
+check(starts == 3 and ends == 3, "two beams, the flare and the splash are anchored, got " .. starts .. "/" .. ends)
+local core = clone:FindFirstChild("core", true)
+check(core.Enabled == false, "the beam waits for the tell")
+advance(0.3)
+check(core.Enabled == true, "the beam is on after 8 frames")
+advance(0.75)
+check(core.Enabled == false, "the beam is off after its 22 frames")
+advance(6)
+check(clone.Parent == nil, "cleaned up")
+"""
+
+
 @pytest.fixture
 def luau_cli():
     if not LUAU.exists():
@@ -183,4 +214,9 @@ check(camera.CameraType == Enum.CameraType.Custom and #camera:GetChildren() == 0
 check(#LOG.errors == 0, "no runtime error: " .. tostring(LOG.errors[1]))
 """
     r = run_scenario(tmp_path, example, scenario)
+    assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
+
+
+def test_beam_stretches_to_the_target(tmp_path, luau_cli):
+    r = run_scenario(tmp_path, "lightning_beam_t2", BEAM)
     assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr

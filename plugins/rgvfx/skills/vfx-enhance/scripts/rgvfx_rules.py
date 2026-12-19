@@ -100,7 +100,10 @@ ROBLOX = {
 
 # What vfx-build can construct in v1.
 BUILD_SCOPE = {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark",
-                            "explosion", "heal"}, "max_tier": 4}
+                            "explosion", "heal", "beam"}, "max_tier": 4}
+# roblox.at: where along the effect's length (its X axis) a point layer sits.
+LAYER_AT = {"center", "start", "end"}
+LAYER_AT_CLASSES = {"ParticleEmitter", "PointLight"}
 
 PATCH_ID_RE = r"^(U|B|R|BL|AE)\d{2}$"
 ID_RE = r"^[a-z0-9_]{3,48}$"

@@ -210,7 +210,7 @@ Keep technical identifiers (hex codes, `spec.json` field names, layer ids) as th
 Then close with, each on its own line and in this order: the style-profile offer (only on the first new effect of a project without `RGVFX/style.json`), then:
 
 - If the checker says `buildable` is true: offer to build it with `vfx-build`.
-- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal at T1-T4. Offer an in-scope variant if one makes sense.
+- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura, hit-spark, explosion, heal and beam at T1-T4. Offer an in-scope variant if one makes sense.
 
 ## Quality bar
 

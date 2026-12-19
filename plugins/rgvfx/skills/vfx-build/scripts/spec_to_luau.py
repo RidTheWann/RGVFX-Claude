@@ -541,10 +541,12 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
                 'local a0 = Instance.new("Attachment")',
                 f"a0.Name = {lua_str(lid + '_A0')}",
                 f"a0.Position = Vector3.new(-{half_x}, 0, 0)",
+                *(['a0:SetAttribute("At", "start")'] if cls == "Beam" else []),
                 "a0.Parent = root",
                 'local a1 = Instance.new("Attachment")',
                 f"a1.Name = {lua_str(lid + '_A1')}",
                 f"a1.Position = Vector3.new({half_x}, 0, 0)",
+                *(['a1:SetAttribute("At", "end")'] if cls == "Beam" else []),
                 "a1.Parent = root",
                 f'local inst = Instance.new("{cls}")',
                 f"inst.Name = {name}",
@@ -573,9 +575,13 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
                     "holder.Parent = model",
                 ]
             else:
+                at = layer["roblox"].get("at", "center")
+                sign = {"start": "-", "end": ""}.get(at)
                 blk += [
                     'local holder = Instance.new("Attachment")',
                     f"holder.Name = {name}",
+                    *([f"holder.Position = Vector3.new({sign}{half_x}, 0, 0)",
+                       f'holder:SetAttribute("At", {lua_str(at)})'] if sign is not None else []),
                     "holder.Parent = root",
                 ]
             blk += [

@@ -65,6 +65,7 @@ Play.play(RS.RGVFX["<id>"], hitCFrame, nil, {
 ```
 
 - Without `cutscene = true` the camera is never taken; the rest of the effect plays as usual.
+- `options.target` (a `Vector3`) stretches the effect from `cframe.Position` to the target: beams span the whole distance, layers marked `at: start` stay at the caster and `at: end` move to the target. Use it for every beam.
 - `Play.screenFxEnabled = false` skips every screen effect (offer it as a "reduce flashing" setting).
 - Events are only reported; the effect never deals damage, plays an animation or a sound. Decide damage on the server.
 - In Studio's Edit mode (no running client) screen effects, shots and shake do not play: preview them in a Play Solo test.

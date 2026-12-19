@@ -18,6 +18,10 @@ Vector3MT.__index = function(self, key)
 	if key == "Magnitude" then
 		return math.sqrt(self.X * self.X + self.Y * self.Y + self.Z * self.Z)
 	end
+	if key == "Unit" then
+		local m = math.sqrt(self.X * self.X + self.Y * self.Y + self.Z * self.Z)
+		return setmetatable({ X = self.X / m, Y = self.Y / m, Z = self.Z / m, __type = "Vector3" }, Vector3MT)
+	end
 	return Vector3MT[key]
 end
 function Vector3.new(x, y, z)
@@ -38,6 +42,12 @@ end
 Vector3MT.__eq = function(a, b)
 	return a.X == b.X and a.Y == b.Y and a.Z == b.Z
 end
+Vector3MT.__div = function(a, b)
+	return Vector3.new(a.X / b, a.Y / b, a.Z / b)
+end
+function Vector3MT.Cross(self, o)
+	return Vector3.new(self.Y * o.Z - self.Z * o.Y, self.Z * o.X - self.X * o.Z, self.X * o.Y - self.Y * o.X)
+end
 function Vector3MT.Lerp(self, goal, alpha)
 	return self + (goal - self) * alpha
 end
@@ -49,6 +59,9 @@ local CFrameMT = {}
 CFrameMT.__index = CFrameMT
 function CFrame.new(x, y, z)
 	return setmetatable({ Position = Vector3.new(x, y, z), __type = "CFrame" }, CFrameMT)
+end
+function CFrame.fromMatrix(position, right)
+	return setmetatable({ Position = position, Right = right, __type = "CFrame" }, CFrameMT)
 end
 function CFrame.lookAt(position, target)
 	return setmetatable({ Position = position, LookTarget = target, __type = "CFrame" }, CFrameMT)
