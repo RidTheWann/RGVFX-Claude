@@ -547,9 +547,9 @@ def run_job(job):
 
     scene_info = setup_scene(cfg)
     built = _build(element, cfg)
-    frames_dir = os.path.join(job["out_dir"], f"{element}_frames")
-    paths = render_frames(frames_dir, effect_id=job["effect_id"])
     file_name = job.get("file") or f"{element}_{grid}x{grid}.png"
+    frames_dir = os.path.join(job["out_dir"], os.path.splitext(file_name)[0] + "_frames")
+    paths = render_frames(frames_dir, effect_id=job["effect_id"])
     sheet = pack_sheet(paths, grid, os.path.join(job["out_dir"], file_name),
                        pad_px=int(job.get("pad_px", 2)),
                        dilate_px=int(job.get("dilate_px", 4)), bg=scene_info["bg"])
