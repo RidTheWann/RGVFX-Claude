@@ -23,7 +23,7 @@ SCRIPTS = BUILD / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 LIB = AE_DIR / "rgvfx_lib.jsx"
-RECIPES = ["hitspark", "glow_grade", "sheet_comp"]
+RECIPES = ["hitspark", "glow_grade", "cel_finish", "sheet_comp"]
 ALL_JSX = ["rgvfx_lib"] + RECIPES
 MARKER = "/*@CFG@*/"
 
@@ -32,6 +32,12 @@ CFGS = {
     "glow_grade": {
         "effect_id": "fire_slash_t3",
         "frames_dir": "/tmp/rgvfx/fire_slash_t3/blender/frames",
+        "cell_px": 256,
+        "frames": 16,
+    },
+    "cel_finish": {
+        "effect_id": "lightning_strike",
+        "frames_dir": "/tmp/rgvfx/lightning_strike/blender/frames",
         "cell_px": 256,
         "frames": 16,
     },
@@ -47,6 +53,7 @@ CFGS = {
 REQUIRED = {
     "hitspark": ["effect_id", "cell_px", "frames"],
     "glow_grade": ["effect_id", "frames_dir", "cell_px", "frames"],
+    "cel_finish": ["effect_id", "frames_dir", "cell_px", "frames"],
     "sheet_comp": ["effect_id", "source_comp", "grid", "cell_px", "frames", "out_path"],
 }
 PNG_FILES = [f"frame_{i:04d}.png" for i in range(1, 17)]
@@ -55,6 +62,7 @@ SOURCE_COMP = {"name": "RGVFX_fire_slash_t3_grade", "width": 512, "height": 512,
 MOCK_OPTS = {
     "hitspark": {},
     "glow_grade": {"png_files": PNG_FILES},
+    "cel_finish": {"png_files": PNG_FILES},
     "sheet_comp": {"comps": [SOURCE_COMP], "om_templates": ["Lossless", "RGVFX PNG RGBA Straight"]},
 }
 
@@ -657,7 +665,8 @@ def test_mock_run_twice_is_idempotent(run_mock, recipe):
     assert snap1 == snap2
     assert snap2["suppress"] == 0 and snap2["undo"] == 0
     eid = CFGS[recipe]["effect_id"]
-    suffix = {"hitspark": "hitspark", "glow_grade": "grade", "sheet_comp": "sheet"}[recipe]
+    suffix = {"hitspark": "hitspark", "glow_grade": "grade", "cel_finish": "cel",
+              "sheet_comp": "sheet"}[recipe]
     comp = next(c for c in snap2["comps"] if c["name"] == f"RGVFX_{eid}_{suffix}")
     tags = [l["comment"] for l in comp["layers"]]
     assert len(tags) == len(set(tags))
@@ -843,3 +852,24 @@ def test_mock_report_file_written(run_mock):
     out = run_mock(render("hitspark", cfg), {"runs": 1})
     written = out["snapshots"][0]["written"]
     assert json.loads(written["/tmp/rgvfx/x/ae/report.json"])["created"] == out["reports"][0]["created"]
+
+
+def test_mock_cel_finish_content(run_mock):
+    out = run_mock(render("cel_finish", dict(CFGS["cel_finish"], glow=True)), {"png_files": PNG_FILES})
+    rep, snap = out["reports"][0], out["snapshots"][1]
+    assert rep.get("errors", []) == []
+    comp = snap["comps"][0]
+    assert comp["name"] == "RGVFX_lightning_strike_cel"
+    assert [e.split("|")[0] for e in comp["layers"][0]["effects"]] == [
+        "ADBE Turbulent Displace", "ADBE Roughen Edges", "ADBE Posterize Time", "ADBE Glo2", "ADBE Glo2"]
+    assert rep["info"]["step_fps"] == 15
+    assert any("cel_finish_untuned" in n for n in rep["notes"])
+
+
+def test_mock_cel_finish_without_glow_or_effects(run_mock):
+    out = run_mock(render("cel_finish"), {"png_files": PNG_FILES,
+                                          "unavailable": ["ADBE Roughen Edges"]})
+    rep = out["reports"][0]
+    assert rep["missing_effects"] == ["ADBE Roughen Edges"] and rep.get("errors", []) == []
+    layer = out["snapshots"][0]["comps"][0]["layers"][0]
+    assert [e.split("|")[0] for e in layer["effects"]] == ["ADBE Turbulent Displace", "ADBE Posterize Time"]

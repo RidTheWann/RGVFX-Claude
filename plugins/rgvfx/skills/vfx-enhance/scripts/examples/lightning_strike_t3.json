@@ -1,7 +1,7 @@
 {
   "rgvfx_spec": 1,
   "id": "lightning_strike",
-  "purpose": "A lightning bolt that slams a marked spot: a skill effect that reads in gameplay, built from cel-style textures.",
+  "purpose": "A lightning bolt that slams a marked spot: a skill effect that reads in gameplay. Blender draws the shapes, After Effects gives the bolt and the impact burst a hand-drawn finish, Roblox assembles and times them.",
   "branch": "explosion",
   "role": "payoff",
   "element": "lightning",
@@ -56,23 +56,26 @@
     "max_alive": 150
   },
   "patches": [
-    "U01",
-    "U02",
-    "U03",
-    "U04",
-    "U05",
-    "U06",
+    "AE01",
+    "AE03",
+    "AE04",
+    "AE06",
     "B06",
+    "BL01",
+    "BL02",
+    "BL07",
     "R01",
     "R03",
     "R04",
     "R10",
     "R14",
     "R15",
-    "BL01",
-    "BL02",
-    "BL07",
-    "AE04"
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06"
   ],
   "assumptions": [
     {
@@ -208,7 +211,7 @@
       "start_f": 5,
       "dur_f": 8,
       "blend": "additive",
-      "source": "blender_flipbook",
+      "source": "ae_flipbook",
       "texture": {
         "file": "lightning_4x4.png",
         "grid": "4x4",
@@ -216,7 +219,8 @@
         "size_px": 1024,
         "bg": "black",
         "mode": "OneShot",
-        "recipe": "lightning"
+        "recipe": "cel_finish",
+        "base": "lightning"
       },
       "roblox": {
         "class": "ParticleEmitter",
@@ -293,7 +297,7 @@
       "start_f": 5,
       "dur_f": 6,
       "blend": "additive",
-      "source": "blender_flipbook",
+      "source": "ae_flipbook",
       "texture": {
         "file": "impact_splat_4x4.png",
         "grid": "4x4",
@@ -301,7 +305,8 @@
         "size_px": 1024,
         "bg": "black",
         "mode": "OneShot",
-        "recipe": "impact_splat"
+        "recipe": "cel_finish",
+        "base": "impact_splat"
       },
       "roblox": {
         "class": "ParticleEmitter",

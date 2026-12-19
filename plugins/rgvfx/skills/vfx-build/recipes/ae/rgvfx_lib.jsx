@@ -500,6 +500,24 @@ function RGVFX_stepped(prop, stepFps, label) {
     }
 }
 
+// Put `expression` on `prop`. Missing or locked properties give a warning.
+function RGVFX_expr(prop, expression, label) {
+    if (!prop) {
+        return false;
+    }
+    try {
+        if (!prop.canSetExpression) {
+            RGVFX_warn("expression_not_allowed:" + label);
+            return false;
+        }
+        prop.expression = expression;
+        return true;
+    } catch (err) {
+        RGVFX_warn("expression_failed:" + label);
+        return false;
+    }
+}
+
 // Two-pass Glow stack (tight hot core + wide bloom) on `layer`. Radii are
 // authored for a 512 px cell and scale with cellPx. Returns the number of
 // passes in place; 0 when Glow ("ADBE Glo2") is not available.

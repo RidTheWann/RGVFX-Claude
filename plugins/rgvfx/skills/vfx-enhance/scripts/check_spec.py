@@ -276,6 +276,16 @@ def _schema_texture(c, ly, p):
         if not _in(tex.get("recipe"), allowed):
             c.err("S01", f"{p}.texture.recipe",
                   f"source {src!r} requires texture.recipe in {sorted(allowed)}, got {tex.get('recipe')!r}")
+        base, recipe = tex.get("base"), tex.get("recipe")
+        finishing = src in ("ae_flipbook", "ae_texture") and _in(recipe, R.AE_FINISH_RECIPES)
+        if base is not None and not finishing:
+            c.err("S01", f"{p}.texture.base",
+                  f"texture.base is only for the After Effects recipes {sorted(R.AE_FINISH_RECIPES)}")
+        elif base is not None and not _in(base, R.BLENDER_RECIPES):
+            c.err("S01", f"{p}.texture.base", f"texture.base must be a Blender recipe, got {base!r}")
+        elif base is None and finishing and _in(recipe, R.AE_BASE_REQUIRED):
+            c.err("S01", f"{p}.texture.base",
+                  f"recipe {recipe!r} finishes a Blender render: name the Blender recipe in texture.base")
 
 
 # -------------------------------------------------------------- safe accessors

@@ -27,6 +27,7 @@ MARKER = "/*@CFG@*/null"
 RECIPES: dict[str, tuple[str, ...]] = {
     "hitspark": ("effect_id", "cell_px", "frames"),
     "glow_grade": ("effect_id", "frames_dir", "cell_px", "frames"),
+    "cel_finish": ("effect_id", "frames_dir", "cell_px", "frames"),
     "sheet_comp": ("effect_id", "source_comp", "grid", "cell_px", "frames", "out_path"),
 }
 

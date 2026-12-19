@@ -72,7 +72,11 @@ BLENDER_RECIPES = {"slash_arc", "shockwave_ring", "glow_orb", "spark_streak",
                    "lightning", "ground_crack", "magic_circle", "aura_loop", "ripple_loop",
                    "scorch", "trail_fire", "tile_streaks", "tile_bands", "tile_caustic",
                    "lightning_tile", "speed_lines"}
-AE_RECIPES = {"hitspark", "glow_grade", "sheet_comp"}
+AE_RECIPES = {"hitspark", "glow_grade", "cel_finish", "sheet_comp"}
+# After Effects recipes that finish frames Blender rendered: texture.base names the
+# Blender recipe that draws the shape. Required for cel_finish; glow_grade defaults to glow_orb.
+AE_FINISH_RECIPES = {"glow_grade", "cel_finish"}
+AE_BASE_REQUIRED = {"cel_finish"}
 RECIPES_BY_SOURCE = {
     "blender_flipbook": BLENDER_RECIPES,
     "ae_flipbook": AE_RECIPES,

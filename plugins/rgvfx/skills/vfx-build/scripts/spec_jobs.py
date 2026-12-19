@@ -16,6 +16,7 @@ Stdlib only.
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -66,6 +67,12 @@ def plan_jobs(spec, root):
         return {"effect_id": effect_id, "element": element, "cfg": cfg,
                 "out_dir": str(out_dir), "grid": grid, "file": file_name, "basic": basic}
 
+    # After Effects comps and tags are named after the effect id. When one effect has
+    # several After Effects textures, each gets its own id (<id>_<file stem>) so they
+    # do not overwrite each other in the project.
+    ae_files = {ly["texture"]["file"] for ly in spec["layers"]
+                if ly.get("texture") and ly["source"] in ("ae_flipbook", "ae_texture")}
+
     for layer in spec["layers"]:
         tex = layer.get("texture")
         if not tex or tex["file"] in seen:
@@ -73,6 +80,7 @@ def plan_jobs(spec, root):
         seen.add(tex["file"])
         source, recipe, name = layer["source"], tex.get("recipe"), tex["file"]
         stem = Path(name).stem
+        ae_id = effect_id if len(ae_files) < 2 else re.sub(r"[^A-Za-z0-9_-]", "_", f"{effect_id}_{stem}")
         grid = rgvfx_rules.ROBLOX["grids"][tex["grid"]]
         cell = tex["size_px"] // grid
         final = None
@@ -83,23 +91,25 @@ def plan_jobs(spec, root):
             source_comp = None
             if recipe == "hitspark":
                 ae.append({"recipe": "hitspark", "jsx": str(ae_dir / f"{stem}_hitspark.jsx"),
-                           "cfg": {"effect_id": effect_id, "cell_px": cell,
+                           "cfg": {"effect_id": ae_id, "cell_px": cell,
                                    "frames": tex["frames"], "fps": rgvfx_rules.FPS}})
-                source_comp = f"RGVFX_{effect_id}_hitspark"
-            elif recipe == "glow_grade":
-                # Grade a Blender-rendered source sequence in After Effects.
-                src = blender_job("glow_orb", tex, blender_dir, f"{stem}_src.png",
-                                  {"pulse": tex["frames"] > 1})
-                blender.append(src)
-                ae.append({"recipe": "glow_grade", "jsx": str(ae_dir / f"{stem}_glow_grade.jsx"),
-                           "cfg": {"effect_id": effect_id, "cell_px": cell, "frames": tex["frames"],
-                                   "frames_dir": str(blender_dir / f"{stem}_src_frames")}})
-                source_comp = f"RGVFX_{effect_id}_grade"
+                source_comp = f"RGVFX_{ae_id}_hitspark"
+            elif recipe in rgvfx_rules.AE_FINISH_RECIPES:
+                # The chain: Blender draws the shape, After Effects finishes it.
+                base = tex.get("base") or "glow_orb"
+                extra = {"pulse": tex["frames"] > 1} if base == "glow_orb" else None
+                blender.append(blender_job(base, tex, blender_dir, f"{stem}_src.png", extra))
+                cfg = {"effect_id": ae_id, "cell_px": cell, "frames": tex["frames"],
+                       "frames_dir": str(blender_dir / f"{stem}_src_frames")}
+                if recipe == "cel_finish":
+                    cfg["glow"] = tex["bg"] == "black"      # additive sprites get the glow stack
+                ae.append({"recipe": recipe, "jsx": str(ae_dir / f"{stem}_{recipe}.jsx"), "cfg": cfg})
+                source_comp = f"RGVFX_{ae_id}_" + ("grade" if recipe == "glow_grade" else "cel")
             if source_comp or recipe == "sheet_comp":
                 ae.append({"recipe": "sheet_comp", "jsx": str(ae_dir / f"{stem}_sheet_comp.jsx"),
-                           "cfg": {"effect_id": effect_id, "grid": grid, "cell_px": cell,
+                           "cfg": {"effect_id": ae_id, "grid": grid, "cell_px": cell,
                                    "frames": tex["frames"], "fps": rgvfx_rules.FPS,
-                                   "source_comp": source_comp or f"RGVFX_{effect_id}_source",
+                                   "source_comp": source_comp or f"RGVFX_{ae_id}_source",
                                    "out_path": str(ae_dir / name)}})
             final = ae_dir / name
         elif source == "roblox_native":

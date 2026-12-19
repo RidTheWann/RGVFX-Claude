@@ -91,8 +91,8 @@ Choose `source` per layer. Prefer the cheapest source that still reads; a T3 eff
 |---|---|---|
 | `roblox_native` | Dots, soft blobs, streaks, simple rings, lights, trails: anything a single generic sprite or no texture can do | none |
 | `blender_flipbook` | The shape must animate, erode or tile: slash arcs, rings, puffs, bolts, cracks, runes, cel fire, scrolling beam textures | a Blender recipe from `recipes.md` |
-| `ae_flipbook` | Hand-timed 2D frames: hit-stars, stylized impacts | `hitspark`, `glow_grade`, `sheet_comp` |
-| `ae_texture` | A single graded still (soft glow, gradient ring) | `hitspark`, `glow_grade`, `sheet_comp` |
+| `ae_flipbook` | A Blender shape that needs a hand-drawn finish (`cel_finish` with `base`), or hand-timed 2D frames | `cel_finish`, `hitspark`, `glow_grade`, `sheet_comp` |
+| `ae_texture` | A single graded still (soft glow, gradient ring) | `glow_grade`, `cel_finish`, `hitspark`, `sheet_comp` |
 | `blender_mesh` | Mesh debris, mesh slash or shock shapes (T4+; outside the v1 build scope) | none |
 
 Routing by tier:

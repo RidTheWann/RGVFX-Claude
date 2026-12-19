@@ -23,7 +23,7 @@ There is no official Adobe server. After Effects servers differ a lot, so only t
 | C2 | read state back | verifying after a timeout |
 | C3 | see the result (screenshot or rendered frame) | visual check (minimum) |
 | C4 | long background render | renders over the timeout |
-| C5 | import frames | `glow_grade` |
+| C5 | import frames | `glow_grade`, `cel_finish` |
 | C6 | upload texture | Roblox step 1 |
 | C7 | save | keeping the work |
 

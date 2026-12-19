@@ -576,3 +576,27 @@ def test_short_overlays_count_as_flashes_but_same_frame_is_one():
         extra["id"], extra["start_f"], extra["dur_f"] = f"pop_{n}", start, 2
         s["layers"].append(extra)
     assert "C02" in _ids(s)
+
+
+# ------------------------------------------------------------------ texture.base
+
+def _bolt(s):
+    return next(ly for ly in s["layers"] if ly["id"] == "bolt")
+
+
+def test_cel_finish_needs_a_blender_base():
+    s = load("lightning_strike_t3")
+    del _bolt(s)["texture"]["base"]
+    assert "S01" in _ids(s)
+    s = load("lightning_strike_t3")
+    _bolt(s)["texture"]["base"] = "hitspark"          # not a Blender recipe
+    assert "S01" in _ids(s)
+
+
+def test_base_is_only_for_finishing_recipes():
+    s = load("lightning_strike_t3")
+    ring = next(ly for ly in s["layers"] if ly["id"] == "ring")
+    ring["texture"]["base"] = "ring_toon"             # a Blender layer has no base
+    assert "S01" in _ids(s)
+    s = load("heal_aura_t2")                          # glow_grade without base still passes
+    assert "S01" not in _ids(s)

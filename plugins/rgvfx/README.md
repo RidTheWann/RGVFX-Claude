@@ -55,6 +55,14 @@ Play.play(RS.RGVFX.fire_sword_slash, CFrame.new(0, 5, 0))
 
 A project style profile (`RGVFX/style.json`) keeps all effects of one game in the same family.
 
+## How the three apps share the work
+
+- **Blender** draws the shapes: procedural flipbooks and tiling textures (arcs, rings, bolts, cracks, runes, cel fire and smoke, speed lines).
+- **After Effects** finishes the hero shapes: a hand-drawn pass on Blender's frames (line boil, rough edges, held drawings, glow), soft glows, and hand-timed hit-stars.
+- **Roblox Studio** assembles and times everything: emitters, beams, trails, lights, colour, screen effects, camera shots and events.
+
+A texture can pass through all three, or only the ones it needs. Without After Effects the plugin still builds; the hand-drawn finish is left out.
+
 ## Scope (v1)
 
 - **Brief and spec:** all 12 effect types (slash, projectile, AoE, aura, explosion, beam, summon, heal, ambience, UI/screen, hit-spark, death/dissolve), tiers T1-T5.

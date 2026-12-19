@@ -70,3 +70,26 @@ def test_cli(tmp_path):
                            "--out", str(out)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
     assert json.loads(out.read_text())["blender"]
+
+
+def test_blender_to_after_effects_chain(tmp_path):
+    """cel_finish: Blender draws texture.base, After Effects finishes it, then packs the sheet."""
+    plan = spec_jobs.plan_jobs(load("lightning_strike_t3"), tmp_path)
+    src = {j["file"]: j["element"] for j in plan["blender"]}
+    assert src["lightning_4x4_src.png"] == "lightning" and src["impact_splat_4x4_src.png"] == "impact_splat"
+    recipes = [(a["recipe"], a["cfg"]["effect_id"]) for a in plan["ae"]]
+    assert recipes == [("cel_finish", "lightning_strike_lightning_4x4"),
+                       ("sheet_comp", "lightning_strike_lightning_4x4"),
+                       ("cel_finish", "lightning_strike_impact_splat_4x4"),
+                       ("sheet_comp", "lightning_strike_impact_splat_4x4")]
+    finish, sheet = plan["ae"][0], plan["ae"][1]
+    assert finish["cfg"]["frames_dir"].endswith("lightning_4x4_src_frames") and finish["cfg"]["glow"] is True
+    assert sheet["cfg"]["source_comp"] == "RGVFX_lightning_strike_lightning_4x4_cel"
+    final = {t["file"]: t["path"] for t in plan["roblox"]["textures"]}
+    assert "/ae/" in final["lightning_4x4.png"].replace("\\", "/")
+    assert "/blender/" in final["ring_toon_4x4.png"].replace("\\", "/")
+
+
+def test_single_after_effects_texture_keeps_the_plain_effect_id(tmp_path):
+    plan = spec_jobs.plan_jobs(load("fire_slash_t3"), tmp_path)
+    assert {a["cfg"]["effect_id"] for a in plan["ae"]} == {"fire_slash"}

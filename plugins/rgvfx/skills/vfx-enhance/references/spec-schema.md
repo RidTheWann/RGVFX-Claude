@@ -70,9 +70,10 @@ All nine keys are required; `texture` may be `null`.
 | `size_px` | Int, power of two, ≤ 1024, exact multiple of the grid |
 | `bg` | `black` (additive, RGB on black) or `rgba` (straight alpha) |
 | `mode` | `OneShot` `Loop` `PingPong` `Random` |
-| `recipe` | **Required** when `source` is `blender_flipbook`: one of the Blender recipes in `recipes.md`. **Required** when `source` is `ae_flipbook` or `ae_texture`: `hitspark` `glow_grade` `sheet_comp`. Omit for `roblox_native` |
+| `recipe` | **Required** when `source` is `blender_flipbook`: one of the Blender recipes in `recipes.md`. **Required** when `source` is `ae_flipbook` or `ae_texture`: `hitspark` `glow_grade` `cel_finish` `sheet_comp`. Omit for `roblox_native` |
+| `base` | The Blender recipe an After Effects recipe finishes. **Required** with `cel_finish`, optional with `glow_grade` (default `glow_orb`), not allowed elsewhere |
 
-Recipe guide: `slash_arc` crescent sweep · `shockwave_ring` expanding ring · `glow_orb` pulsing soft orb · `spark_streak` stretched spark · `star_flash` pointed flash · `erosion_puff` smoke puff that erodes away · `hitspark` hand-timed impact star · `glow_grade` graded soft glow still · `sheet_comp` generic sheet assembled in After Effects.
+What each recipe draws, and how the three apps share the work: `recipes.md`.
 
 ### roblox
 
@@ -103,7 +104,7 @@ Sequences: 2–20 keypoints, first `t` = 0, last `t` = 1, strictly ascending. Ch
 
 | Rule | Level | Fires when |
 |---|---|---|
-| S01 | error | Missing field, wrong type, bad enum, bad hex, bad `id`, invalid patch ID, duplicate layer id or phase name, texture missing for a texture source, missing or wrong `texture.recipe` |
+| S01 | error | Missing field, wrong type, bad enum, bad hex, bad `id`, invalid patch ID, duplicate layer id or phase name, texture missing for a texture source, missing or wrong `texture.recipe` or `texture.base` |
 | S02 | error | Not exactly one primary layer |
 | T01 | warning | Duration outside the branch's typical range (a user-stated value is kept) |
 | T02 | error | One-shot whose `impact.start_f` is later than 25% of `total_f` |

@@ -1,5 +1,21 @@
 # Texture recipes
 
+## Three apps, one chain
+
+Each app does the part it is best at. Route a layer by what it needs, not by habit.
+
+| App | Its job | Use it for |
+|---|---|---|
+| Blender | **Draws the shape**: procedural, exact, loops and tiles cleanly | every authored shape below |
+| After Effects | **Finishes the drawing**: line boil, broken edges, held drawings, glow; or hand-timed 2D | the one or two hero shapes of an anime or cel effect (`cel_finish`), soft glows (`glow_grade`), hit-stars (`hitspark`) |
+| Roblox Studio | **Assembles and times**: emitters, beams, trails, lights, colour, screen effects, camera, events | everything; colour and motion live here, never in the texture |
+
+The full chain for one texture: `source` `ae_flipbook`, `recipe` `cel_finish`, `base` a Blender recipe. Blender renders the frames, After Effects finishes and packs them, Roblox plays the sheet. A layer that does not need the finish stays `blender_flipbook`; a layer a plain sprite can do stays `roblox_native`.
+
+In an anime or cel effect, send the **primary** and at most one more hero shape through After Effects. Supporting layers (rings, cracks, smoke, glints) come straight from Blender: the finish costs a manual render step per texture, and boil on every layer reads as noise. If the user has no After Effects, use `blender_flipbook` for everything and say the hand-drawn finish was left out.
+
+## The recipes
+
 The authored shapes the build can make. A layer whose `source` is `blender_flipbook`, `ae_flipbook` or `ae_texture` names one of these in `texture.recipe`. Every recipe renders grayscale; colour comes from the Roblox `Color` sequence, so one sheet serves any element.
 
 Pick by the shape the layer must show, not by the element name. Never invent a recipe name.
@@ -52,11 +68,14 @@ The four `tile_` and `lightning_tile` textures are the way to get moving energy 
 
 ## After Effects
 
-| Recipe | Does |
-|---|---|
-| `hitspark` | draws a star with streaks (hand-timed hit flash) |
-| `glow_grade` | adds glow to frames Blender rendered |
-| `sheet_comp` | packs an existing comp into a sheet; draws nothing itself |
+| Recipe | Does | `texture.base` |
+|---|---|---|
+| `cel_finish` | hand-drawn finish on a Blender shape: line boil and rough edges that change on every held drawing, playback on twos, glow on additive sheets | **required**: any Blender recipe (`lightning`, `impact_splat`, `slash_arc`, `ring_toon`, `toon_fire`...) |
+| `glow_grade` | soft two-pass glow on a Blender shape | optional, default `glow_orb` |
+| `hitspark` | draws its own star with streaks (hand-timed hit flash) | none |
+| `sheet_comp` | packs a comp the user made by hand into a sheet; draws nothing itself | none |
+
+Do not put `cel_finish` on tiling textures or on `speed_lines` (the displacement breaks the wrap and the cell edge), or on soft shapes (`glow_orb`, `erosion_puff`), where there is no line to boil.
 
 ## Rules for cel recipes
 

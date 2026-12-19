@@ -85,6 +85,14 @@ Built in 0.4.0:
 - Enhancer: `references/recipes.md` (catalogue and cel rules), a "Skill effect or cutscene" section, `hitstop` as a `custom` event.
 - Examples: `lightning_strike_t3` (a skill effect made only of cel recipes), speed lines in `ice_nova_ultimate_t4`.
 
+Three-app chain (owner's correction, 2026-12-19: the project is Blender plus After Effects plus Roblox Studio, not Blender alone):
+
+- After Effects recipe `cel_finish`: imports the frames Blender rendered and adds line boil (Turbulent Displace), broken edges (Roughen Edges), held drawings (Posterize Time) and an optional glow stack. `texture.base` names the Blender recipe; `glow_grade` accepts it too.
+- `spec_jobs.py` plans Blender job, finish, sheet in that order, and gives every After Effects texture its own comp names when an effect has more than one (before this, a second After Effects texture overwrote the first one's comps).
+- `recipes.md` opens with who does what: Blender draws, After Effects finishes the one or two hero shapes, Roblox assembles and times.
+- `lightning_strike_t3` sends its bolt and impact burst through all three apps.
+- `cel_finish` runs against the After Effects mock only. Its parameter matchNames for Turbulent Displace and Roughen Edges and all its amounts are untested in After Effects; a wrong one is reported as `property_missing`, never thrown.
+
 Checked: the slow suite ran for the first time in this line of work, against the pip `bpy` 5.3.1 module through a `blender` shim (31 passed, including the older recipes and the end-to-end test). Tiling and loop closure are measured on pixels. The overlay runs against the Roblox mock; breaking it fails the test. Not checked: the official Blender binary, 4.x LTS, anything in Roblox Studio or After Effects.
 
 Next, in order: mesh kit (`grid_mesh` shapes written directly in Python, FBX export) with a `MeshPart` player; `beam` branch with the tiling textures; debris and ground decals; After Effects recipes (`focus_lines`, hand-drawn slash) once they can be run in After Effects; frame-by-frame measurement of the five reference videos to replace the synthesized timing tables.
