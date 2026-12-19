@@ -104,7 +104,7 @@
           "Size": [[0, 0.4], [1, 0.05]],
           "Squash": [[0, 1], [1, 0.5]],
           "Transparency": [[0, 0], [0.6, 0.1], [1, 1]],
-          "Color": [[0, "#FFFFFF"], [0.3, "#E6E0FF"], [1, "#8A7CFF"]],
+          "Color": [[0, "#F4F0FF"], [0.3, "#E6E0FF"], [1, "#8A7CFF"]],
           "LightEmission": 1,
           "LightInfluence": 0,
           "Orientation": "VelocityParallel",

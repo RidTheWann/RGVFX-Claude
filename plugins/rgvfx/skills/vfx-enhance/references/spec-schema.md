@@ -26,7 +26,7 @@ All 19 are required.
 | `budget` | object | `devices`: non-empty list from `desktop` `mobile` `console`. `max_emitters`, `max_alive`: non-negative ints (use the tier's values) |
 | `patches` | [string] | Patch IDs from `patches.md`: prefix `U`, `B`, `R`, `BL` or `AE` + two digits |
 | `assumptions` | [object] | Each `{field, value, reason}`: one per value the user did not state |
-| `assumptions[].field` | string | A spec path (`timing.total_f`, `hitbox.size_studs`) or one of the words `revision`, `question`, `range` |
+| `assumptions[].field` | string | A spec path (`timing.total_f`, `hitbox.size_studs`) or one of the words `revision`, `question`, `range`, `context` (cast rate, copies on screen, screen share, camera) |
 | `events` | [object] | Optional. `{name, kind, f, note?}`: a marker the game is told about at frame `f`. `kind`: `hit` `anim` `sound` `custom`. See `roblox-limits.md` |
 | `acceptance` | [string] | 3–6 observable checks a reviewer can tick off in Studio |
 
@@ -123,6 +123,7 @@ Sequences: 2–20 keypoints, first `t` = 0, last `t` = 1, strictly ascending. Ch
 | R07 | error | OneShot flipbook with `frames / Lifetime.min` above 30 fps |
 | P01 | error / warning | ParticleEmitter `Transparency` not ending at 1 (error); no `Transparency` at all (warning) |
 | V01 | warning | A `body` layer's `Color` contains `#FFFFFF` |
+| V02 | warning | Below T4, a layer that is neither the primary nor a flash (particle `Lifetime` ≤ 0.12 s) has `#FFFFFF` in its `Color` |
 | C01 | error | Bad `ScreenFx` layer: unknown `Kind`, role not `camera`, tier below 4, on a loop, impact frame over 4 f, `FovDelta` outside ±30, overlay without an `rgba` texture, a texture on any other kind |
 | C02 | error | More than 3 full-screen flashes (`impact_frame`, `flash`, an overlay of 4 f or less) within one second; same-frame flashes count once |
 | C03 | error | Bad `CameraShot` layer: missing `From`/`LookAt`, tier below 4, on a loop, or shots that overlap |

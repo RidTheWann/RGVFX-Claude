@@ -601,3 +601,27 @@ def test_base_is_only_for_finishing_recipes():
     assert "S01" in _ids(s)
     s = load("heal_aura_t2")                          # glow_grade without base still passes
     assert "S01" not in _ids(s)
+
+
+def _layer(s, layer_id):
+    return next(ly for ly in s["layers"] if ly["id"] == layer_id)
+
+
+def test_V02_white_secondary_below_tier_4():
+    s = load("lightning_strike_t3")
+    _layer(s, "sparks")["roblox"]["props"]["Color"][0][1] = "#FFFFFF"
+    assert "V02" in _ids(s)
+
+
+def test_V02_spares_the_primary_a_flash_and_tier_4():
+    s = load("lightning_strike_t3")
+    assert _layer(s, "bolt")["primary"] is True
+    assert "V02" not in _ids(s)                      # the primary bolt is pure white
+    flash = _layer(s, "sparks")
+    flash["roblox"]["props"]["Color"][0][1] = "#FFFFFF"
+    flash["roblox"]["props"]["Lifetime"] = [0.08, 0.1]
+    assert "V02" not in _ids(s)                      # a 3-frame flash may be white
+    s = load("ice_nova_ultimate_t4")
+    assert any(k[1] == "#FFFFFF" for ly in s["layers"] if not ly.get("primary")
+               for k in ly["roblox"].get("props", {}).get("Color", []) if isinstance(k, list))
+    assert "V02" not in _ids(s)                      # an ultimate may use white widely

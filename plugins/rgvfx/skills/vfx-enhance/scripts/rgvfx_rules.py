@@ -33,6 +33,10 @@ ELEMENTS = {"fire", "ice", "lightning", "poison", "water", "earth", "wind", "hol
             "shadow", "arcane", "nature", "tech", "neutral"}
 STYLES = {"stylized_toon", "anime", "semi_real", "realistic", "pixel", "low_poly"}
 PHASES = ("telegraph", "anticipation", "impact", "sustain", "dissipation")
+# Pure #FFFFFF is the loudest value: below this tier only the primary layer and
+# a flash (particle Lifetime at most FLASH_MAX_S, about 3 frames) may use it.
+WHITE_MIN_TIER = 4
+FLASH_MAX_S = 0.12
 LAYER_ROLES = {"core", "body", "glow", "secondary", "smoke", "shockwave", "decal",
                "light", "camera", "telegraph", "trail", "beam"}
 SOURCES = {"roblox_native", "blender_flipbook", "blender_mesh", "ae_flipbook", "ae_texture"}

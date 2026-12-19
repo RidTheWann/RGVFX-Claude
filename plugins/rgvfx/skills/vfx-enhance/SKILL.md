@@ -72,24 +72,38 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 
 - Pick the branch from what the effect does in gameplay, not from the element. "Fire aura" is `aura`, not `explosion`.
 - Tier: unspecified is **T3**. "simple/basic" is T1-T2, "ultimate/boss/epic" is T4, "legendary/cinematic/finisher" is T5. A scale word always beats the default: "fire aura but simple" is at most T2.
+- **Importance rung.** Place the effect on the ladder of importance, which sets how loud it may look, and record the rung in `assumptions` (field `tier`):
+
+  | Rung | Tier | Looks |
+  |---|---|---|
+  | Idle or ambient | below T1 (loop layers only) | low opacity, soft shapes, subtle motion |
+  | Basic attack | T1 | small, low opacity, soft shapes |
+  | Defensive spell | T2 | clear silhouette, high opacity, **low saturation** |
+  | Damage spell | T3 | clear silhouette, high opacity, **high saturation** |
+  | Game changer | T4 | adds a **wide value range** and violent motion |
+  | Ultimate | T4-T5 | adds **large size** and the strongest everything |
+
+  Climbing a rung raises, in this order: saturation, opacity, value range (the distance between the darkest and the brightest tone), movement, size. Do not spend a higher rung's attribute on a lower rung: a basic attack never gets size, a defensive spell never gets full saturation.
 - Loop follows the branch unless the user says otherwise.
-- An area effect aimed at enemies is dodgeable unless the user says it is instant, so it gets the telegraph; record that.
+- An area effect aimed at enemies is dodgeable unless the user says it is instant, so it gets the telegraph; record that. A telegraph the target must react to lasts at least 20 f (0.65 s); 8 f is the least that is noticed at all; 15-60 f is the usual range. A number from the game's designer wins.
+- Record the playing context in one `assumptions` entry (field `context`): how often it is cast, how many copies can be on screen at once (default: ten casters in one view), how much of the screen it may cover, and the camera.
 - If two branches fit and the choice changes the anatomy (for example "lightning strike": beam or AoE?), this is the one case for a question. If one is clearly more likely, choose it and record the assumption instead.
 
 ### Stage 2 - expand
 
 - **Design before you fill in fields.** Settle these five things first, in a sentence each; the layers follow from them and the brief reads like one idea instead of a parts list:
-  1. *The read* - what the player must understand in a quarter of a second (who did what, where it hurts or helps, how strong).
-  2. *The silhouette* - one shape that carries the effect when everything else is hidden (a crescent, a ring, a spike, a rising column). This becomes the primary layer.
-  3. *The value plan* - where the brightest point is, and what stays darker so that point can be seen. One hot spot, not several.
-  4. *The beat* - the frame of the hit, how fast it arrives and how long it lets go. Fast in, slow out is the default; anticipation only when the player needs warning.
-  5. *The afterimage* - what lingers for a few frames to sell weight (embers, frost, a scorch, drifting motes), kept quieter than the hit.
+  1. *The read* - what the player must understand in a quarter of a second. First: does it hurt, help or warn? Then who did it, where, and how strong. Give it two or three feeling words ("sharp, cold, sudden"); "stylized" or "cool" is not a feeling.
+  2. *The silhouette* - one shape that carries the effect when everything else is hidden (a crescent, a ring, a spike, a rising column). This becomes the primary layer, and it carries the hitbox: the slash edge, the projectile tip, the AoE rim, the explosion centre. It is the brightest, most saturated and sharpest thing in the effect.
+  3. *The value plan* - where the brightest point is, and what stays darker so that point can be seen. One hot spot, not several. Below T4 only the primary and the hit flash touch pure `#FFFFFF`; the rest use a tinted near-white (checker `V02`). No layer sits at 0% or 100% value for longer than the flash. Plan as if Bloom is off: the hot spot must read from value contrast alone, so darken what is behind it (a dark backing leaves more room for the glow).
+  4. *The beat* - the frame of the hit, how fast it arrives and how long it lets go. The primary appears in 1-2 frames and never grows in slowly. One flash only, at most 3 frames, instant in and eased out; a second flash reads as a second explosion. Intensity over time is never flat or linear: fast in, slow out. Anticipation, when the player needs warning, accelerates into the hit (motes speed up, a ring tightens faster). At T2 and above you may sharpen the hit with a pre-impact beat: the charge shrinks over 1-2 f, one empty frame, one frame where everything is exaggerated, then the hit.
+  5. *The afterimage* - what lingers for a few frames to sell weight (embers, frost, a scorch, drifting motes). Everything after the hit is secondary: lower value, saturation and opacity than the hit. Fade glow first, then flares, then sparks, then small motes last. A state effect (shield, trap, buff) may blink out hard instead of fading.
 - Then start from the branch's phase template and layer anatomy at the chosen tier, and fit the user's values. Every layer must serve one of the five points above; a layer you cannot justify is one the user would have to remove.
 - Make the element visible in shape and motion, not only in colour: fire licks upward and breaks apart, ice is faceted and stops dead, lightning is jagged and flickers, poison bubbles and creeps. A recolour of the same shapes is not a different element.
 - **When a user value conflicts with a branch norm, the user's value stays.** Stretch the phases around it (keep the impact early, lengthen sustain or dissipation). The checker will report a warning such as `T01`; that is expected and goes under "What I assumed".
 - One-shot effects: the impact phase starts within the first 25% of the total length.
 - Give every effect that has a hitbox one `hit` event at the start of `impact` (`events`, see `references/spec-schema.md`), so the game applies damage on the frame the effect shows it. Events are allowed at every tier.
-- Palette: core, mid, edge and optional smoke from the element table, adjusted by the style profile. Never a pure-white body; peak value is reserved for the core.
+- Palette: core, mid, edge and optional smoke from the element table, adjusted by the style profile. Never a pure-white body; peak value is reserved for the core. Keep the hues neighbours (analogous); a complementary accent goes only on a secondary, desaturated and low-opacity. One hue dominates because the others are desaturated.
+- Pace by intent: heals and buffs breathe slower than a heartbeat, with pulses at least 30 f apart; attacks are faster.
 - Stay inside the tier's layer, emitter, light and particle budget. Do not pad a tier to its maximum. The per-tier layer lists in `references/taxonomy.md` are a menu, not a checklist: take the items that serve the five points, and keep a slot free when a patch needs its own layer (the dark backing of R04, for example).
 
 ### Stage 3 - route
@@ -144,6 +158,7 @@ An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effe
 - Put the loudest things on the same frame: the hit `event`, the impact frame, the primary layer's peak and the light. Everything before that frame is quieter than everything on it.
 - Add `events` for everything the game must do: a `hit` at the start of `impact`, an `anim` for each pose the caster needs (cast, release, recover), a `sound` for the charge and the hit. Describe each in `note`.
 - Keep the gameplay version honest: the effect must still read without the cutscene, because the shots only play when the game asks for them and other players never see them.
+- Narrow the random ranges of the cutscene's layers (spread, rotation, size, speed) so every playback matches the shots. The gameplay version keeps its variation and must still read when ten copies overlap.
 - On the hit frame, pair the impact frame with a `speed_lines` overlay: the overlay is drawn in the GUI, so it survives the white-out.
 - Flashes: at most three in any second, and say in the brief that players can turn screen effects off.
 - Say plainly what is not in the spec: the character animation itself, the sound files, mesh VFX (swirls, domes, shards) and motion or radial blur. Offer the closest sprite-based substitute.
@@ -165,9 +180,11 @@ When a spec already exists and the user asks for a change, the user has accepted
 3. *If a layer slot is free:* ground it (decal, dust, debris). With no free slot, strengthen an existing grounding layer instead.
 4. *If the tier's custom-texture count allows:* replace one generic sprite with an authored flipbook. Reusing a sheet the spec already has on a second, dimmer layer costs no new texture and is allowed at any tier.
 
+Push each step further than feels right, then pull it back to what the tier allows: an overshoot shows where the limit is, a timid step hides it.
+
 Do not raise `camera.shake`, the tier, the duration or the size of the hitbox in a vague upgrade; offer those as the next step if the user wants it bigger.
 
-**Reply to a revision** with, in the user's language: one line on what kind of pass it was; the list of what you did; a table `field: old → new`; the acceptance lines that changed; the checker result in one line (`ok`, errors, warnings, `buildable`); what you deliberately left alone; at most one suggestion outside the spec (hit-stop, sound); and the build offer. Do not repeat the whole brief and do not repeat the style-profile offer.
+**Reply to a revision** with, in the user's language: one line on what kind of pass it was; the list of what you did, each change with the goal it serves ("shorter rise, so the hit lands on frame 4"), so the user's next comment is about goals and not taste; a table `field: old → new`; the acceptance lines that changed; the checker result in one line (`ok`, errors, warnings, `buildable`); what you deliberately left alone; at most one suggestion outside the spec (hit-stop, sound); and the build offer. Do not repeat the whole brief and do not repeat the style-profile offer.
 
 If the request contradicts an earlier locked term ("make the fire slash blue"), the newest words win; keep both terms in `locked_terms` and note the change in `assumptions`.
 
@@ -176,7 +193,8 @@ If the request contradicts an earlier locked term ("make the fire slash blue"), 
 For a kit ("three skills for an ice mage", "satu set jurus pedang api"):
 
 - One spec per effect, each with its own `id` and folder, each run through the full pipeline and the checker.
-- Design them as a family: one palette, one shape language, and a clear ladder of importance. The basic attack is the quietest, the ultimate the loudest; no cheaper skill outshines a more important one in brightness, size or duration.
+- Before the first spec, name the kit's three signature things: a dominant colour, a motif shape (a feather, a hexagon, a forked bolt) and a brightness treatment (a white-hot core, or a dark core with a bright rim). Every member reuses all three.
+- Design them as a family: one palette, one shape language, and a clear ladder of importance (the rungs in Stage 1). The basic attack is the quietest, the ultimate the loudest; no cheaper skill outshines a more important one in brightness, size or duration.
 - Set tiers from that ladder (for example T1 basic, T2-T3 skills, T4 ultimate) unless the user gave them, and record it.
 - The ladder compares the hit, not the warning: a telegraph does not count toward duration, so a dodgeable mid skill may run longer than an instant ultimate.
 - A member with only a rank and no shape ("an ultimate") takes the branch that best completes the kit's fantasy. Do not hold the kit back for a question: deliver all of it, record `question: skipped`, and ask about that member under "What I assumed".
@@ -214,11 +232,16 @@ Then close with, each on its own line and in this order: the style-profile offer
 
 ## Quality bar
 
-Before sending, ask: would a senior VFX artist recognise this as their own brief? Check that
+Before sending, ask: would a senior VFX artist recognise this as their own brief? Judge it on five principles: gameplay, shape, value, colour, timing. It must pass at least four, and it may never fail gameplay. Check that
 
+- there is exactly one loudest thing, and it is the hitbox carrier; the hitbox and the visible shape agree;
 - the effect can be read in a quarter of a second at gameplay camera distance;
+- the primary appears in about one frame, not by growing slowly;
+- there is one flash only: instant in, shorter than feels right, eased out;
+- the supporting layers differ from the primary in brightness, saturation and sharpness;
+- its brightness and whiteness stay inside its rung of importance;
+- the outro is quieter than the hit and gone quickly, with nothing left over that does not sell weight;
+- it reads without Bloom and on a bright map, and as a grey block-in (values only, no colour: the primary shape and the one hot spot still stand out);
+- intensity over time is not linear;
 - it is as short as the branch allows (if it feels long, it is too long) unless the user set the length;
-- the hitbox and the visible shape agree;
-- squinting at it (values only, no colour), the primary shape and the one hot spot still stand out;
-- the element would be recognisable in grey;
 - nothing was added that the user would have to remove.

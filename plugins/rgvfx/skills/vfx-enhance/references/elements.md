@@ -8,7 +8,7 @@ Stage 2 reference. An element decides the colour gradient, the shape language an
 - `palette.core` = hottest, brightest stop (core layers start here). `palette.mid` = the dominant hue the effect is remembered by (body layers). `palette.edge` = darkest saturated stop (where particles end). `palette.smoke` = alpha-blended residue or dark backing, `null` when the element leaves none.
 - The **extra stop** sits between core and mid in a ColorSequence for a smoother hue shift, e.g. fire core layer `[[0,"#FFF7D6"],[0.4,"#FFC23A"],[1,"#FF6A13"]]`.
 - Typical sequences: core layer = core → extra → mid · body = extra → mid → edge · secondaries = core → mid (short life) or mid → edge (embers) · smoke = flat `smoke`.
-- Pure `#FFFFFF` belongs to core, flash and hit-star layers only; never to a `body` layer (checker `V01`, patch U02).
+- Pure `#FFFFFF` belongs to core, flash and hit-star layers only; never to a `body` layer (checker `V01`, patch U02). Below T4 only the primary and a flash of about 3 frames touch it; other layers start from a tinted near-white such as `#EAFAFF` (ice), `#F4F0FF` (lightning), `#FFF3D6` (fire) (checker `V02`). Full white on many layers is what an ultimate earns.
 
 ## Palette table
 
@@ -64,7 +64,8 @@ Stage 2 reference. An element decides the colour gradient, the shape language an
 |---|---|
 | One primary | The primary layer has the highest value, sharpest silhouette and highest opacity; secondaries are dimmer, blurrier, more transparent |
 | Body in mid values | No 0% black and no 100% white in the body; the peak is reserved for the 1–3 f flash or the core |
-| One dominant hue | `palette.mid` drives the theme; a complementary accent is desaturated and limited to small highlights |
+| One dominant hue | `palette.mid` drives the theme; neighbouring hues support it; a complementary accent is desaturated, low-opacity and only on a secondary |
+| Works without Bloom | The hot spot reads from value contrast alone; darken what sits behind it instead of adding glow |
 | Hue-shift over life | Hot → cool or light → dark along the gradient; no layer is a flat single hue except smoke |
 | Leading edge | Brightest, highest-contrast area sits at the front of slashes and projectiles, next to a dark low-detail tail |
 | Dark needs a rim | Shadow, earth and smoke-heavy effects are alpha-blended and need a thin bright edge to read |

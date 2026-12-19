@@ -475,6 +475,14 @@ def _roblox(c, s):
         col = seqs.get("Color")
         if ly.get("role") == "body" and col and any(k[1].upper() == "#FFFFFF" for k in col):
             c.warn("V01", f"{base}.Color", "body layer uses pure white #FFFFFF; reserve peak value for the core")
+        tier = _tier(s)
+        flash = _hi(props.get("Lifetime")) is not None and _hi(props.get("Lifetime")) <= R.FLASH_MAX_S
+        if (col and tier is not None and tier < R.WHITE_MIN_TIER and ly.get("primary") is not True
+                and not flash and ly.get("role") != "body"
+                and any(k[1].upper() == "#FFFFFF" for k in col)):
+            c.warn("V02", f"{base}.Color",
+                   f"below tier {R.WHITE_MIN_TIER} only the primary and a flash of at most "
+                   f"{R.FLASH_MAX_S:g}s touch pure white; tint this layer toward its hue")
     if "mobile" in devices and rate_sum > R.ROBLOX["max_rate_mobile"]:
         c.warn("R03", "layers", f"aggregate Rate {rate_sum:g}/s exceeds the mobile guidance of {R.ROBLOX['max_rate_mobile']}/s")
 

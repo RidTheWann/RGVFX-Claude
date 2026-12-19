@@ -18,6 +18,16 @@ Stage 2 reference. All frame numbers are at the authoring rate, **30 fps** (`tim
 | `sustain` | Steady state of a loop, flight, held beam, lingering zone | Gameplay duration; the only phase a pure loop must have |
 | `dissipation` | Decelerate, desaturate, darken, erode; smoke lingers | 65–80% of a one-shot; shorter is better |
 
+## Shaping the hit
+
+- **Reveal:** the primary appears in 1-2 frames. A slow rise reads weaker than a pop.
+- **Flash:** one per hit, at most 3 f, instant in, eased out. If a flash feels wrong, halve it first. A second bright flash reads as a second explosion.
+- **Pre-impact beat (T2+, optional):** the charge shrinks over 1-2 f, one empty frame, one frame where everything is exaggerated, then the hit.
+- **Curves:** intensity over time is never flat or linear. Anticipation accelerates into the hit; everything after it decelerates.
+- **Fade order:** glow first, then flares, then sparks, then small motes last. Themed secondaries may linger a little longer than the trail. A state effect (shield, trap, buff) may blink out hard.
+- **Scrolling textures:** fast scroll into slow; hold the scroll near the end and let erosion or transparency finish the shape.
+- **Pace by intent:** heals and buffs pulse no faster than once per 30 f; attacks run faster than a heartbeat.
+
 ## Rules the checker enforces
 
 | Rule | Level | Meaning | Consequence when designing |
