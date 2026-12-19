@@ -1,0 +1,113 @@
+# Intensity Tiers and Production Routing
+
+Stage 1 (pick the tier), stage 2 (how many layers) and stage 3 (where each layer is made). Tiers scale layer count, secondary motion, screen presence and budget together. A higher tier adds **secondaries**, never a second primary.
+
+## Tier table
+
+Numbers are `rgvfx_rules.TIERS`; the checker enforces them.
+
+| Tier | Use | Layers | Emitters | Lights | Alive | Adds over the tier below | Shake |
+|---|---|---|---|---|---|---|---|
+| T1 | Basic attack, minor pickup | 2–3 | ≤ 3 | 0 | ≤ 40 | Core + body + one secondary | none |
+| T2 | Standard ability | 4–5 | ≤ 5 | 0 | ≤ 80 | Glow halo, sparks with drag, smoke or residue, colour gradient over life | micro |
+| T3 | Signature ability (**default**) | 6–8 | ≤ 8 | ≤ 1 | ≤ 150 | Shockwave or ring, ground decal, light flash, custom flipbook, 2–3 f stagger, two particle sizes | micro–light |
+| T4 | Ultimate, boss attack | 9–14 | ≤ 12 | ≤ 2 | ≤ 250 | Charge phase, mesh debris, orbiting motes, sub-bursts (2–3 waves), lingering residue, screen flash | medium |
+| T5 | Cinematic finisher, legendary skin | 15–24 | ≤ 20 | ≤ 3 | ≤ 400 | Intro → climax → outro, sim-based flipbooks, colour shift between phases, environment reaction, camera choreography | heavy |
+
+- **Layers** = entries in `layers`. **Emitters** = layers whose class is ParticleEmitter, Beam or Trail. **Lights** = PointLight layers. **Alive** = worst-case particles on screen.
+- Alive estimate: one-shot = Σ `emit_count` + Σ `Rate × min(Lifetime.max, dur_f/30)`; loop = Σ `Rate × Lifetime.max`.
+- Set `budget.max_emitters` and `budget.max_alive` to the tier's values.
+
+## Choosing the tier
+
+| Signal in the request | Tier |
+|---|---|
+| "simple", "basic", "small", "minimal", "light" (ID: simpel, sederhana, biasa, kecil) | T1; T2 if the branch needs more than three layers to read |
+| "normal", "standard", a regular skill | T2 |
+| Nothing stated | T3 |
+| "cool", "premium", "signature", "special" (ID: keren, spesial) | T3 |
+| "ultimate", "boss", "epic", "huge" (ID: ulti, jurus pamungkas, dahsyat) | T4 |
+| "legendary", "cinematic", "finisher", "mythic" (ID: legendaris, sinematik) | T5 |
+| "mobile only", "low-end", "must be cheap" | Cap at T2 and add patch R05 |
+
+A tier word the user states wins over a guess from the branch. "Simple" beats the T3 default even for a branch that usually looks rich (`aura api tapi simpel` → T2 or lower). T4+ is the only case where one clarifying question about references is worth asking.
+
+## Checker rules tied to the tier
+
+| Rule | Level | Trigger |
+|---|---|---|
+| B01 | error | More layers than the tier maximum |
+| B01 | warning | Fewer layers than the tier minimum |
+| B02 | error | Too many emitters or lights for the tier |
+| B03 | error | Alive estimate above the tier maximum |
+| S02 | error | Not exactly one layer with `primary: true` |
+
+If the design needs more than the tier allows, cut a layer before raising the tier; raise it only when the user's words support it, and record that in `assumptions`.
+
+## Upgrade order
+
+How a senior artist makes an effect "more premium", in priority order. Stop when the tier's budget is reached.
+
+1. **Sharpen timing**: stronger anticipation/impact contrast, front-loaded curves. Costs no layers.
+2. **Secondary motion**: embers or orbiting motes with a different speed and size from the sparks.
+3. **Grounding**: decal, debris, dust, light flash.
+4. **Custom flipbooks**: Blender or After Effects frames replace generic sprites.
+5. **Screen and camera response**: T4 and above.
+6. **Multi-stage structure**: sub-bursts, phase colour shift. T5.
+
+A premium variant must stay at least as readable as the basic one and must not change the gameplay silhouette.
+
+## Layer roles
+
+`role` values for a layer and what each is for.
+
+| Role | Purpose | Blend | Typical class |
+|---|---|---|---|
+| `core` | Brightest, sharpest focal point; carries the gameplay signal | additive | ParticleEmitter |
+| `body` | Readable main shape and silhouette, mid value | additive or alpha | ParticleEmitter |
+| `glow` | Soft halo that sells energy; large, low opacity | additive | ParticleEmitter |
+| `secondary` | Sparks, embers, motes, debris: detail, direction, scale cues | additive (sparks), alpha (debris) | ParticleEmitter |
+| `smoke` | Dissipation, weight, dark backing for contrast | alpha | ParticleEmitter |
+| `shockwave` | Radius and force at the impact moment; fast expanding ring | additive or alpha | ParticleEmitter |
+| `decal` | Ground mark, footprint, rune circle; lingers | alpha or additive | ParticleEmitter (flat) or Beam |
+| `telegraph` | Pre-warning outline; hard edge, low noise | additive or alpha | ParticleEmitter or Beam |
+| `trail` | Ribbon behind a moving point | additive or alpha | Trail |
+| `beam` | Ribbon between two points | additive | Beam |
+| `light` | Dynamic light on the environment | additive | PointLight |
+| `camera` | Shake or screen response as its own layer (T4+) | additive | CameraShake |
+
+At T1–T3, camera response is the `camera.shake` field, not a layer, so it costs no layer slot.
+
+## Production routing
+
+Choose `source` per layer. Prefer the cheapest source that still reads; a T3 effect normally has one or two custom flipbooks, not eight.
+
+| `source` | Use when | `texture.recipe` (required) |
+|---|---|---|
+| `roblox_native` | Dots, soft blobs, streaks, simple rings, lights, trails: anything a single generic sprite or no texture can do | none |
+| `blender_flipbook` | The shape must animate or erode: slash arcs, rings, orbs, puffs | `slash_arc`, `shockwave_ring`, `glow_orb`, `spark_streak`, `star_flash`, `erosion_puff` |
+| `ae_flipbook` | Hand-timed 2D frames: hit-stars, stylized impacts | `hitspark`, `glow_grade`, `sheet_comp` |
+| `ae_texture` | A single graded still (soft glow, gradient ring) | `hitspark`, `glow_grade`, `sheet_comp` |
+| `blender_mesh` | Mesh debris, mesh slash or shock shapes (T4+; outside the v1 build scope) | none |
+
+Routing by tier:
+
+| Tier | Custom textures | Guidance |
+|---|---|---|
+| Tier 1 | 0–1 | Native sprites; one flipbook only if the primary cannot read without it |
+| Tier 2 | 1–2 | Flipbook for the primary; a still for the glow |
+| Tier 3 | 2–3 | Flipbook primary, flipbook smoke or ring, After Effects hit-star |
+| Tier 4–5 | 4+ | Add meshes and sim-based flipbooks; reuse sheets across layers by tinting |
+
+If a production tool is not connected, keep the ideal `source` in the spec; the build stage decides the fallback. Do not downgrade the design in advance.
+
+## Texture budget by tier
+
+| Use | Size | Grid | Frames |
+|---|---|---|---|
+| Generic sprite (dot, blob, streak) | 256–512 | `1x1` | 1 |
+| Impact flipbook (star, flash) | 512–1024 | `2x2` | 3–4 |
+| Animated shape (arc, ring, puff) | 1024 | `4x4` | 6–16 |
+| Long loop (flame, orb idle) | 1024 | `8x8` | 32–64, Loop mode only |
+
+Sizes are powers of two, at most 1024. 1024² costs four times the memory of 512²; use the smaller one for anything that is not the primary.

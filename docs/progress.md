@@ -12,16 +12,33 @@ Last updated: 2026-12-19
 |---|---|---|
 | 1 | Plugin scaffold, dev tooling, structure test | ✅ Done, reviewed |
 | 2 | `rgvfx_rules.py` + `check_spec.py` + 5 example specs | ✅ Done, reviewed (2 fix rounds) |
-| 3 | `vfx-enhance` reference files | ⏸ Not started (an attempt was stopped before writing anything) |
-| 4 | `vfx-enhance` SKILL.md + eval set | ⏳ Pending |
-| 5 | `spec_to_luau.py` + `RGVFXPlay.luau` | ⏳ Pending |
-| 6 | Flipbook sheet packing (numpy) | ⏳ Pending |
-| 7 | Blender recipes (headless-tested) | ⏳ Pending |
-| 8 | After Effects recipes + `render_jsx.py` | ⏳ Pending |
-| 9 | `vfx-build` SKILL.md + references | ⏳ Pending |
-| 10 | READMEs + end-to-end test | ⏳ Pending |
+| 3 | `vfx-enhance` reference files (9) | ✅ Done |
+| 4 | `vfx-enhance` SKILL.md + eval set (22 cases) | ✅ Done (LLM eval score: see below) |
+| 5 | `spec_to_luau.py` + `RGVFXPlay.luau` | ✅ Done (syntax-checked with luau-compile; not run in Studio) |
+| 6 | Flipbook sheet packing (numpy) | ✅ Done |
+| 7 | Blender recipes | ✅ Done (headless-tested on Blender 5.3.1) |
+| 8 | After Effects recipes + `render_jsx.py` | ✅ Done (ES3-parsed and run against a mock; not run in After Effects) |
+| 9 | `vfx-build` SKILL.md + references + `spec_jobs.py` planner | ✅ Done |
+| 10 | READMEs + end-to-end test | ✅ Done |
 
-Test suite: 123 passing (`pytest -q`). Dev tools: `bash tools/fetch_dev_tools.sh` (Luau CLI + acorn).
+Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender 5.2+ on PATH). Dev tools: `bash tools/fetch_dev_tools.sh` (Luau CLI + acorn).
+
+## Open items
+
+- Record the LLM eval score for `vfx-enhance` (`evals/score_specs.py`) and fix whatever it finds.
+- First real run on the user's machine: After Effects recipes and the generated Luau have never executed in the real apps. Uncertain API details are listed in the Task 5 and Task 8 notes below.
+- Not built in v1: `blender_mesh` layers, T4-T5 and out-of-scope branches.
+
+## Added beyond the plan
+
+- `vfx-build/scripts/spec_jobs.py`: turns a spec into the Blender job list, the ordered After Effects recipe CFGs and the list of texture files the rig expects. Plain-particle textures (`roblox_native`) get a generic "basic" Blender sprite chosen from the file name.
+- Blender recipes render in their own scene `RGVFX_<id>`; element time is set per frame from Python (no keyframes).
+- `Play.stop(clone)` for looping effects; shaped emitters sit on an invisible Part instead of an Attachment.
+
+## Unverified in the real apps
+
+- Roblox: Cylinder emitter axis on a Part; writing `ModuleScript.Source` from `execute_luau`; mesh creation calls; what the placeholder image looks like with a flipbook layout.
+- After Effects: Glow parameter matchNames (`ADBE Glo2-0002/3/4`), shape-layer matchNames, the file name AE gives a one-frame PNG, sequence import details. All are guarded and reported, never thrown.
 
 ## What exists
 

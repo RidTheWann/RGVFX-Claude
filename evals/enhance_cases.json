@@ -1,0 +1,342 @@
+[
+ {
+  "id": "id_fire_slash",
+  "prompt": "tebasan pedang api",
+  "expect": {
+   "branch": "slash",
+   "tier": [
+    3
+   ],
+   "element": "fire",
+   "locked_terms": [
+    "tebasan",
+    "pedang",
+    "api"
+   ]
+  }
+ },
+ {
+  "id": "id_ice_slash_2s",
+  "prompt": "tebasan es 2 detik",
+  "expect": {
+   "branch": "slash",
+   "tier": [
+    3
+   ],
+   "element": "ice",
+   "locked_terms": [
+    "tebasan",
+    "es",
+    "2 detik"
+   ]
+  }
+ },
+ {
+  "id": "id_fire_aura_simple",
+  "prompt": "aura api tapi simpel",
+  "expect": {
+   "branch": "aura",
+   "tier": [
+    1,
+    2
+   ],
+   "element": "fire",
+   "locked_terms": [
+    "aura",
+    "api",
+    "simpel"
+   ]
+  }
+ },
+ {
+  "id": "id_poison_aoe",
+  "prompt": "area racun di tanah",
+  "expect": {
+   "branch": "aoe",
+   "tier": [
+    3
+   ],
+   "element": "poison",
+   "locked_terms": [
+    "racun"
+   ]
+  }
+ },
+ {
+  "id": "id_lightning_projectile",
+  "prompt": "proyektil petir",
+  "expect": {
+   "branch": "projectile",
+   "tier": [
+    3
+   ],
+   "element": "lightning",
+   "locked_terms": [
+    "proyektil",
+    "petir"
+   ]
+  }
+ },
+ {
+  "id": "id_boss_explosion",
+  "prompt": "ledakan besar untuk boss",
+  "expect": {
+   "branch": "explosion",
+   "tier": [
+    4
+   ],
+   "element": null,
+   "locked_terms": [
+    "ledakan",
+    "boss"
+   ]
+  }
+ },
+ {
+  "id": "id_heal",
+  "prompt": "efek heal hijau",
+  "expect": {
+   "branch": "heal",
+   "tier": [
+    3
+   ],
+   "element": null,
+   "locked_terms": [
+    "heal",
+    "hijau"
+   ]
+  }
+ },
+ {
+  "id": "id_hit_spark",
+  "prompt": "efek kena pukul",
+  "expect": {
+   "branch": "hit_spark",
+   "tier": [
+    1,
+    2,
+    3
+   ],
+   "element": null,
+   "locked_terms": [
+    "pukul"
+   ]
+  }
+ },
+ {
+  "id": "en_fire_slash",
+  "prompt": "fire sword slash",
+  "expect": {
+   "branch": "slash",
+   "tier": [
+    3
+   ],
+   "element": "fire",
+   "locked_terms": [
+    "fire",
+    "sword",
+    "slash"
+   ]
+  }
+ },
+ {
+  "id": "en_basic_hit",
+  "prompt": "basic punch hit spark",
+  "expect": {
+   "branch": "hit_spark",
+   "tier": [
+    1,
+    2
+   ],
+   "element": null,
+   "locked_terms": [
+    "punch",
+    "hit spark"
+   ]
+  }
+ },
+ {
+  "id": "en_ice_projectile",
+  "prompt": "ice shard projectile",
+  "expect": {
+   "branch": "projectile",
+   "tier": [
+    3
+   ],
+   "element": "ice",
+   "locked_terms": [
+    "ice",
+    "shard"
+   ]
+  }
+ },
+ {
+  "id": "en_heal_aura_simple",
+  "prompt": "simple green healing aura that loops",
+  "expect": {
+   "branch": "aura",
+   "tier": [
+    1,
+    2
+   ],
+   "element": null,
+   "locked_terms": [
+    "green",
+    "aura"
+   ]
+  }
+ },
+ {
+  "id": "en_poison_pool",
+  "prompt": "poison pool AoE on the ground, 3 seconds",
+  "expect": {
+   "branch": "aoe",
+   "tier": [
+    3
+   ],
+   "element": "poison",
+   "locked_terms": [
+    "poison",
+    "3 seconds"
+   ]
+  }
+ },
+ {
+  "id": "en_lightning_beam",
+  "prompt": "lightning beam",
+  "expect": {
+   "branch": "beam",
+   "tier": [
+    3
+   ],
+   "element": "lightning",
+   "locked_terms": [
+    "lightning",
+    "beam"
+   ]
+  }
+ },
+ {
+  "id": "en_summon_portal",
+  "prompt": "dark summoning portal",
+  "expect": {
+   "branch": "summon",
+   "tier": [
+    3
+   ],
+   "element": "shadow",
+   "locked_terms": [
+    "dark",
+    "portal"
+   ]
+  }
+ },
+ {
+  "id": "en_ultimate_explosion",
+  "prompt": "ultimate fire explosion",
+  "expect": {
+   "branch": "explosion",
+   "tier": [
+    4
+   ],
+   "element": "fire",
+   "locked_terms": [
+    "fire",
+    "explosion"
+   ]
+  }
+ },
+ {
+  "id": "en_death_dissolve",
+  "prompt": "enemy death dissolve into ash",
+  "expect": {
+   "branch": "death_dissolve",
+   "tier": [
+    3
+   ],
+   "element": null,
+   "locked_terms": [
+    "ash"
+   ]
+  }
+ },
+ {
+  "id": "en_rain_ambience",
+  "prompt": "light rain ambience",
+  "expect": {
+   "branch": "ambience",
+   "tier": [
+    1,
+    2,
+    3
+   ],
+   "element": "water",
+   "locked_terms": [
+    "rain"
+   ]
+  }
+ },
+ {
+  "id": "en_shadow_slash_epic",
+  "prompt": "epic shadow dagger slash",
+  "expect": {
+   "branch": "slash",
+   "tier": [
+    4
+   ],
+   "element": "shadow",
+   "locked_terms": [
+    "shadow",
+    "dagger",
+    "slash"
+   ]
+  }
+ },
+ {
+  "id": "en_holy_aura",
+  "prompt": "holy shield aura",
+  "expect": {
+   "branch": "aura",
+   "tier": [
+    3
+   ],
+   "element": "holy",
+   "locked_terms": [
+    "holy",
+    "shield",
+    "aura"
+   ]
+  }
+ },
+ {
+  "id": "en_wind_projectile_basic",
+  "prompt": "basic wind blade projectile",
+  "expect": {
+   "branch": "projectile",
+   "tier": [
+    1,
+    2
+   ],
+   "element": "wind",
+   "locked_terms": [
+    "wind",
+    "blade"
+   ]
+  }
+ },
+ {
+  "id": "en_legendary_finisher",
+  "prompt": "legendary arcane finisher beam",
+  "expect": {
+   "branch": "beam",
+   "tier": [
+    5
+   ],
+   "element": "arcane",
+   "locked_terms": [
+    "arcane",
+    "beam"
+   ]
+  }
+ }
+]
