@@ -28,6 +28,7 @@ Layer lists below are cumulative: T2 = T1 plus the T2 items; T3 = T2 plus the T3
 ### projectile
 - **Triggers:** bolt, fireball, bullet, arrow, missile, orb, throw (ID: tembakan, bola api, proyektil, peluru).
 - **Play:** *mixed*, default one-shot · 0.3–2.0 s (9–60 f) = muzzle 3–7 f + flight + impact 9–30 f · hitbox `sphere`, head 1–2 studs.
+- **Flight:** the `sustain` phase is the flight for an assumed range. Record it (`{"field": "range", "value": "40 studs", …}`) so the user can give the real one; the head's `Lifetime` covers the flight.
 - **T1:** head `core` (primary) + tail `trail` + impact burst `secondary`.
 - **T2:** + muzzle flash `glow` + shed motes/shards `secondary`.
 - **T3:** + head halo `glow` + impact `shockwave` ring + `light` on the head.

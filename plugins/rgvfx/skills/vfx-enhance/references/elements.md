@@ -89,4 +89,5 @@ Stage 2 reference. An element decides the colour gradient, the shape language an
 | Two elements ("fire and ice") | The first-named or dominant one sets `element` and `palette.mid`; the other appears as a secondary layer and accent colour |
 | Coloured variant ("blue fire") | Keep the element's shape and motion; swap the hue of mid/edge/extra and keep the near-white core |
 | Element not in the list ("blood", "sand", "music") | Pick the closest for shape and motion (blood → water, sand → earth, sound → wind), set the user's colour, record the mapping in `assumptions` |
+| The element's `mid` is near-white (lightning, holy) | Only the primary uses core and mid; secondaries take the edge or accent colour, so one hot spot remains |
 | No element stated | The element the subject implies if it has one (grenade → `fire`); otherwise `arcane` for magic, `neutral` for physical; record it as a default |

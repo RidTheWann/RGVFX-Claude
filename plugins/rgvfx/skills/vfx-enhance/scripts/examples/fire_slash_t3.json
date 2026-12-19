@@ -8,7 +8,7 @@
   "style": "stylized_toon",
   "tier": 3,
   "loop": false,
-  "locked_terms": ["pedang api"],
+  "locked_terms": ["tebasan pedang api"],
   "timing": {
     "fps": 30,
     "total_f": 17,
@@ -354,5 +354,5 @@
       "reason": "0.57 s, inside the 0.3-0.6 s slash range"
     }
   ],
-  "acceptance": ["The leading edge of the arc is the brightest element at f5", "Hit-spark star appears on the damage frame (f4)", "The whole effect ends by 0.6 s and fades out without popping", "No pure white on the body layer; peak value is reserved for the core", "Reads on both bright and dark maps"]
+  "acceptance": ["The leading edge of the arc is the brightest element at f5", "Hit-spark star appears on the damage frame (f4)", "The whole effect ends by 0.6 s and fades out without popping", "No pure white on the body layer; peak value is reserved for the core", "The hard outer edge of the arc sits on the 5-stud reach of the hitbox"]
 }

@@ -74,7 +74,7 @@
           "Rate": 0,
           "Lifetime": [0.8, 0.8],
           "Speed": [0, 0],
-          "Size": [[0, 0.8], [0.1, 1.4], [1, 1.2]],
+          "Size": [[0, 1.6], [0.1, 2.8], [1, 2.4]],
           "Transparency": [[0, 1], [0.06, 0], [0.9, 0], [1, 1]],
           "Color": [[0, "#FFFFFF"], [0.5, "#BFF3FF"], [1, "#5CC8F2"]],
           "LightEmission": 1,
@@ -247,7 +247,7 @@
     {
       "field": "hitbox.size_studs",
       "value": 1.2,
-      "reason": "head size equals the collision radius"
+      "reason": "the head is 2.4 studs wide, twice the 1.2-stud collision radius"
     },
     {
       "field": "timing.phases.impact",
@@ -255,5 +255,5 @@
       "reason": "for a projectile, impact is the launch pop; the shatter is a second burst at f26"
     }
   ],
-  "acceptance": ["The head is the brightest and largest-value element", "The tail is darker and blurrier than the head and shows travel direction", "Muzzle flash and shatter burst are both visible", "Head size matches the collision radius"]
+  "acceptance": ["The head is the brightest and largest-value element", "The tail is darker and blurrier than the head and shows travel direction", "Muzzle flash and shatter burst are both visible", "The bright head is about 2.4 studs wide, matching the 1.2-stud collision radius"]
 }

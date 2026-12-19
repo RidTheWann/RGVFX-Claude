@@ -26,6 +26,7 @@ All 19 are required.
 | `budget` | object | `devices`: non-empty list from `desktop` `mobile` `console`. `max_emitters`, `max_alive`: non-negative ints (use the tier's values) |
 | `patches` | [string] | Patch IDs from `patches.md`: prefix `U`, `B`, `R`, `BL` or `AE` + two digits |
 | `assumptions` | [object] | Each `{field, value, reason}`: one per value the user did not state |
+| `assumptions[].field` | string | A spec path (`timing.total_f`, `hitbox.size_studs`) or one of the words `revision`, `question`, `range` |
 | `acceptance` | [string] | 3–6 observable checks a reviewer can tick off in Studio |
 
 ## timing
@@ -52,7 +53,7 @@ All nine keys are required; `texture` may be `null`.
 | `role` | enum | `core` `body` `glow` `secondary` `smoke` `shockwave` `decal` `light` `camera` `telegraph` `trail` `beam` |
 | `primary` | bool | `true` on exactly one layer |
 | `start_f` | int ≥ 0 | Frame the layer begins |
-| `dur_f` | int ≥ 1 | `start_f + dur_f ≤ total_f` |
+| `dur_f` | int ≥ 1 | `start_f + dur_f ≤ total_f`. The layer's whole visible window: from its first particle to its last one gone, so `Lifetime.max × 30 ≤ dur_f` for a burst |
 | `blend` | enum | `additive` or `alpha` |
 | `source` | enum | `roblox_native` `blender_flipbook` `blender_mesh` `ae_flipbook` `ae_texture` |
 | `texture` | object or null | Required (not null) for `blender_flipbook`, `ae_flipbook`, `ae_texture`; `null` for lights and untextured layers |
@@ -124,7 +125,7 @@ Sequences: 2–20 keypoints, first `t` = 0, last `t` = 1, strictly ascending. Ch
 
 ## Buildable
 
-`is_buildable(spec)` (in the `--json` output: `buildable`, `buildable_reason`) is true when the branch is `slash`, `projectile`, `aoe`, `aura` or `hit_spark`, the tier is 1–3, and the spec has no errors. A spec outside that scope is still valid and complete; it stops at brief + spec.
+`is_buildable(spec)` (in the `--json` output: `buildable`, `buildable_reason`) is true when the branch is `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion` or `heal`, the tier is 1–3, and the spec has no errors. A spec outside that scope is still valid and complete; it stops at brief + spec.
 
 ## Writing rules
 

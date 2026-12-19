@@ -8,7 +8,7 @@ Three complete runs of the pipeline. Each shows the user's input, the stage-by-s
 
 | Stage | Decision |
 |---|---|
-| 0 Lock | `pedang api` ("fire sword") kept verbatim in `locked_terms`; `tebasan` ("slash") names the branch |
+| 0 Lock | `tebasan pedang api` ("fire sword slash") kept verbatim as one entry in `locked_terms`; `tebasan` also names the branch |
 | 1 Classify | branch `slash` · role `payoff` · element `fire` · tier T3 (nothing stated) · one-shot |
 | 2 Expand | 17 f template; T3 slash anatomy = 8 layers; fire gradient; micro shake |
 | 3 Route | Arc and smoke from Blender flipbooks, hit-star from After Effects, the rest native |
@@ -46,7 +46,7 @@ Three complete runs of the pipeline. Each shows the user's input, the stage-by-s
 "style":"stylized_toon",
 "tier":3,
 "loop":false,
-"locked_terms":["pedang api"],
+"locked_terms":["tebasan pedang api"],
 "timing":{"fps":30,"total_f":17,"phases":[{"name":"anticipation","start_f":0,"end_f":3},{"name":"impact","start_f":3,"end_f":8},{"name":"dissipation","start_f":8,"end_f":17}]},
 "palette":{"core":"#FFF7D6","mid":"#FF6A13","edge":"#B3200A","smoke":"#2B2220"},
 "hitbox":{"shape":"arc","size_studs":[5,0.5,5]},
@@ -168,6 +168,19 @@ A slash normally lasts 0.3–0.6 s. The user said 2 seconds, so `total_f` is 60 
 "assumptions":[{"field":"element","value":"fire","reason":"a grenade blast is a fire-and-smoke explosion"},{"field":"timing.total_f","value":30,"reason":"1.0 s; short end of the 0.6-2.5 s explosion range because the request says small"},{"field":"hitbox.size_studs","value":6,"reason":"small blast radius in studs; set it to the real damage radius"},{"field":"camera.shake","value":"none","reason":"tier 1 has no screen response"},{"field":"style","value":"stylized_toon","reason":"most common Roblox look; no style profile found"}],
 "acceptance":["The flash is over within 3 frames and the fireball peaks by f5","The fireball edge is spiky and reaches the 6-stud radius, not beyond","Smoke is the darkest and longest layer and is gone by 1.0 s","No pure white on the fireball","At most 11 particles alive at once"]}
 ```
+
+## 4. A revision: `bikin lebih keren`
+
+The spec of example 1 exists and was accepted. The words ask for better craft, not a bigger effect, so the tier, duration, hitbox and layer count stay.
+
+| Step | Change (field: old → new) |
+|---|---|
+| Tighten the hit | `arc_core.Size` `[[0,4.2],[0.3,5.4],[1,5.8]]` → `[[0,3.2],[0.15,5.4],[1,5.8]]`, so the arc, hit-star and light all peak on f4 |
+| Secondary motion | `sparks.Speed` `[14,26]` → `[16,32]`, `sparks.Squash` start 1 → 1.5; `embers.Size` gets a small swell |
+| Grounding | all 8 layer slots are used, so `flash.Brightness` 3 → 4 instead of a new decal |
+| Authored texture | `arc_body` reuses `slash_arc_4x4.png` instead of a generic streak; no new file |
+
+Added: `{"field":"revision","value":"craft pass at T3","reason":"bikin lebih keren"}`. Not added: `"lebih keren"` in `locked_terms`. Untouched: `timing`, `palette`, `hitbox`, `camera.shake`. The reply is this table, the changed acceptance lines, the checker line and the build offer.
 
 ## Patterns to copy
 

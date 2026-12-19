@@ -17,7 +17,7 @@ Numbers are `rgvfx_rules.TIERS`; the checker enforces them.
 - **Layers** = entries in `layers`. **Emitters** = layers whose class is ParticleEmitter, Beam or Trail. **Lights** = PointLight layers. **Alive** = worst-case particles on screen.
 - Alive estimate: one-shot = Σ `emit_count` + Σ `Rate × min(Lifetime.max, dur_f/30)`; loop = Σ `Rate × Lifetime.max`.
 - Set `budget.max_emitters` and `budget.max_alive` to the tier's values.
-- **Shake** is the most the tier allows. A branch in `taxonomy.md` may name less and then wins: `hit_spark` is `none` at T1–T2 and `micro` at T3.
+- **Shake** fires once, at the start of the `impact` phase (T4+ may time it with a `camera` layer). It is the most the tier allows. A branch in `taxonomy.md` may name less and then wins: `hit_spark` is `none` at T1–T2 and `micro` at T3; a `projectile` is `none`, because its `impact` phase is the launch, not the hit.
 
 ## Choosing the tier
 
