@@ -24,6 +24,7 @@ EXAMPLE_NAMES = [
     "heal_aura_t2",
     "grenade_explosion_t1",
     "heal_burst_t2",
+    "ice_nova_ultimate_t4",
     "lightning_hitspark_t1",
 ]
 
@@ -318,6 +319,8 @@ def test_bad_enum_value_raises(spec):
 def test_prop_types_cover_examples():
     for name in EXAMPLE_NAMES:
         for ly in load(name)["layers"]:
+            if ly["roblox"]["class"] in ("ScreenFx", "CameraShot"):
+                continue  # attribute-only layers, covered by the camera tests below
             for prop in ly["roblox"]["props"]:
                 assert prop in s2l.PROP_TYPES, f"{name}: {prop}"
 
@@ -386,7 +389,7 @@ def test_cli(tmp_path):
     assert r.returncode == 0 and 'Instance.new("Model")' in r.stdout
 
     bad = load("fire_slash_t3")
-    bad["tier"] = 4
+    bad["tier"] = 5
     bad_path = tmp_path / "bad.json"
     bad_path.write_text(json.dumps(bad), encoding="utf-8")
     r = subprocess.run([sys.executable, str(script), str(bad_path)], capture_output=True, text=True)

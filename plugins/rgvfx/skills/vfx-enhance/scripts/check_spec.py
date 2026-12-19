@@ -371,7 +371,10 @@ def _budget(c, s):
     if tier is None:
         return
     t = R.TIERS[tier]
-    n = len(ls)
+    cams = sum(1 for _, ly in ls if _in(_cls(ly), R.CAMERA_CLASSES))
+    if cams > R.MAX_CAMERA_LAYERS:
+        c.err("B01", "layers", f"{cams} camera layers exceeds the maximum of {R.MAX_CAMERA_LAYERS}")
+    n = len(ls) - cams  # camera layers have no visible instance and cost no layer slot
     lo, hi = t["layers"]
     if n > hi:
         c.err("B01", "layers", f"{n} layers exceeds the tier {tier} maximum of {hi}")
@@ -495,6 +498,129 @@ def _textures(c, s):
             c.err("R04", f"{p}.frames", f"{tex['frames']} frames do not fit grid {tex['grid']} ({n * n} cells)")
 
 
+def _screen_fx(c, s):
+    """C01: ScreenFx layer shape and scope. C02: full-screen flash frequency."""
+    fx = R.SCREEN_FX
+    flashes = []
+    for i, ly in _layers(s):
+        if _cls(ly) != "ScreenFx":
+            continue
+        p, props = f"layers[{i}]", _props(ly)
+        kind = props.get("Kind")
+        if not _in(kind, fx["kinds"]):
+            c.err("C01", f"{p}.roblox.props.Kind", f"ScreenFx Kind must be one of {sorted(fx['kinds'])}")
+            continue
+        if ly.get("role") != "camera":
+            c.err("C01", f"{p}.role", "a ScreenFx layer must have role 'camera'")
+        if ly.get("primary") is True:
+            c.err("C01", f"{p}.primary", "a ScreenFx layer cannot be the primary layer")
+        tier = _tier(s)
+        if tier is not None and tier < fx["min_tier"]:
+            c.err("C01", f"{p}.roblox.class", f"ScreenFx needs tier {fx['min_tier']} or above (tier is {tier})")
+        if s.get("loop") is True:
+            c.err("C01", f"{p}.roblox.class", "ScreenFx is not allowed on a looping effect")
+        dur = ly.get("dur_f")
+        if kind == "impact_frame":
+            if _int(dur) and dur > fx["max_impact_frame_f"]:
+                c.err("C01", f"{p}.dur_f", f"an impact frame lasts at most {fx['max_impact_frame_f']} frames")
+            if "Style" in props and not _in(props["Style"], fx["styles"]):
+                c.err("C01", f"{p}.roblox.props.Style", f"Style must be one of {sorted(fx['styles'])}")
+        if kind == "fov_punch":
+            d = props.get("FovDelta")
+            if not (_num(d) and d != 0 and abs(d) <= fx["max_fov_delta"]):
+                c.err("C01", f"{p}.roblox.props.FovDelta",
+                      f"FovDelta must be a non-zero number within +/-{fx['max_fov_delta']} degrees")
+        if kind in ("flash", "grade") and "Color" in props:
+            _hex(c, f"{p}.roblox.props.Color", props["Color"])
+        if kind in fx["flash_kinds"] and _int(ly.get("start_f")):
+            flashes.append(ly["start_f"])
+    flashes.sort()
+    limit = fx["max_flashes_per_second"]
+    for j in range(len(flashes) - limit):
+        if flashes[j + limit] - flashes[j] < R.FPS:
+            c.err("C02", "layers", f"more than {limit} full-screen flashes within one second "
+                                   f"(frames {flashes[j]}-{flashes[j + limit]}); space them out")
+            break
+
+
+def _vec3(v) -> bool:
+    return isinstance(v, list) and len(v) == 3 and all(_num(x) for x in v)
+
+
+def _camera_shots(c, s):
+    """C03: CameraShot layer shape, scope and ordering."""
+    cfg, spans = R.CAMERA_SHOT, []
+    for i, ly in _layers(s):
+        if _cls(ly) != "CameraShot":
+            continue
+        p, props = f"layers[{i}]", _props(ly)
+        if ly.get("role") != "camera":
+            c.err("C03", f"{p}.role", "a CameraShot layer must have role 'camera'")
+        if ly.get("primary") is True:
+            c.err("C03", f"{p}.primary", "a CameraShot layer cannot be the primary layer")
+        tier = _tier(s)
+        if tier is not None and tier < cfg["min_tier"]:
+            c.err("C03", f"{p}.roblox.class", f"CameraShot needs tier {cfg['min_tier']} or above (tier is {tier})")
+        if s.get("loop") is True:
+            c.err("C03", f"{p}.roblox.class", "CameraShot is not allowed on a looping effect")
+        for key in ("From", "LookAt"):
+            if not _vec3(props.get(key)):
+                c.err("C03", f"{p}.roblox.props.{key}", f"{key} must be [x, y, z] in studs, relative to the effect")
+        for key in ("To", "LookAtTo"):
+            if key in props and not _vec3(props[key]):
+                c.err("C03", f"{p}.roblox.props.{key}", f"{key} must be [x, y, z] in studs")
+        if _vec3(props.get("From")) and _vec3(props.get("LookAt")) and props["From"] == props["LookAt"]:
+            c.err("C03", f"{p}.roblox.props.LookAt", "LookAt must differ from From")
+        lo, hi = cfg["fov"]
+        for key in ("Fov", "FovTo"):
+            if key in props and not (_num(props[key]) and lo <= props[key] <= hi):
+                c.err("C03", f"{p}.roblox.props.{key}", f"{key} must be between {lo} and {hi} degrees")
+        if "Ease" in props and not _in(props["Ease"], cfg["eases"]):
+            c.err("C03", f"{p}.roblox.props.Ease", f"Ease must be one of {sorted(cfg['eases'])}")
+        if _int(ly.get("start_f")) and _int(ly.get("dur_f")):
+            spans.append((ly["start_f"], ly["start_f"] + ly["dur_f"], p))
+    spans.sort()
+    for (a0, a1, _), (b0, _b1, bp) in zip(spans, spans[1:]):
+        if b0 < a1:
+            c.err("C03", f"{bp}.start_f", f"camera shots overlap (a shot runs f{a0}-{a1}, the next starts at f{b0})")
+
+
+def _events(c, s):
+    """E01: timeline events."""
+    if "events" not in s:
+        return
+    ev = s["events"]
+    if not isinstance(ev, list):
+        return c.err("E01", "events", "events must be a list")
+    if len(ev) > R.MAX_EVENTS:
+        c.err("E01", "events", f"at most {R.MAX_EVENTS} events")
+    total, seen = _total_f(s), set()
+    for i, e in enumerate(ev):
+        p = f"events[{i}]"
+        if not isinstance(e, dict):
+            c.err("E01", p, "an event must be an object")
+            continue
+        name = e.get("name")
+        if not (isinstance(name, str) and re.match(R.EVENT_NAME_RE, name)):
+            c.err("E01", f"{p}.name", f"event name must match {R.EVENT_NAME_RE}")
+        elif name in seen:
+            c.err("E01", f"{p}.name", f"duplicate event name {name!r}")
+        else:
+            seen.add(name)
+        if not _in(e.get("kind"), R.EVENT_KINDS):
+            c.err("E01", f"{p}.kind", f"event kind must be one of {sorted(R.EVENT_KINDS)}")
+        f = e.get("f")
+        if not (_int(f) and f >= 0):
+            c.err("E01", f"{p}.f", "event f must be an integer >= 0")
+        elif total is not None and f > total:
+            c.err("E01", f"{p}.f", f"event at f{f} is past total_f ({total})")
+        if "note" in e and not isinstance(e["note"], str):
+            c.err("E01", f"{p}.note", "event note must be a string")
+        extra = set(e) - {"name", "kind", "f", "note"}
+        if extra:
+            c.err("E01", p, f"unknown event field(s): {sorted(extra)}")
+
+
 def check_spec(spec: dict) -> list[Issue]:
     c = _Ctx()
     if not isinstance(spec, dict):
@@ -511,6 +637,9 @@ def check_spec(spec: dict) -> list[Issue]:
     _roblox(c, spec)
     _textures(c, spec)
     _flipbook_rate(c, spec)
+    _screen_fx(c, spec)
+    _camera_shots(c, spec)
+    _events(c, spec)
     return c.issues
 
 

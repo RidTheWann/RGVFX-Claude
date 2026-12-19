@@ -69,6 +69,7 @@ When the user's own value breaks one clause of a patch (a 2-second slash against
 | R14 | Sprites clip ground or sort wrongly | ZOffset: core +0.5, smoke −0.5; ground elements are flat rings, not billboards | Layered or ground effects |
 | R15 | Flipbook plays too fast | OneShot frames ÷ shortest Lifetime ≤ 30 fps; cut frames or lengthen the life | OneShot flipbooks |
 | R16 | Visible loop seam | FlipbookStartRandom and random Rotation/Lifetime ranges on loop layers | Loops |
+| R17 | Screen flashes hurt or are unsafe | At most 3 full-screen flashes per second, an impact frame of 1–4 f, screen effects skippable with `Play.screenFxEnabled` | ScreenFx layers |
 
 ## Blender
 

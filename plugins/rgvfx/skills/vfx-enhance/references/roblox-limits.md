@@ -78,6 +78,24 @@ Other classes and textures:
 - `CameraShake` takes no props (`"props": {}`); strength is `camera.shake`, and the layer's `start_f` is when it fires.
 - Beam and Trail textures are one horizontal strip, not a flipbook: `grid` `1x1`, `frames` 1, source `roblox_native`, drawn to tile left-to-right. Use `TextureMode` `Wrap` with `TextureLength` in studs to repeat it, `Stretch` to span it once; `TextureSpeed` scrolls a Beam.
 
+## Screen, camera and events (T4+)
+
+Camera-role layers have no instance in the world. They do not count toward the tier's layer budget (at most 10 per spec), run on the client only, and never on a loop.
+
+| Class | `props` | Effect |
+|---|---|---|
+| `ScreenFx` `Kind: impact_frame` | `Style`: `white` (world white, subjects black) or `black` | The drawn "impact frame": 1–4 f, on the hit frame. Subjects are the characters the game passes to `Play.play` |
+| `ScreenFx` `Kind: flash` | `Color`, `Intensity` 0–1 | Full-screen flash fading over `dur_f` |
+| `ScreenFx` `Kind: grade` | `Color` (tint), `Saturation`, `Contrast`, `Brightness` (−1…1), `FadeIn`, `FadeOut` (s) | Tints the whole picture for `dur_f`: the one-colour world of a signature move |
+| `ScreenFx` `Kind: fov_punch` | `FovDelta` (±30°) | Field of view jumps and eases back over `dur_f` |
+| `CameraShot` | `From`, `LookAt` (required), `To`, `LookAtTo` as `[x, y, z]` studs relative to the effect; `Fov`, `FovTo`; `Ease` `linear` `in` `out` `inout` | One shot of a cutscene. Shots must not overlap; a new shot is a hard cut. Plays only when the game asks for the cutscene, and the camera is handed back afterwards |
+
+Use them like an editor, not like a filter: one impact frame on the one hit that matters, a grade that starts with the charge and ends just after the hit, an FOV punch one or two frames after the impact frame. No more than 3 flashes in any second (patch R17, rule C02); players can switch all of it off.
+
+`events` put gameplay on the same timeline. The effect never deals damage, moves a character or plays a sound; it tells the game when: `hit` = apply damage now (always one at the start of `impact` for an effect with a hitbox), `anim` = start this animation, `sound` = play this sound, `custom` = anything else. `note` says what the game should do.
+
+Not available: true motion blur, radial blur, distortion, a full-screen overlay image, and character animation itself (the game owns the rig and its animations).
+
 ## Blend choice
 
 | Layer content | `blend` | `LightEmission` | Texture `bg` |

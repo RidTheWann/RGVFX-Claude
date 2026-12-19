@@ -276,6 +276,8 @@ def _hitbox_size(spec) -> tuple[float, float, float]:
         return (full, 0.2 if flat else full, full)
     if isinstance(size, list) and len(size) == 3 and all(_is_num(x) for x in size):
         return tuple(float(x) for x in size)
+    if isinstance(size, list) and len(size) == 2 and all(_is_num(x) for x in size):
+        return (2.0 * float(size[0]), float(size[1]), 2.0 * float(size[0]))  # [radius, height]
     return (1.0, 1.0, 1.0)
 
 
@@ -322,6 +324,108 @@ def _attr_lines(layer, source_file, needs_texture, var="inst") -> list[str]:
     return lines
 
 
+SCREEN_FX_PROPS = {
+    "impact_frame": {"Style": "str"},
+    "flash": {"Color": "Color3", "Intensity": "number"},
+    "grade": {"Color": "Color3", "Saturation": "number", "Contrast": "number",
+              "Brightness": "number", "FadeIn": "number", "FadeOut": "number"},
+    "fov_punch": {"FovDelta": "number"},
+}
+
+
+def _screen_fx_block(layer) -> list[str]:
+    """A ScreenFx layer becomes a Configuration whose attributes the Play module reads."""
+    lid = layer["id"]
+    props = dict(layer["roblox"].get("props") or {})
+    kind = props.pop("Kind", None)
+    if kind not in SCREEN_FX_PROPS:
+        raise ValueError(f"layer {lid!r}: unknown ScreenFx Kind {kind!r}")
+    allowed = SCREEN_FX_PROPS[kind]
+    lines = [
+        'local inst = Instance.new("Configuration")',
+        f"inst.Name = {lua_str(lid)}",
+        'inst:SetAttribute("ScreenFx", true)',
+        f'inst:SetAttribute("Kind", {lua_str(kind)})',
+        f'inst:SetAttribute("EmitDelay", {lua_num(layer["start_f"] / R.FPS)})',
+        f'inst:SetAttribute("ActiveTime", {lua_num(layer["dur_f"] / R.FPS)})',
+    ]
+    for name, value in props.items():
+        if name not in allowed:
+            raise ValueError(f"layer {lid!r}: unknown ScreenFx {kind} prop {name!r} "
+                             f"(known: {', '.join(sorted(allowed)) or 'none'})")
+        try:
+            if allowed[name] == "str":
+                if value not in R.SCREEN_FX["styles"]:
+                    raise ValueError(f"expected one of {sorted(R.SCREEN_FX['styles'])}, got {value!r}")
+                lua = lua_str(value)
+            elif allowed[name] == "Color3":
+                lua = _hex(value)
+            else:
+                lua = lua_num(value)
+        except ValueError as e:
+            raise ValueError(f"layer {lid!r}: prop {name!r}: {e}") from None
+        lines.append(f'inst:SetAttribute({lua_str(name)}, {lua})')
+    lines.append("inst.Parent = model")
+    label = lid if _IDENT_RE.match(lid) else json.dumps(lid)
+    return [f"do -- layer {label} (ScreenFx)", *("\t" + ln for ln in lines), "end", ""]
+
+
+CAMERA_SHOT_PROPS = {"From": "Vector3", "To": "Vector3", "LookAt": "Vector3", "LookAtTo": "Vector3",
+                     "Fov": "number", "FovTo": "number", "Ease": "str"}
+
+
+def _camera_shot_block(layer) -> list[str]:
+    """A CameraShot layer becomes a Configuration the Play module reads in cutscene mode."""
+    lid = layer["id"]
+    lines = [
+        'local inst = Instance.new("Configuration")',
+        f"inst.Name = {lua_str(lid)}",
+        'inst:SetAttribute("CameraShot", true)',
+        f'inst:SetAttribute("EmitDelay", {lua_num(layer["start_f"] / R.FPS)})',
+        f'inst:SetAttribute("ActiveTime", {lua_num(layer["dur_f"] / R.FPS)})',
+    ]
+    for name, value in (layer["roblox"].get("props") or {}).items():
+        kind = CAMERA_SHOT_PROPS.get(name)
+        if kind is None:
+            raise ValueError(f"layer {lid!r}: unknown CameraShot prop {name!r} "
+                             f"(known: {', '.join(sorted(CAMERA_SHOT_PROPS))})")
+        try:
+            if kind == "Vector3":
+                lua = f"Vector3.new({', '.join(_nums(value, 3))})"
+            elif kind == "str":
+                if value not in R.CAMERA_SHOT["eases"]:
+                    raise ValueError(f"expected one of {sorted(R.CAMERA_SHOT['eases'])}, got {value!r}")
+                lua = lua_str(value)
+            else:
+                lua = lua_num(value)
+        except ValueError as e:
+            raise ValueError(f"layer {lid!r}: prop {name!r}: {e}") from None
+        lines.append(f'inst:SetAttribute({lua_str(name)}, {lua})')
+    lines.append("inst.Parent = model")
+    label = lid if _IDENT_RE.match(lid) else json.dumps(lid)
+    return [f"do -- layer {label} (CameraShot)", *("\t" + ln for ln in lines), "end", ""]
+
+
+def _event_blocks(spec) -> list[str]:
+    """spec.events become Configurations under an Events folder; Play reports them to the game."""
+    events = spec.get("events") or []
+    if not events:
+        return []
+    out = ["do -- timeline events", '\tlocal events = Instance.new("Folder")', '\tevents.Name = "Events"']
+    for e in events:
+        out += [
+            '\tlocal ev = Instance.new("Configuration")',
+            f"\tev.Name = {lua_str(e['name'])}",
+            '\tev:SetAttribute("TimelineEvent", true)',
+            f"\tev:SetAttribute(\"Kind\", {lua_str(e['kind'])})",
+            f"\tev:SetAttribute(\"EmitDelay\", {lua_num(e['f'] / R.FPS)})",
+            f"\tev:SetAttribute(\"Note\", {lua_str(e.get('note', ''))})",
+            "\tev.Parent = events",
+        ]
+    out += ["\tevents.Parent = model", "end", ""]
+    return out
+
+
 # ---------------------------------------------------------------- generator
 
 def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
@@ -366,6 +470,12 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
         lid = layer["id"]
         if cls == "CameraShake":
             continue  # no instance; it only feeds the model's CameraShake attribute
+        if cls == "ScreenFx":
+            body += _screen_fx_block(layer)
+            continue
+        if cls == "CameraShot":
+            body += _camera_shot_block(layer)
+            continue
         if cls not in CLASS_PROP_TYPES:
             raise ValueError(f"layer {lid!r}: unsupported roblox.class {cls!r}")
         name = lua_str(lid)
@@ -462,6 +572,7 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
         body.append(f"do -- layer {label} ({cls})")
         body += ["\t" + ln for ln in blk]
         body += ["end", ""]
+    body += _event_blocks(spec)
 
     q_id = lua_str(sid)
     out: list[str] = [

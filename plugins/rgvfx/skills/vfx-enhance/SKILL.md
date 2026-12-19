@@ -88,6 +88,7 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 - Make the element visible in shape and motion, not only in colour: fire licks upward and breaks apart, ice is faceted and stops dead, lightning is jagged and flickers, poison bubbles and creeps. A recolour of the same shapes is not a different element.
 - **When a user value conflicts with a branch norm, the user's value stays.** Stretch the phases around it (keep the impact early, lengthen sustain or dissipation). The checker will report a warning such as `T01`; that is expected and goes under "What I assumed".
 - One-shot effects: the impact phase starts within the first 25% of the total length.
+- Give every effect that has a hitbox one `hit` event at the start of `impact` (`events`, see `references/spec-schema.md`), so the game applies damage on the frame the effect shows it. Events are allowed at every tier.
 - Palette: core, mid, edge and optional smoke from the element table, adjusted by the style profile. Never a pure-white body; peak value is reserved for the core.
 - Stay inside the tier's layer, emitter, light and particle budget. Do not pad a tier to its maximum. The per-tier layer lists in `references/taxonomy.md` are a menu, not a checklist: take the items that serve the five points, and keep a slot free when a patch needs its own layer (the dark backing of R04, for example).
 
@@ -118,6 +119,17 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 6. Read `acceptance` as the person who will test the effect in Studio. Each line must be something they can see or count ("the arc is gone by frame 14", "the ring edge sits on the 8-stud radius"), never a feeling ("looks powerful"). Three to six lines; include one for the hit frame and one for the hitbox.
 
 If Python cannot run, apply the rules in `references/spec-schema.md` by hand and say that the automatic check was not run.
+
+## Cinematic effects (T4 and above)
+
+An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effect: shots, a hit, and a release. Read "Screen, camera and events" in `references/roblox-limits.md`, then:
+
+- Write the beats first, each one or two seconds at most: *charge* (close, slow push-in, the world tinted and quiet), *release* (hard cut to a wide shot on the hit frame, impact frame, FOV punch, shake), *aftermath* (the camera holds or drifts while the residue fades). One idea per shot.
+- Put the loudest things on the same frame: the hit `event`, the impact frame, the primary layer's peak and the light. Everything before that frame is quieter than everything on it.
+- Add `events` for everything the game must do: a `hit` at the start of `impact`, an `anim` for each pose the caster needs (cast, release, recover), a `sound` for the charge and the hit. Describe each in `note`.
+- Keep the gameplay version honest: the effect must still read without the cutscene, because the shots only play when the game asks for them and other players never see them.
+- Flashes: at most three in any second, and say in the brief that players can turn screen effects off.
+- Say plainly what is not in the spec: the character animation itself, the sound files, mesh VFX (swirls, domes, shards) and motion or radial blur. Offer the closest sprite-based substitute.
 
 ## Revising an effect
 
@@ -181,7 +193,7 @@ Keep technical identifiers (hex codes, `spec.json` field names, layer ids) as th
 Then close with, each on its own line and in this order: the style-profile offer (only on the first new effect of a project without `RGVFX/style.json`), then:
 
 - If the checker says `buildable` is true: offer to build it with `vfx-build`.
-- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal at T1-T3. Offer an in-scope variant if one makes sense.
+- If false: say the brief and spec are complete, and that `vfx-build` v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal at T1-T4. Offer an in-scope variant if one makes sense.
 
 ## Quality bar
 

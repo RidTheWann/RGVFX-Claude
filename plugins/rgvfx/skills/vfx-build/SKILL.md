@@ -1,6 +1,6 @@
 ---
 name: vfx-build
-description: Builds a checked RGVFX spec.json into real game VFX assets through the Blender, After Effects and Roblox Studio MCP servers - flipbook textures, glow sheets, and a Roblox particle rig with a play() module. Use when the user asks to build, make, generate or assemble a VFX effect (efek) in Roblox Studio, Blender or After Effects, or to continue from a VFX brief. v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal effects at tiers T1-T3; anything else stops at the brief.
+description: Builds a checked RGVFX spec.json into real game VFX assets through the Blender, After Effects and Roblox Studio MCP servers - flipbook textures, glow sheets, and a Roblox particle rig with a play() module. Use when the user asks to build, make, generate or assemble a VFX effect (efek) in Roblox Studio, Blender or After Effects, or to continue from a VFX brief. v1 builds slash, projectile, AoE, aura, hit-spark, explosion and heal effects at tiers T1-T4, including screen effects, cutscene camera shots and timeline events for combat and animation hooks; anything else stops at the brief.
 ---
 
 # vfx-build
@@ -22,7 +22,7 @@ A missing app does not block the others; see the fallback ladder in Step 1.
 1. No `spec.json` yet: run the `vfx-enhance` skill first and continue with its spec.
 2. Run `python <enhance>/scripts/check_spec.py <spec.json> --json`.
    - `ok` false: fix the spec (that is `vfx-enhance` stage 5), do not build.
-   - `buildable` false: stop. Tell the user the brief and spec are complete, quote `buildable_reason`, and say v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion`, `heal` at T1-T3. Offer an in-scope variant (for example the same effect at T3, or its hit-spark alone). This is a normal outcome, not an error.
+   - `buildable` false: stop. Tell the user the brief and spec are complete, quote `buildable_reason`, and say v1 builds `slash`, `projectile`, `aoe`, `aura`, `hit_spark`, `explosion`, `heal` at T1-T4. Offer an in-scope variant (for example the same effect at T3, or its hit-spark alone). This is a normal outcome, not an error.
 
 ## Step 1 - detect the MCP servers
 
@@ -71,7 +71,8 @@ Long work: a default job takes seconds. If a job could exceed the server timeout
 1. **Upload textures (permanent - always confirm first).** List the files from `jobs.json` `roblox.textures`. Either upload through `open_cloud_invoke` when the server offers it, or ask the user to upload them in Studio (Asset Manager) and give you the IDs. Record `{"<file>": "<image asset id>"}` in `roblox/asset_ids.json`. It must be the **image** ID, not the decal ID.
 2. Generate the build script: `python <skill>/scripts/spec_to_luau.py <spec.json> --assets <asset_ids.json> --out <roblox/build.luau>`. Without `--assets`, or for files missing from it, the rig uses a placeholder image and marks the layer `NeedsTexture`; that is a valid first pass.
 3. Run `build.luau` with `execute_luau` in the Edit data model. It rebuilds `ReplicatedStorage.RGVFX.<id>` (replacing an older build of the same id) and find-or-creates `ReplicatedStorage.RGVFX.Play`.
-4. Verify: read the returned report (`instances`, `needs_texture`, `warnings`), then preview with the snippet in `references/roblox-recipes.md` and `screen_capture`.
+4. Tier 4 only: screen effects, cutscene shots and shake need a running client, so they do not show in Edit mode. Ask the user to press Play (or start a play test through the server if it offers one) and preview there with the options call in `references/roblox-recipes.md`. Tell the user which `events` their game must handle.
+5. Verify: read the returned report (`instances`, `needs_texture`, `warnings`), then preview with the snippet in `references/roblox-recipes.md` and `screen_capture`.
 
 The rig is a template plus `Play.play(template, cframe, parent?)`. Wiring it to combat code, characters or hitboxes is the developer's job; say so.
 

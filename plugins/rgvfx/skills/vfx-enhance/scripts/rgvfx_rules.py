@@ -36,7 +36,32 @@ PHASES = ("telegraph", "anticipation", "impact", "sustain", "dissipation")
 LAYER_ROLES = {"core", "body", "glow", "secondary", "smoke", "shockwave", "decal",
                "light", "camera", "telegraph", "trail", "beam"}
 SOURCES = {"roblox_native", "blender_flipbook", "blender_mesh", "ae_flipbook", "ae_texture"}
-ROBLOX_CLASSES = {"ParticleEmitter", "Beam", "Trail", "PointLight", "MeshPart", "CameraShake"}
+ROBLOX_CLASSES = {"ParticleEmitter", "Beam", "Trail", "PointLight", "MeshPart", "CameraShake",
+                  "ScreenFx", "CameraShot"}
+
+# Full-screen response layers (roblox.class "ScreenFx"). Limits follow the photosensitivity
+# guideline of at most three flashes in any one second.
+SCREEN_FX = {
+    "kinds": {"impact_frame", "flash", "grade", "fov_punch"},
+    "flash_kinds": {"impact_frame", "flash"},
+    "styles": {"white", "black"},
+    "min_tier": 4,
+    "max_impact_frame_f": 4,
+    "max_flashes_per_second": 3,
+    "max_fov_delta": 30,
+}
+
+# Camera-role classes carry no visible instance. They do not count toward the tier's layer
+# budget; a spec may hold at most this many of them.
+CAMERA_CLASSES = {"CameraShake", "ScreenFx", "CameraShot"}
+MAX_CAMERA_LAYERS = 10
+CAMERA_SHOT = {"min_tier": 4, "eases": {"linear", "in", "out", "inout"}, "fov": (10, 120)}
+
+# Timeline events: named markers the Play module reports to the game (damage, an
+# animation cue, a sound). The effect itself never deals damage or moves a character.
+EVENT_KINDS = {"hit", "anim", "sound", "custom"}
+MAX_EVENTS = 24
+EVENT_NAME_RE = r"^[a-z0-9_]{1,32}$"
 
 # texture.recipe is required for these sources and must come from the matching set.
 BLENDER_RECIPES = {"slash_arc", "shockwave_ring", "glow_orb", "spark_streak",
@@ -65,7 +90,7 @@ ROBLOX = {
 
 # What vfx-build can construct in v1.
 BUILD_SCOPE = {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark",
-                            "explosion", "heal"}, "max_tier": 3}
+                            "explosion", "heal"}, "max_tier": 4}
 
 PATCH_ID_RE = r"^(U|B|R|BL|AE)\d{2}$"
 ID_RE = r"^[a-z0-9_]{3,48}$"

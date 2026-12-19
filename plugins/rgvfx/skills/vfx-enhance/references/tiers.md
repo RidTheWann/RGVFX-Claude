@@ -79,7 +79,7 @@ A premium variant must stay at least as readable as the basic one and must not c
 | `light` | Dynamic light on the environment | additive | PointLight |
 | `camera` | Shake or screen response as its own layer (T4+) | additive | CameraShake |
 
-At T1–T3, camera response is the `camera.shake` field, not a layer, so it costs no layer slot. A full-screen flash has no spec class in v1; mention it in the brief as a suggestion for the game's own UI.
+At T1–T3, camera response is the `camera.shake` field, not a layer. At T4+ it can also be `ScreenFx` layers (impact frame, flash, grade, FOV punch) and `CameraShot` layers (cutscene shots); these cost no layer slot. See `roblox-limits.md`.
 
 The blend in this table is the usual one. A solid primary (ice spikes, rock, a dark body) may be `alpha` even in the `core` role.
 

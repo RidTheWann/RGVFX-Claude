@@ -42,6 +42,30 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 - Found by those runs and fixed: `spec_to_luau.py` built a scalar `hitbox.size_studs` as a diameter while the references call it a radius; the ice projectile and poison AoE examples broke the sizing and primary-layer rules.
 - Still open from the runs: U01 forces a telegraphed one-hit AoE to 80 f; no recipe for jagged bolts, spikes or runes; no spec field for projectile range or a screen flash. The 22-case eval has not been re-run.
 
+## Cinematic foundation (0.3.0)
+
+Reference: five showcase videos supplied by the owner on 2026-12-19 (Roblox skill cutscenes; one names its tools as Roblox, After Effects and Blender). They are tier 5 work: multi-shot cutscenes, impact frames, one-colour grades, mesh VFX (swirls, domes, crescents, shards, debris), speed lines, lightning, character animation and sound.
+
+Built in 0.3.0:
+
+- `ScreenFx` layers: `impact_frame`, `flash`, `grade`, `fov_punch`; checker rules C01 and C02 (at most three full-screen flashes per second, patch R17); `Play.screenFxEnabled` switch.
+- `CameraShot` layers: cutscene shots relative to the effect, opt-in per call (`cutscene = true`), camera handed back afterwards; rule C03.
+- `events`: `hit`, `anim`, `sound`, `custom` markers reported through `onEvent`; rule E01. The effect never deals damage or animates a character.
+- Camera layers cost no layer slot (at most 10); build scope raised to tier 4; a two-number cylinder hitbox is `[radius, height]`.
+- `tests/test_play_runtime.py`: the generated build script and the Play module are executed against `tests/luau/mock_roblox.luau` (virtual clock, tweens, Debris, render steps). Mutation-checked: breaking the camera hand-back or the field-of-view restore fails the test.
+
+Gap to the references, largest first (none of this exists yet):
+
+1. **Mesh VFX**: procedural meshes from Blender (crescent, swirl, dome, ring, spike, shard) with scrolling textures, tweened by Play. Needs FBX export, upload, and `MeshPart` build support. The single biggest visual difference.
+2. **More flipbook recipes**: speed lines, jagged lightning, ground crack, smoke trail, spikes. Needs Blender to test (not on this machine's PATH during 0.3.0).
+3. **Debris**: parts thrown and faded by script.
+4. **Tier 5 build**: multi-stage structure with the above.
+5. **Character animation**: out of the spec by design; `anim` events only say when. Authoring animations is a separate tool.
+6. **Sound**: `sound` events only.
+7. **Combat**: `hit` events only; hit detection, damage and replication are the game's code.
+
+Nothing in 0.3.0 has run in Roblox Studio. Whether a `Highlight` silhouette survives a full-white `ColorCorrectionEffect` in the same frame is the first thing to check there.
+
 ## Open items
 
 - The ambiguities the 22/22 LLM eval found in the references now have written rulings (0.2.0): implied element before the arcane/neutral default; `locked_terms` as phrases; tier words only when they describe scale; AoE primary by role; shake column as a cap (`hit_spark` none at T1-T2); a user value that breaks a patch clause; `hitbox.size_studs` meaning; `MeshPart` and `CameraShake` props; Beam/Trail strip textures; recording a skipped T4+ question; patch counts for T4-T5. The eval has not been re-run against the new wording.

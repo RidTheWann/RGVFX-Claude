@@ -21,6 +21,7 @@ EXAMPLE_NAMES = [
     "heal_aura_t2",
     "grenade_explosion_t1",
     "heal_burst_t2",
+    "ice_nova_ultimate_t4",
     "lightning_hitspark_t1",
 ]
 
@@ -68,7 +69,7 @@ def test_rules_constants():
     assert rules.BRANCHES["slash"]["duration_s"] == (0.3, 0.6)
     assert rules.TIERS[3] == {"layers": (6, 8), "max_emitters": 8, "max_lights": 1, "max_alive": 150}
     assert rules.BUILD_SCOPE == {"branches": {"slash", "projectile", "aoe", "aura", "hit_spark",
-                                                "explosion", "heal"}, "max_tier": 3}
+                                                "explosion", "heal"}, "max_tier": 4}
     assert rules.ROBLOX["grids"] == {"1x1": 1, "2x2": 2, "4x4": 4, "8x8": 8}
     assert "slash_arc" in rules.BLENDER_RECIPES and "hitspark" in rules.AE_RECIPES
 
@@ -380,7 +381,7 @@ def test_V01_white_body(spec):
 # -------------------------------------------------------------- build scope
 
 def test_not_buildable(spec):
-    spec["tier"] = 4
+    spec["tier"] = 5
     ok, reason = cs.is_buildable(spec)
     assert ok is False and "tier" in reason
     s = load("ice_projectile_t2")
@@ -455,3 +456,74 @@ def test_fuzz_every_node_never_raises(name):
                 cs.is_buildable(s)
             except Exception as e:  # noqa: BLE001
                 raise AssertionError(f"crash at {path} = {rep!r}: {e!r}") from e
+
+
+# ------------------------------------------------- screen fx, camera shots, events
+
+def _cam_layer(cls, start, dur, props, **extra):
+    layer = {"id": f"cam_{start}_{dur}_{len(props)}", "role": "camera", "primary": False,
+             "start_f": start, "dur_f": dur, "blend": "additive", "source": "roblox_native",
+             "texture": None, "roblox": {"class": cls, "props": props}}
+    layer.update(extra)
+    return layer
+
+
+def _rules(spec):
+    return {(i.rule, i.level) for i in cs.check_spec(spec)}
+
+
+def test_cinematic_example_is_clean_and_buildable():
+    s = load("ice_nova_ultimate_t4")
+    assert cs.check_spec(s) == []
+    assert cs.is_buildable(s)[0] is True
+    visual = [ly for ly in s["layers"] if ly["roblox"]["class"] not in rules.CAMERA_CLASSES]
+    assert len(s["layers"]) > rules.TIERS[4]["layers"][1] >= len(visual)  # camera layers cost no slot
+
+
+def test_screen_fx_rules():
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("ScreenFx", 30, 2, {"Kind": "wobble"}))
+    assert ("C01", "error") in _rules(s)
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("ScreenFx", 40, 9, {"Kind": "impact_frame"}))
+    assert ("C01", "error") in _rules(s)  # longer than 4 frames
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("ScreenFx", 40, 6, {"Kind": "fov_punch", "FovDelta": 90}))
+    assert ("C01", "error") in _rules(s)
+    s = load("fire_slash_t3")  # tier 3: no screen effects
+    s["layers"].append(_cam_layer("ScreenFx", 4, 2, {"Kind": "impact_frame"}))
+    assert ("C01", "error") in _rules(s)
+
+
+def test_flash_frequency_limit():
+    s = load("ice_nova_ultimate_t4")
+    for start in (24, 30, 36):  # with the impact frame at f20: four flashes inside one second
+        s["layers"].append(_cam_layer("ScreenFx", start, 2, {"Kind": "flash", "Intensity": 0.5 + start / 100}))
+    assert ("C02", "error") in _rules(s)
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("ScreenFx", 60, 3, {"Kind": "flash"}))  # two flashes, 40 f apart
+    assert ("C02", "error") not in _rules(s)
+
+
+def test_camera_shot_rules():
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("CameraShot", 10, 20, {"From": [0, 5, 10], "LookAt": [0, 0, 0]}))
+    assert ("C03", "error") in _rules(s)  # overlaps the existing shots
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("CameraShot", 40, 10, {"From": [0, 5, 10]}))
+    assert ("C03", "error") in _rules(s)  # LookAt missing
+    s = load("ice_nova_ultimate_t4")
+    s["layers"].append(_cam_layer("CameraShot", 40, 10, {"From": [0, 5, 10], "LookAt": [0, 0, 0], "Fov": 500}))
+    assert ("C03", "error") in _rules(s)
+
+
+def test_event_rules():
+    s = load("fire_slash_t3")  # events are allowed at every tier
+    s["events"] = [{"name": "hit", "kind": "hit", "f": 4, "note": "apply damage"}]
+    assert cs.check_spec(s) == []
+    for bad in ({"name": "Hit!", "kind": "hit", "f": 4}, {"name": "hit", "kind": "boom", "f": 4},
+                {"name": "hit", "kind": "hit", "f": 9999}, {"name": "hit", "kind": "hit", "f": 4, "damage": 50}):
+        s["events"] = [bad]
+        assert ("E01", "error") in _rules(s), bad
+    s["events"] = [{"name": "hit", "kind": "hit", "f": 4}, {"name": "hit", "kind": "anim", "f": 6}]
+    assert ("E01", "error") in _rules(s)  # duplicate name

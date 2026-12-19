@@ -46,11 +46,33 @@ local Play = require(RS.RGVFX.Play)
 Play.play(RS.RGVFX["<id>"], CFrame.new(0, 5, 0))
 ```
 
-`Play.play(template, cframe, parent?)` clones the template, places it, fires each layer after its `EmitDelay`, and cleans up afterwards. For a looping effect it returns the clone and leaves it running; end it with `Play.stop(clone)`. Camera shake runs only on a client.
+`Play.play(template, cframe, parent?, options?)` clones the template, places it, fires each layer after its `EmitDelay`, and cleans up afterwards. For a looping effect it returns the clone and leaves it running; end it with `Play.stop(clone)`. Camera shake, screen effects and cutscene shots run only on a client.
+
+Tier 4 effects can carry screen effects, cutscene shots and timeline events. From a LocalScript:
+
+```lua
+Play.play(RS.RGVFX["<id>"], hitCFrame, nil, {
+    cutscene = true,                         -- play the CameraShot layers, then hand the camera back
+    subjects = { casterCharacter, target },  -- drawn as silhouettes during an impact frame
+    onEvent = function(name, kind, clone, note)
+        if kind == "hit" then
+            -- ask the server to apply damage here
+        elseif kind == "anim" then
+            -- play the animation track that belongs to `name`
+        end
+    end,
+})
+```
+
+- Without `cutscene = true` the camera is never taken; the rest of the effect plays as usual.
+- `Play.screenFxEnabled = false` skips every screen effect (offer it as a "reduce flashing" setting).
+- Events are only reported; the effect never deals damage, plays an animation or a sound. Decide damage on the server.
+- In Studio's Edit mode (no running client) screen effects, shots and shake do not play: preview them in a Play Solo test.
 
 ## Limits to tell the user
 
-- No gameplay wiring: hitbox size and damage frame in the spec are guidance for the developer.
+- No gameplay wiring: the hitbox size is guidance and `events` only report frames; damage, animation and sound are the game's code.
+- Screen effects, cutscene shots and events have been compiled and run against a mock of the Roblox API, not inside Studio.
 - A `Trail` only draws while the effect moves; a static preview shows none.
 - Roblox has no true distortion or refraction.
 - Flipbooks can be disabled on low-memory devices: test on a phone.

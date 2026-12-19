@@ -1,0 +1,1297 @@
+{
+  "rgvfx_spec": 1,
+  "id": "ice_nova_ultimate",
+  "purpose": "A wide frozen nova around the ice mage: a charging ring warns everyone inside it, then a crown of giant ice spikes freezes the whole area at once.",
+  "branch": "aoe",
+  "role": "payoff",
+  "element": "ice",
+  "style": "stylized_toon",
+  "tier": 4,
+  "loop": false,
+  "locked_terms": [
+    "ice mage",
+    "ultimate"
+  ],
+  "timing": {
+    "fps": 30,
+    "total_f": 90,
+    "phases": [
+      {
+        "name": "telegraph",
+        "start_f": 0,
+        "end_f": 20
+      },
+      {
+        "name": "impact",
+        "start_f": 20,
+        "end_f": 28
+      },
+      {
+        "name": "sustain",
+        "start_f": 28,
+        "end_f": 62
+      },
+      {
+        "name": "dissipation",
+        "start_f": 62,
+        "end_f": 90
+      }
+    ]
+  },
+  "palette": {
+    "core": "#FFFFFF",
+    "mid": "#5CC8F2",
+    "edge": "#2E6FA8",
+    "smoke": null
+  },
+  "hitbox": {
+    "shape": "cylinder",
+    "size_studs": [
+      12,
+      10
+    ]
+  },
+  "camera": {
+    "distance": "third_person",
+    "shake": "medium"
+  },
+  "layers": [
+    {
+      "id": "ring_edge",
+      "role": "telegraph",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 28,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "ring_edge_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Speed": [
+            0.01,
+            0.01
+          ],
+          "EmissionDirection": "Top",
+          "Orientation": "VelocityPerpendicular",
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0
+          ],
+          "Rate": 0,
+          "Lifetime": [
+            0.93,
+            0.93
+          ],
+          "Size": [
+            [
+              0,
+              27
+            ],
+            [
+              0.15,
+              24
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.08,
+              0.05
+            ],
+            [
+              0.75,
+              0.05
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#5CC8F2"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 1.5,
+          "ZOffset": 0.3
+        }
+      }
+    },
+    {
+      "id": "frost_fill",
+      "role": "decal",
+      "primary": false,
+      "start_f": 2,
+      "dur_f": 88,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "frost_fill_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Speed": [
+            0.01,
+            0.01
+          ],
+          "EmissionDirection": "Top",
+          "Orientation": "VelocityPerpendicular",
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0
+          ],
+          "Rate": 0,
+          "Lifetime": [
+            2.93,
+            2.93
+          ],
+          "Size": [
+            [
+              0,
+              24
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.06,
+              0.82
+            ],
+            [
+              0.2,
+              0.82
+            ],
+            [
+              0.24,
+              0.7
+            ],
+            [
+              0.7,
+              0.76
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#BFF3FF"
+            ],
+            [
+              0.5,
+              "#5CC8F2"
+            ],
+            [
+              1,
+              "#2E6FA8"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "ZOffset": 0.1
+        }
+      }
+    },
+    {
+      "id": "charge_motes",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 3,
+      "dur_f": 17,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_dot_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 30,
+          "Lifetime": [
+            0.3,
+            0.45
+          ],
+          "Speed": [
+            14,
+            22
+          ],
+          "SpreadAngle": [
+            180,
+            180
+          ],
+          "Shape": "Sphere",
+          "ShapeStyle": "Surface",
+          "ShapeInOut": "Inward",
+          "Size": [
+            [
+              0,
+              0.1
+            ],
+            [
+              0.3,
+              0.4
+            ],
+            [
+              1,
+              0.1
+            ]
+          ],
+          "Squash": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0.4
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.1,
+              0.1
+            ],
+            [
+              0.8,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#5CC8F2"
+            ],
+            [
+              1,
+              "#FFFFFF"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Orientation": "VelocityParallel",
+          "Drag": 0.1,
+          "Rotation": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "nova_spikes",
+      "role": "core",
+      "primary": true,
+      "start_f": 20,
+      "dur_f": 42,
+      "blend": "alpha",
+      "source": "ae_flipbook",
+      "texture": {
+        "file": "ice_spikes_2x2.png",
+        "grid": "2x2",
+        "frames": 4,
+        "size_px": 1024,
+        "bg": "rgba",
+        "mode": "Random",
+        "recipe": "sheet_comp"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 14,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            1.2,
+            1.4
+          ],
+          "Speed": [
+            0.01,
+            0.01
+          ],
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "EmissionDirection": "Top",
+          "Shape": "Disc",
+          "ShapeStyle": "Volume",
+          "Size": [
+            [
+              0,
+              1
+            ],
+            [
+              0.06,
+              11
+            ],
+            [
+              0.11,
+              10
+            ],
+            [
+              0.8,
+              10
+            ],
+            [
+              1,
+              8.5
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.75,
+              0.1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              0.1,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#5CC8F2"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.5,
+          "Orientation": "FacingCameraWorldUp",
+          "Rotation": [
+            -10,
+            10
+          ],
+          "RotSpeed": [
+            0,
+            0
+          ],
+          "FlipbookLayout": "Grid2x2",
+          "FlipbookMode": "Random"
+        }
+      }
+    },
+    {
+      "id": "nova_flash",
+      "role": "glow",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 3,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "star_flash_2x2.png",
+        "grid": "2x2",
+        "frames": 3,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "star_flash"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.1,
+            0.1
+          ],
+          "Speed": [
+            0,
+            0
+          ],
+          "Size": [
+            [
+              0,
+              5
+            ],
+            [
+              0.2,
+              14
+            ],
+            [
+              1,
+              11
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.25
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              1,
+              "#BFF3FF"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Brightness": 3,
+          "ZOffset": 0.8,
+          "Rotation": [
+            -20,
+            20
+          ],
+          "FlipbookLayout": "Grid2x2",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "frost_ring_1",
+      "role": "shockwave",
+      "primary": false,
+      "start_f": 21,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "shockwave_ring_4x4.png",
+        "grid": "4x4",
+        "frames": 7,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "shockwave_ring"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Speed": [
+            0.01,
+            0.01
+          ],
+          "EmissionDirection": "Top",
+          "Orientation": "VelocityPerpendicular",
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0
+          ],
+          "Rate": 0,
+          "Lifetime": [
+            0.26,
+            0.26
+          ],
+          "Size": [
+            [
+              0,
+              4
+            ],
+            [
+              0.3,
+              20
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.1
+            ],
+            [
+              0.5,
+              0.4
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              0.3,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#5CC8F2"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "ZOffset": 0.2,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "frost_ring_2",
+      "role": "shockwave",
+      "primary": false,
+      "start_f": 27,
+      "dur_f": 10,
+      "blend": "additive",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "shockwave_ring_4x4.png",
+        "grid": "4x4",
+        "frames": 7,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot",
+        "recipe": "shockwave_ring"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 1,
+        "props": {
+          "Speed": [
+            0.01,
+            0.01
+          ],
+          "EmissionDirection": "Top",
+          "Orientation": "VelocityPerpendicular",
+          "SpreadAngle": [
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0
+          ],
+          "Rate": 0,
+          "Lifetime": [
+            0.33,
+            0.33
+          ],
+          "Size": [
+            [
+              0,
+              4
+            ],
+            [
+              0.3,
+              20
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0.45
+            ],
+            [
+              0.5,
+              0.65
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#2E6FA8"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "ZOffset": 0.15,
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "shards",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 23,
+      "dur_f": 26,
+      "blend": "alpha",
+      "source": "roblox_native",
+      "texture": {
+        "file": "shard_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 30,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            0.5,
+            0.8
+          ],
+          "Speed": [
+            14,
+            26
+          ],
+          "SpreadAngle": [
+            50,
+            50
+          ],
+          "EmissionDirection": "Top",
+          "Size": [
+            [
+              0,
+              0.7
+            ],
+            [
+              0.6,
+              0.5
+            ],
+            [
+              1,
+              0.12
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              0
+            ],
+            [
+              0.7,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              0.4,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#2E6FA8"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0,
+          "Drag": 0.3,
+          "Acceleration": [
+            0,
+            -35,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -220,
+            220
+          ]
+        }
+      }
+    },
+    {
+      "id": "orbit_glints",
+      "role": "secondary",
+      "primary": false,
+      "start_f": 30,
+      "dur_f": 24,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": {
+        "file": "spark_dot_1x1.png",
+        "grid": "1x1",
+        "frames": 1,
+        "size_px": 512,
+        "bg": "black",
+        "mode": "OneShot"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "props": {
+          "Rate": 14,
+          "Lifetime": [
+            0.8,
+            1.2
+          ],
+          "Speed": [
+            0.5,
+            2
+          ],
+          "SpreadAngle": [
+            180,
+            180
+          ],
+          "Shape": "Cylinder",
+          "ShapeStyle": "Volume",
+          "Size": [
+            [
+              0,
+              0
+            ],
+            [
+              0.2,
+              0.28
+            ],
+            [
+              1,
+              0.05
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.1,
+              0
+            ],
+            [
+              0.6,
+              0.3
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#FFFFFF"
+            ],
+            [
+              1,
+              "#5CC8F2"
+            ]
+          ],
+          "LightEmission": 1,
+          "LightInfluence": 0,
+          "Drag": 0.6,
+          "Acceleration": [
+            0,
+            3,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -60,
+            60
+          ]
+        }
+      }
+    },
+    {
+      "id": "frost_mist",
+      "role": "smoke",
+      "primary": false,
+      "start_f": 25,
+      "dur_f": 63,
+      "blend": "alpha",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "mist_puff_4x4.png",
+        "grid": "4x4",
+        "frames": 16,
+        "size_px": 512,
+        "bg": "rgba",
+        "mode": "OneShot",
+        "recipe": "erosion_puff"
+      },
+      "roblox": {
+        "class": "ParticleEmitter",
+        "emit_count": 10,
+        "props": {
+          "Rate": 0,
+          "Lifetime": [
+            1.5,
+            2.0
+          ],
+          "Speed": [
+            0.5,
+            2
+          ],
+          "SpreadAngle": [
+            75,
+            75
+          ],
+          "EmissionDirection": "Top",
+          "Size": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "Transparency": [
+            [
+              0,
+              1
+            ],
+            [
+              0.15,
+              0.65
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "Color": [
+            [
+              0,
+              "#BFF3FF"
+            ],
+            [
+              1,
+              "#5CC8F2"
+            ]
+          ],
+          "LightEmission": 0,
+          "LightInfluence": 0.5,
+          "ZOffset": -0.5,
+          "Acceleration": [
+            0,
+            -0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            360
+          ],
+          "RotSpeed": [
+            -20,
+            20
+          ],
+          "FlipbookLayout": "Grid4x4",
+          "FlipbookMode": "OneShot"
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "role": "light",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 5,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "PointLight",
+        "props": {
+          "Brightness": 4,
+          "Range": 20,
+          "Color": "#BFF3FF",
+          "Shadows": false
+        }
+      }
+    },
+    {
+      "id": "cam_shake",
+      "role": "camera",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 6,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "CameraShake",
+        "props": {}
+      }
+    },
+    {
+      "id": "cold_grade",
+      "role": "camera",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 30,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "ScreenFx",
+        "props": {
+          "Kind": "grade",
+          "Color": "#BFE4FF",
+          "Saturation": -0.35,
+          "Contrast": 0.15,
+          "FadeIn": 0.3,
+          "FadeOut": 0.3
+        }
+      }
+    },
+    {
+      "id": "impact_frame",
+      "role": "camera",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 2,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "ScreenFx",
+        "props": {
+          "Kind": "impact_frame",
+          "Style": "white"
+        }
+      }
+    },
+    {
+      "id": "fov_punch",
+      "role": "camera",
+      "primary": false,
+      "start_f": 22,
+      "dur_f": 10,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "ScreenFx",
+        "props": {
+          "Kind": "fov_punch",
+          "FovDelta": 14
+        }
+      }
+    },
+    {
+      "id": "shot_charge",
+      "role": "camera",
+      "primary": false,
+      "start_f": 0,
+      "dur_f": 20,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "CameraShot",
+        "props": {
+          "From": [
+            0,
+            5,
+            16
+          ],
+          "To": [
+            0,
+            3.5,
+            9
+          ],
+          "LookAt": [
+            0,
+            3,
+            0
+          ],
+          "Fov": 60,
+          "FovTo": 48,
+          "Ease": "in"
+        }
+      }
+    },
+    {
+      "id": "shot_nova",
+      "role": "camera",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 8,
+      "blend": "additive",
+      "source": "roblox_native",
+      "texture": null,
+      "roblox": {
+        "class": "CameraShot",
+        "props": {
+          "From": [
+            14,
+            9,
+            20
+          ],
+          "To": [
+            16,
+            10,
+            23
+          ],
+          "LookAt": [
+            0,
+            4,
+            0
+          ],
+          "Fov": 75,
+          "Ease": "out"
+        }
+      }
+    }
+  ],
+  "budget": {
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "max_emitters": 12,
+    "max_alive": 250
+  },
+  "patches": [
+    "AE01",
+    "B03",
+    "BL01",
+    "BL02",
+    "R01",
+    "R02",
+    "R03",
+    "R10",
+    "R14",
+    "R15",
+    "R17",
+    "U01",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "U08",
+    "U13",
+    "U15"
+  ],
+  "assumptions": [
+    {
+      "field": "tier",
+      "value": 4,
+      "reason": "'ultimate' is a scale word and the top rung of the three-step kit ladder (basic quietest, ultimate loudest)"
+    },
+    {
+      "field": "timing.total_f",
+      "value": 90,
+      "reason": "3.0 s, the longest of the kit and the top of the AoE range"
+    },
+    {
+      "field": "timing.phases.telegraph",
+      "value": "f0-20",
+      "reason": "assumed dodgeable: 0.67 s of ring and inward charge before the hit"
+    },
+    {
+      "field": "timing.phases.sustain",
+      "value": "f28-62",
+      "reason": "the spike crown stands frozen for about 1.2 s; damage is assumed to land once, at f20"
+    },
+    {
+      "field": "hitbox.size_studs",
+      "value": [
+        12,
+        10
+      ],
+      "reason": "12-stud radius, top of the AoE range and 1.5x the ground spikes; 10 studs tall, the height of the spikes"
+    },
+    {
+      "field": "hitbox.origin",
+      "value": "the caster",
+      "reason": "assumed to be centred on the mage"
+    },
+    {
+      "field": "camera.shake",
+      "value": "medium",
+      "reason": "the most tier 4 allows; fired once at f20"
+    },
+    {
+      "field": "layers.nova_spikes.texture",
+      "value": "ice_spikes_2x2.png",
+      "reason": "same sheet as the ground spikes at 1.7x the size, so the kit shares one shape language and one upload"
+    },
+    {
+      "field": "layers.nova_spikes.blend",
+      "value": "alpha",
+      "reason": "ice is solid matter, so the spikes are opaque alpha sprites with a white tip instead of an additive glow"
+    },
+    {
+      "field": "mesh layers",
+      "value": "none",
+      "reason": "giant spikes stay sprites; mesh crystals would be the next upgrade"
+    },
+    {
+      "field": "palette.smoke",
+      "value": null,
+      "reason": "ice leaves no smoke; the mist uses the pale ice blues, so no dark backing (patch R04) is applied"
+    },
+    {
+      "field": "style",
+      "value": "stylized_toon",
+      "reason": "most common Roblox look; no RGVFX/style.json found in the project"
+    },
+    {
+      "field": "camera.distance",
+      "value": "third_person",
+      "reason": "default Roblox camera; no camera was stated"
+    },
+    {
+      "field": "budget.devices",
+      "value": [
+        "desktop",
+        "mobile"
+      ],
+      "reason": "mobile-safe version is designed first by default"
+    },
+    {
+      "field": "branch",
+      "value": "aoe",
+      "reason": "'ultimate' names no shape; a wide freeze centred on the mage"
+    },
+    {
+      "field": "screen response",
+      "value": "one white impact frame, a cold grade and an FOV punch",
+      "reason": "tier 4 screen response; one full-screen flash only, well under three per second"
+    },
+    {
+      "field": "cutscene",
+      "value": "two shots, 0.93 s",
+      "reason": "optional: plays only when the game calls Play.play with cutscene = true"
+    },
+    {
+      "field": "events",
+      "value": "cast at f0, hit at f20",
+      "reason": "the game applies damage and plays the cast animation; the effect does neither"
+    }
+  ],
+  "acceptance": [
+    "The ring edge sits on the 12-stud radius from f0 and motes streak inward to the mage from f3 to f20",
+    "Fourteen spikes are at full height, about 10 studs, by f23 and all of them stand inside the ring",
+    "Two frost rings cross the ground, starting at f21 and f27; the second is visibly dimmer and neither passes the ring edge",
+    "Spikes are gone by f62, mist and ground frost by f90, with nothing popping out",
+    "Exactly one white impact frame, 2 frames long, on the hit frame (f20); no other full-screen flash",
+    "With cutscene = true the camera pushes in for 20 frames, cuts wide on f20, and is handed back unchanged by f28"
+  ],
+  "events": [
+    {
+      "name": "cast",
+      "kind": "anim",
+      "f": 0,
+      "note": "caster raises the staff; hold until f20"
+    },
+    {
+      "name": "charge_sound",
+      "kind": "sound",
+      "f": 3,
+      "note": "rising ice crackle"
+    },
+    {
+      "name": "nova_hit",
+      "kind": "hit",
+      "f": 20,
+      "note": "damage everything inside the 12-stud radius, once"
+    },
+    {
+      "name": "recover",
+      "kind": "anim",
+      "f": 28,
+      "note": "caster lowers the staff"
+    }
+  ]
+}
