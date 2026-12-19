@@ -72,7 +72,8 @@ Play.play(RS.RGVFX["<id>"], hitCFrame, nil, {
 ## Limits to tell the user
 
 - No gameplay wiring: the hitbox size is guidance and `events` only report frames; damage, animation and sound are the game's code.
-- Screen effects, cutscene shots and events have been compiled and run against a mock of the Roblox API, not inside Studio.
+- Screen effects (including the GUI overlay), cutscene shots and events have been compiled and run against a mock of the Roblox API, not inside Studio.
+- A `ScreenFx` overlay is an `ImageLabel` in the local player's `PlayerGui`; it needs its texture uploaded like any other, and shows the placeholder until then.
 - A `Trail` only draws while the effect moves; a static preview shows none.
 - Roblox has no true distortion or refraction.
 - Flipbooks can be disabled on low-memory devices: test on a phone.

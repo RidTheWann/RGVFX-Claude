@@ -530,11 +530,27 @@ def _screen_fx(c, s):
             if not (_num(d) and d != 0 and abs(d) <= fx["max_fov_delta"]):
                 c.err("C01", f"{p}.roblox.props.FovDelta",
                       f"FovDelta must be a non-zero number within +/-{fx['max_fov_delta']} degrees")
-        if kind in ("flash", "grade") and "Color" in props:
+        if kind == "overlay":
+            tex = ly.get("texture")
+            if not isinstance(tex, dict):
+                c.err("C01", f"{p}.texture", "a ScreenFx overlay needs a texture (the image it shows)")
+            elif tex.get("bg") != "rgba":
+                c.err("C01", f"{p}.texture.bg", "an overlay texture must have bg 'rgba'; "
+                                                "a black background would cover the screen")
+            tr = props.get("Transparency", 0)
+            if not (_num(tr) and 0 <= tr < 1):
+                c.err("C01", f"{p}.roblox.props.Transparency", "Transparency must be a number from 0 up to 1")
+            fps = props.get("Fps", 15)
+            if not (_num(fps) and 1 <= fps <= R.ROBLOX["max_flipbook_fps"]):
+                c.err("C01", f"{p}.roblox.props.Fps", f"Fps must be 1-{R.ROBLOX['max_flipbook_fps']}")
+        elif ly.get("texture") is not None:
+            c.err("C01", f"{p}.texture", f"a ScreenFx {kind} takes no texture; use null")
+        if kind in ("flash", "grade", "overlay") and "Color" in props:
             _hex(c, f"{p}.roblox.props.Color", props["Color"])
-        if kind in fx["flash_kinds"] and _int(ly.get("start_f")):
+        short_overlay = kind == "overlay" and _int(dur) and dur <= fx["overlay_flash_max_f"]
+        if (_in(kind, fx["flash_kinds"]) or short_overlay) and _int(ly.get("start_f")):
             flashes.append(ly["start_f"])
-    flashes.sort()
+    flashes = sorted(set(flashes))      # effects that start on the same frame are one flash
     limit = fx["max_flashes_per_second"]
     for j in range(len(flashes) - limit):
         if flashes[j + limit] - flashes[j] < R.FPS:

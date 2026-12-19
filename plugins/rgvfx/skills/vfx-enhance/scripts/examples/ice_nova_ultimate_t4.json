@@ -1068,6 +1068,34 @@
       }
     },
     {
+      "id": "speed_lines",
+      "role": "camera",
+      "primary": false,
+      "start_f": 20,
+      "dur_f": 8,
+      "blend": "alpha",
+      "source": "blender_flipbook",
+      "texture": {
+        "file": "speed_lines_2x2.png",
+        "grid": "2x2",
+        "frames": 4,
+        "size_px": 1024,
+        "bg": "rgba",
+        "mode": "Random",
+        "recipe": "speed_lines"
+      },
+      "roblox": {
+        "class": "ScreenFx",
+        "props": {
+          "Kind": "overlay",
+          "Color": "#FFFFFF",
+          "Transparency": 0.15,
+          "Fps": 15,
+          "FadeOut": 0.1
+        }
+      }
+    },
+    {
       "id": "shot_charge",
       "role": "camera",
       "primary": false,
@@ -1143,6 +1171,7 @@
   },
   "patches": [
     "AE01",
+    "AE04",
     "B03",
     "BL01",
     "BL02",
@@ -1266,7 +1295,8 @@
     "Two frost rings cross the ground, starting at f21 and f27; the second is visibly dimmer and neither passes the ring edge",
     "Spikes are gone by f62, mist and ground frost by f90, with nothing popping out",
     "Exactly one white impact frame, 2 frames long, on the hit frame (f20); no other full-screen flash",
-    "With cutscene = true the camera pushes in for 20 frames, cuts wide on f20, and is handed back unchanged by f28"
+    "With cutscene = true the camera pushes in for 20 frames, cuts wide on f20, and is handed back unchanged by f28",
+    "Speed lines frame the wide shot from f20 to f28, redraw every 2 frames, leave the centre clear, and stay visible through the white impact frame"
   ],
   "events": [
     {

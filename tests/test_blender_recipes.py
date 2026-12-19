@@ -90,3 +90,54 @@ def test_each_element_renders(tmp_path, element, bg, grid):
 def test_unknown_element_reports(tmp_path):
     (res,) = run_calls(tmp_path, [{"fn": "run_job", "args": [job(tmp_path, "nope")]}])
     assert res["ok"] is False and "slash_arc" in res["known"]
+
+
+TOON = ["toon_fire", "toon_smoke", "lightning", "ground_crack", "scorch", "ring_toon",
+        "ripple_loop", "glint", "magic_circle", "impact_splat", "aura_loop"]
+FULL_CELL = ["tile_streaks", "tile_bands", "tile_caustic", "trail_fire", "lightning_tile",
+             "speed_lines"]
+
+
+@pytest.mark.parametrize("element", TOON)
+def test_toon_element_renders(tmp_path, element):
+    j = job(tmp_path, element, grid=2, cell_px=64)
+    res, stats = run_calls(tmp_path, [
+        {"fn": "run_job", "args": [j]},
+        {"fn": "_sheet_stats", "args": [str(tmp_path / "out" / f"{element}_2x2.png"), 2]}])
+    assert res["ok"] and res["fits"] and res["engine"] == "CYCLES"
+    assert res["sheet"]["max_extent_fraction"] <= 0.92           # 64 px cells quantise the edge
+    assert max(c["max_rgb"] for c in stats["cells"]) > 0.5       # something is drawn
+
+
+@pytest.mark.parametrize("element", FULL_CELL)
+def test_full_cell_element_renders(tmp_path, element):
+    j = job(tmp_path, element, grid=1, cell_px=128)
+    res, stats = run_calls(tmp_path, [
+        {"fn": "run_job", "args": [j]},
+        {"fn": "_sheet_stats", "args": [str(tmp_path / "out" / f"{element}_1x1.png"), 1]}])
+    assert res["ok"] and res["fits"]
+    assert 0.01 < stats["cells"][0]["mean_rgb"] < 0.9            # neither empty nor a flat fill
+
+
+def test_tiling_texture_wraps(tmp_path):
+    """The left and right columns differ no more than two neighbouring columns do."""
+    j = job(tmp_path, "tile_streaks", grid=1, cell_px=128)
+    _, wrap = run_calls(tmp_path, [
+        {"fn": "run_job", "args": [j]},
+        {"fn": "_wrap_stats", "args": [str(tmp_path / "out" / "tile_streaks_1x1.png")]}])
+    assert wrap["wrap"] <= wrap["adjacent"] * 2.0 + 0.005
+
+
+def test_fire_loop_closes(tmp_path):
+    """Last-to-first frame step is no bigger than an ordinary frame step."""
+    j = job(tmp_path, "toon_fire", grid=4, cell_px=64)
+    _, loop = run_calls(tmp_path, [
+        {"fn": "run_job", "args": [j]},
+        {"fn": "_loop_stats", "args": [str(tmp_path / "out" / "toon_fire_4x4_frames")]}])
+    assert loop["last_first"] <= loop["adjacent"] * 1.5 + 0.005
+
+
+def test_background_run_never_uses_eevee(tmp_path):
+    j = job(tmp_path, "glint", grid=2, cell_px=64, engine="BLENDER_EEVEE")
+    (res,) = run_calls(tmp_path, [{"fn": "run_job", "args": [j]}])
+    assert res["ok"] and res["engine"] == "CYCLES"

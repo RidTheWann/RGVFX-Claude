@@ -330,10 +330,11 @@ SCREEN_FX_PROPS = {
     "grade": {"Color": "Color3", "Saturation": "number", "Contrast": "number",
               "Brightness": "number", "FadeIn": "number", "FadeOut": "number"},
     "fov_punch": {"FovDelta": "number"},
+    "overlay": {"Color": "Color3", "Transparency": "number", "FadeOut": "number", "Fps": "number"},
 }
 
 
-def _screen_fx_block(layer) -> list[str]:
+def _screen_fx_block(layer, asset_ids=None) -> list[str]:
     """A ScreenFx layer becomes a Configuration whose attributes the Play module reads."""
     lid = layer["id"]
     props = dict(layer["roblox"].get("props") or {})
@@ -365,6 +366,21 @@ def _screen_fx_block(layer) -> list[str]:
         except ValueError as e:
             raise ValueError(f"layer {lid!r}: prop {name!r}: {e}") from None
         lines.append(f'inst:SetAttribute({lua_str(name)}, {lua})')
+    if kind == "overlay":
+        tex = layer.get("texture") or {}
+        file = tex.get("file")
+        if not file:
+            raise ValueError(f"layer {lid!r}: a ScreenFx overlay needs a texture")
+        ids = asset_ids or {}
+        uri = _asset_uri(file, ids[file]) if file in ids else PLACEHOLDER_TEXTURE
+        lines += [
+            f'inst:SetAttribute("Image", {lua_str(uri)})',
+            f'inst:SetAttribute("TextureFile", {lua_str(file)})',
+            f'inst:SetAttribute("NeedsTexture", {"false" if file in ids else "true"})',
+            f'inst:SetAttribute("Grid", {R.ROBLOX["grids"][tex["grid"]]})',
+            f'inst:SetAttribute("Frames", {int(tex["frames"])})',
+            f'inst:SetAttribute("SheetPx", {int(tex["size_px"])})',
+        ]
     lines.append("inst.Parent = model")
     label = lid if _IDENT_RE.match(lid) else json.dumps(lid)
     return [f"do -- layer {label} (ScreenFx)", *("\t" + ln for ln in lines), "end", ""]
@@ -471,7 +487,10 @@ def generate_build_script(spec: dict, asset_ids: dict[str, str] | None = None,
         if cls == "CameraShake":
             continue  # no instance; it only feeds the model's CameraShake attribute
         if cls == "ScreenFx":
-            body += _screen_fx_block(layer)
+            body += _screen_fx_block(layer, asset_ids)
+            overlay = (layer.get("texture") or {}).get("file")
+            if overlay and overlay not in asset_ids and overlay not in needs_texture:
+                needs_texture.append(overlay)
             continue
         if cls == "CameraShot":
             body += _camera_shot_block(layer)

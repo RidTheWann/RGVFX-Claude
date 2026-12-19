@@ -49,6 +49,11 @@ end
 CUTSCENE = SCENARIO + r"""
 local subject = Instance.new("Model")
 subject.Parent = workspace
+local player = Instance.new("Player")
+local playerGui = Instance.new("PlayerGui")
+playerGui.Name = "PlayerGui"
+playerGui.Parent = player
+game:GetService("Players").LocalPlayer = player
 local events = {}
 local clone = Play.play(template, CFrame.new(0, 0, 0), nil, {
 	cutscene = true,
@@ -68,8 +73,14 @@ advance(0.49) -- t = 0.69, two frames after the hit at 0.667
 check(cameraChildren("RGVFXImpactFrame") == 1, "the impact frame is on screen")
 check(subject:FindFirstChild("RGVFXImpactFrame") ~= nil, "the subject is drawn as a silhouette")
 check(camera.CFrame.Position.X >= 14, "the camera cut to the wide shot on the hit frame")
-
-advance(0.07) -- t = 0.76
+local overlay = playerGui:FindFirstChild("RGVFXOverlay")
+check(overlay ~= nil, "speed lines are drawn in the player's GUI, above the impact frame")
+local lines = overlay:FindFirstChild("Image")
+check(lines.ImageRectSize.X == 512 and lines.ImageTransparency == 0.15, "the overlay shows one 512 px cell of the sheet")
+local firstCell = lines.ImageRectOffset
+advance(0.07)
+check(lines.ImageRectOffset ~= firstCell, "the speed lines redraw (flipbook steps at 15 fps)")
+-- t = 0.76
 check(cameraChildren("RGVFXImpactFrame") == 0, "the impact frame lasted two frames")
 check(subject:FindFirstChild("RGVFXImpactFrame") == nil, "the silhouette is gone")
 check(camera.FieldOfView > 75, "the field-of-view punch is added on top of the shot")
@@ -79,6 +90,7 @@ check(camera.CameraType == Enum.CameraType.Custom, "the camera was handed back")
 advance(0.2) -- t = 1.26, the punch ended at 1.067
 check(near(camera.FieldOfView, 70), "the field of view is the player's own again, got " .. camera.FieldOfView)
 check(cameraChildren("RGVFXGrade") == 0, "the grade was removed")
+check(playerGui:FindFirstChild("RGVFXOverlay") == nil, "the overlay was removed")
 
 check(#events == 4, "four events, got " .. #events)
 check(events[1].name == "cast" and events[1].kind == "anim" and near(events[1].at, 0), "cast at f0")
@@ -159,7 +171,8 @@ def test_gameplay_mode_leaves_the_camera_alone(tmp_path, luau_cli):
     assert r.returncode == 0 and "SCENARIO_OK" in r.stdout, r.stdout + r.stderr
 
 
-@pytest.mark.parametrize("example", ["fire_slash_t3", "grenade_explosion_t1", "heal_burst_t2", "poison_aoe_t3"])
+@pytest.mark.parametrize("example", ["fire_slash_t3", "grenade_explosion_t1", "heal_burst_t2", "poison_aoe_t3",
+                                     "lightning_strike_t3"])
 def test_plain_effects_play_and_clean_up(tmp_path, luau_cli, example):
     scenario = SCENARIO + r"""
 local clone = Play.play(template, CFrame.new(0, 5, 0))

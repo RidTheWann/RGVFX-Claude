@@ -28,13 +28,34 @@ def _sheet_stats(path, grid):
             "alpha_max": float(px[..., 3].max()), "cells": cells}
 
 
+def _wrap_stats(path):
+    import numpy as np
+    import rgvfx_bl
+    lum = rgvfx_bl._load_pixels(path)[..., 0]
+    return {"wrap": float(np.abs(lum[:, 0] - lum[:, -1]).mean()),
+            "adjacent": float(np.abs(lum[:, 0] - lum[:, 1]).mean())}
+
+
+def _loop_stats(frames_dir):
+    import numpy as np
+    import rgvfx_bl
+    files = sorted(Path(frames_dir).glob("*.png"))
+    lum = [rgvfx_bl._load_pixels(str(f))[..., 0] for f in files]
+    steps = [float(np.abs(lum[i + 1] - lum[i]).mean()) for i in range(len(lum) - 1)]
+    return {"last_first": float(np.abs(lum[-1] - lum[0]).mean()),
+            "adjacent": sum(steps) / len(steps)}
+
+
+LOCAL = {"_sheet_stats": _sheet_stats, "_wrap_stats": _wrap_stats, "_loop_stats": _loop_stats}
+
+
 def main():
     job = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text())
     out = {"ok": True, "results": []}
     try:
         import rgvfx_bl
         for call in job["calls"]:
-            fn = _sheet_stats if call["fn"] == "_sheet_stats" else getattr(rgvfx_bl, call["fn"])
+            fn = LOCAL.get(call["fn"]) or getattr(rgvfx_bl, call["fn"])
             out["results"].append(fn(*call.get("args", [])))
     except Exception:
         out["ok"] = False

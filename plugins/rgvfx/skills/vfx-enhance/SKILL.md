@@ -56,7 +56,7 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 | 0 | Lock the user's words | Copy the user's nouns, adjectives and numbers verbatim, in their language, into `locked_terms`. | - |
 | 1 | Classify | Branch (one of 12), gameplay role, element, tier, style, loop or one-shot. | `references/taxonomy.md`, `references/tiers.md` |
 | 2 | Expand | Phases and frame timing at 30 fps, layer anatomy for the branch and tier, palette, shape, motion, variation. | `references/timing.md`, `references/elements.md`, `references/style-profile.md` |
-| 3 | Route production | Give each layer a `source` and, for authored textures, a `recipe`. | `references/tiers.md`, `references/spec-schema.md` |
+| 3 | Route production | Give each layer a `source` and, for authored textures, a `recipe`. | `references/tiers.md`, `references/recipes.md` |
 | 4 | Patch | Apply universal, branch, Roblox and tool patches; list their IDs in `patches`. | `references/patches.md`, `references/roblox-limits.md` |
 | 5 | Self-check | Write the spec, run the checker, fix every error, then show the result. | `references/spec-schema.md` |
 
@@ -96,7 +96,8 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 
 - Prefer `roblox_native`. Use `blender_flipbook`, `ae_flipbook` or `ae_texture` only for a layer that needs an authored shape or animation, and name the `recipe`.
 - If the user said an app is unavailable, do not route to it.
-- The recipes are the only authored shapes v1 can make. When none matches the shape the element wants (a jagged bolt, a rune, a feather), pick the closest recipe, say so under "What I assumed", and tell the user that file is the one to replace with their own art. Never invent a recipe name.
+- The recipes in [references/recipes.md](references/recipes.md) are the only authored shapes the build can make: read it before naming one. It has bolts, cracks, runes, cel fire and smoke, speed lines, and tiling textures for beams and trails. When none matches the shape the element wants (a feather, a chain), pick the closest recipe, say so under "What I assumed", and tell the user that file is the one to replace with their own art. Never invent a recipe name.
+- For an anime or cel look, follow "Rules for cel recipes" in that file: one hard-edged shape per moment over soft support, stepped playback, flat tones.
 - What the After Effects recipes can do: `hitspark` draws a star with streaks, `glow_grade` adds glow to frames Blender rendered, `sheet_comp` only packs an existing comp into a sheet. None of them draws a new shape.
 - `blender_mesh` layers are not built in v1 and make the spec harder to use; use sprites unless the user asks for meshes.
 - A `roblox_native` layer may still name a texture. `vfx-build` then renders one generic sprite for it, chosen by a keyword in the file name: `streak`/`tail`/`trail`/`shard` gives a stretched streak, `ring`/`shock`/`edge` a ring, `smoke`/`wisp`/`cloud`/`puff`/`dust` a soft puff, `star`/`sparkle`/`plus`/`flash` a four-point star, anything else a soft round glow. Name the file after the sprite you want (`spark_streak_1x1.png`), and count these under "no asset to author" in the brief.
@@ -120,6 +121,20 @@ Run the six stages in order, in one go. Read each reference when its stage needs
 
 If Python cannot run, apply the rules in `references/spec-schema.md` by hand and say that the automatic check was not run.
 
+## Skill effect or cutscene
+
+Most requests are **skill effects**: they play during gameplay, the player keeps the camera, and other players see them. A **cutscene** takes the camera for a second or more and only the caster sees the shots. Ask one thing: does the camera get taken? Only when the user says cutscene, cinematic, ultimate or finisher (or asks for camera moves) is the answer yes.
+
+An anime-looking skill effect does not need a cutscene. At any tier it gets its look from:
+
+- a `glint` or a short inward gather before the hit, so the eye is already on the spot;
+- one hard-edged cel shape per moment (`references/recipes.md`) over soft support, in three tones: white core, one body colour, one dark accent;
+- stepped playback for the cel shapes, and a hit that arrives within 2 to 4 frames;
+- a `hitstop` event (kind `custom`) on the hit frame, with the freeze length in `note`: 2 to 4 frames for a normal hit, 4 to 8 for a heavy one, none where it would delay other players' input. The game freezes the animation; the spec only marks the frame;
+- residue that outlasts the hit (cracks, a scorch, smoke, embers).
+
+Screen effects and camera shots are the extra layer a T4 cutscene adds on top of that, never a replacement for it.
+
 ## Cinematic effects (T4 and above)
 
 An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effect: shots, a hit, and a release. Read "Screen, camera and events" in `references/roblox-limits.md`, then:
@@ -128,6 +143,7 @@ An ultimate, a finisher or a "cutscene skill" is an edit, not just a bigger effe
 - Put the loudest things on the same frame: the hit `event`, the impact frame, the primary layer's peak and the light. Everything before that frame is quieter than everything on it.
 - Add `events` for everything the game must do: a `hit` at the start of `impact`, an `anim` for each pose the caster needs (cast, release, recover), a `sound` for the charge and the hit. Describe each in `note`.
 - Keep the gameplay version honest: the effect must still read without the cutscene, because the shots only play when the game asks for them and other players never see them.
+- On the hit frame, pair the impact frame with a `speed_lines` overlay: the overlay is drawn in the GUI, so it survives the white-out.
 - Flashes: at most three in any second, and say in the brief that players can turn screen effects off.
 - Say plainly what is not in the spec: the character animation itself, the sound files, mesh VFX (swirls, domes, shards) and motion or radial blur. Offer the closest sprite-based substitute.
 

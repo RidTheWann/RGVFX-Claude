@@ -79,7 +79,7 @@ A premium variant must stay at least as readable as the basic one and must not c
 | `light` | Dynamic light on the environment | additive | PointLight |
 | `camera` | Shake or screen response as its own layer (T4+) | additive | CameraShake |
 
-At T1–T3, camera response is the `camera.shake` field, not a layer. At T4+ it can also be `ScreenFx` layers (impact frame, flash, grade, FOV punch) and `CameraShot` layers (cutscene shots); these cost no layer slot. See `roblox-limits.md`.
+At T1–T3, camera response is the `camera.shake` field, not a layer. At T4+ it can also be `ScreenFx` layers (impact frame, flash, grade, FOV punch, image overlay) and `CameraShot` layers (cutscene shots); these cost no layer slot. See `roblox-limits.md`.
 
 The blend in this table is the usual one. A solid primary (ice spikes, rock, a dark body) may be `alpha` even in the `core` role.
 
@@ -90,7 +90,7 @@ Choose `source` per layer. Prefer the cheapest source that still reads; a T3 eff
 | `source` | Use when | `texture.recipe` (required) |
 |---|---|---|
 | `roblox_native` | Dots, soft blobs, streaks, simple rings, lights, trails: anything a single generic sprite or no texture can do | none |
-| `blender_flipbook` | The shape must animate or erode: slash arcs, rings, orbs, puffs | `slash_arc`, `shockwave_ring`, `glow_orb`, `spark_streak`, `star_flash`, `erosion_puff` |
+| `blender_flipbook` | The shape must animate, erode or tile: slash arcs, rings, puffs, bolts, cracks, runes, cel fire, scrolling beam textures | a Blender recipe from `recipes.md` |
 | `ae_flipbook` | Hand-timed 2D frames: hit-stars, stylized impacts | `hitspark`, `glow_grade`, `sheet_comp` |
 | `ae_texture` | A single graded still (soft glow, gradient ring) | `hitspark`, `glow_grade`, `sheet_comp` |
 | `blender_mesh` | Mesh debris, mesh slash or shock shapes (T4+; outside the v1 build scope) | none |

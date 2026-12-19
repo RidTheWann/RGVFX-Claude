@@ -58,7 +58,7 @@ A project style profile (`RGVFX/style.json`) keeps all effects of one game in th
 ## Scope (v1)
 
 - **Brief and spec:** all 12 effect types (slash, projectile, AoE, aura, explosion, beam, summon, heal, ambience, UI/screen, hit-spark, death/dissolve), tiers T1-T5.
-- **Build:** slash, projectile, AoE, aura, hit-spark, explosion and heal at tiers T1-T4. Tier 4 adds screen effects (impact frame, flash, colour grade, FOV punch), cutscene camera shots and timeline events your game listens to for damage, animation and sound. Other requests stop at the brief and spec.
+- **Build:** slash, projectile, AoE, aura, hit-spark, explosion and heal at tiers T1-T4. Tier 4 adds screen effects (impact frame, flash, colour grade, FOV punch, full-screen image overlays such as speed lines), cutscene camera shots and timeline events your game listens to for damage, animation and sound. Other requests stop at the brief and spec.
 - **Roblox output:** a rig and `play()`. The effect reports `hit`, `anim` and `sound` events at the right frame; applying damage, playing the animation and the sound is your game's code.
 - **Flashing:** full-screen effects are limited to three per second and can be switched off with `Play.screenFxEnabled = false`. Offer that as a setting in your game.
 

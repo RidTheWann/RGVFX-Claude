@@ -22,6 +22,7 @@ EXAMPLE_NAMES = [
     "grenade_explosion_t1",
     "heal_burst_t2",
     "ice_nova_ultimate_t4",
+    "lightning_strike_t3",
     "lightning_hitspark_t1",
 ]
 
@@ -527,3 +528,51 @@ def test_event_rules():
         assert ("E01", "error") in _rules(s), bad
     s["events"] = [{"name": "hit", "kind": "hit", "f": 4}, {"name": "hit", "kind": "anim", "f": 6}]
     assert ("E01", "error") in _rules(s)  # duplicate name
+
+
+# --------------------------------------------------------------- ScreenFx overlay
+
+def _ids(s):
+    return {i.rule for i in cs.check_spec(s)}
+
+
+def _overlay(s):
+    return next(ly for ly in s["layers"] if ly["roblox"]["props"].get("Kind") == "overlay")
+
+
+def test_overlay_needs_an_alpha_texture():
+    s = load("ice_nova_ultimate_t4")
+    _overlay(s)["texture"]["bg"] = "black"
+    assert "C01" in _ids(s)
+    s = load("ice_nova_ultimate_t4")
+    _overlay(s)["texture"] = None
+    assert "C01" in _ids(s)
+
+
+def test_overlay_props_are_bounded():
+    s = load("ice_nova_ultimate_t4")
+    _overlay(s)["roblox"]["props"]["Transparency"] = 1
+    assert "C01" in _ids(s)
+    s = load("ice_nova_ultimate_t4")
+    _overlay(s)["roblox"]["props"]["Fps"] = 60
+    assert "C01" in _ids(s)
+
+
+def test_other_screen_fx_take_no_texture():
+    s = load("ice_nova_ultimate_t4")
+    fx = next(ly for ly in s["layers"] if ly["roblox"]["props"].get("Kind") == "flash"
+              or ly["roblox"]["props"].get("Kind") == "impact_frame")
+    fx["texture"] = dict(_overlay(s)["texture"])
+    assert "C01" in _ids(s)
+
+
+def test_short_overlays_count_as_flashes_but_same_frame_is_one():
+    s = load("ice_nova_ultimate_t4")
+    assert "C02" not in _ids(s)                 # overlay starts with the impact frame: one flash
+    base = _overlay(s)
+    import copy
+    for n, start in enumerate((30, 36, 42)):
+        extra = copy.deepcopy(base)
+        extra["id"], extra["start_f"], extra["dur_f"] = f"pop_{n}", start, 2
+        s["layers"].append(extra)
+    assert "C02" in _ids(s)

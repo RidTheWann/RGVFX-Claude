@@ -49,6 +49,7 @@
 -- It also works on the server; the shake is skipped there.
 
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
@@ -247,6 +248,64 @@ local function screenGrade(camera: Camera, config: Instance, duration: number)
 	Debris:AddItem(effect, duration + CLEANUP_PADDING)
 end
 
+-- A full-screen image drawn over the picture (speed lines, an impact burst). It lives in the
+-- player's GUI, so post effects such as an impact frame do not wash it out. A sheet with a
+-- grid plays as a flipbook at `Fps`; a single image just holds and fades.
+local function screenOverlay(config: Instance, duration: number)
+	local player = Players.LocalPlayer
+	local playerGui = player and player:FindFirstChild("PlayerGui")
+	local image = config:GetAttribute("Image")
+	if not playerGui or type(image) ~= "string" then
+		return
+	end
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "RGVFXOverlay"
+	screen.IgnoreGuiInset = true
+	screen.ResetOnSpawn = false
+	screen.DisplayOrder = 50
+	local label = Instance.new("ImageLabel")
+	label.Name = "Image"
+	label.BackgroundTransparency = 1
+	label.BorderSizePixel = 0
+	label.Size = UDim2.fromScale(1, 1)
+	label.ScaleType = Enum.ScaleType.Crop
+	label.Image = image
+	label.ImageColor3 = colorOr(config, "Color", Color3.new(1, 1, 1))
+	local opacity = math.clamp(numberOr(config, "Transparency", 0), 0, 1)
+	label.ImageTransparency = opacity
+	label.Parent = screen
+
+	local grid = math.max(1, math.floor(numberOr(config, "Grid", 1)))
+	local frames = math.clamp(math.floor(numberOr(config, "Frames", 1)), 1, grid * grid)
+	local cell = numberOr(config, "SheetPx", 0) / grid
+	if grid > 1 and cell > 0 then
+		label.ImageRectSize = Vector2.new(cell, cell)
+		label.ImageRectOffset = Vector2.new(0, 0)
+		local step = 1 / math.clamp(numberOr(config, "Fps", 15), 1, 30)
+		local index = 0
+		local function nextFrame()
+			if not isLive(label) then
+				return
+			end
+			index = (index + 1) % frames
+			label.ImageRectOffset = Vector2.new((index % grid) * cell, math.floor(index / grid) * cell)
+			task.delay(step, nextFrame)
+		end
+		task.delay(step, nextFrame)
+	end
+	screen.Parent = playerGui
+
+	local fadeOut = math.min(numberOr(config, "FadeOut", 0), duration)
+	if fadeOut > 0 then
+		task.delay(duration - fadeOut, function()
+			if isLive(label) then
+				TweenService:Create(label, TweenInfo.new(fadeOut), { ImageTransparency = 1 }):Play()
+			end
+		end)
+	end
+	Debris:AddItem(screen, duration)
+end
+
 local function playScreenFx(config: Instance, origin: Vector3, options: PlayOptions?)
 	local camera = workspace.CurrentCamera
 	if not camera or (camera.CFrame.Position - origin).Magnitude > SCREEN_FX_RANGE then
@@ -264,6 +323,8 @@ local function playScreenFx(config: Instance, origin: Vector3, options: PlayOpti
 		screenGrade(camera, config, duration)
 	elseif kind == "fov_punch" then
 		fovPunch(camera, numberOr(config, "FovDelta", 0), duration)
+	elseif kind == "overlay" then
+		screenOverlay(config, duration)
 	end
 end
 

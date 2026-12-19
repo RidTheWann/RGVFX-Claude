@@ -57,7 +57,7 @@ Built in 0.3.0:
 Gap to the references, largest first (none of this exists yet):
 
 1. **Mesh VFX**: procedural meshes from Blender (crescent, swirl, dome, ring, spike, shard) with scrolling textures, tweened by Play. Needs FBX export, upload, and `MeshPart` build support. The single biggest visual difference.
-2. **More flipbook recipes**: speed lines, jagged lightning, ground crack, smoke trail, spikes. Needs Blender to test (not on this machine's PATH during 0.3.0).
+2. **More flipbook recipes**: done in 0.4.0 (see below).
 3. **Debris**: parts thrown and faded by script.
 4. **Tier 5 build**: multi-stage structure with the above.
 5. **Character animation**: out of the spec by design; `anim` events only say when. Authoring animations is a separate tool.
@@ -65,6 +65,29 @@ Gap to the references, largest first (none of this exists yet):
 7. **Combat**: `hit` events only; hit detection, damage and replication are the game's code.
 
 Nothing in 0.3.0 has run in Roblox Studio. Whether a `Highlight` silhouette survives a full-white `ColorCorrectionEffect` in the same frame is the first thing to check there.
+
+## Research pass and toon recipes (0.4.0)
+
+Research: `reports/Riset mastering VFX Blender After Effects.md` (written in Indonesian for the owner) with the five source notes in `research_notes/`. Every claim there is marked sourced, verified by a real render, or untested synthesis. The owner's note on the references: not every video is a full cutscene; several are skill effects.
+
+What the research changed in our understanding:
+
+- The texture side is not the bottleneck: cel textures are cheap shader expressions. The bottleneck is the Roblox side and testing in Studio.
+- Roblox has no dependable UV scroll for `MeshPart` and no additive blend for meshes. Moving energy comes from `Beam.TextureSpeed` with a tiling texture, from tweening the mesh, or from flipbooks.
+- A GUI image is not touched by post effects, so it is the durable carrier for speed lines and impact accents.
+- Corrections to `docs/research/`: the `Highlight` limit is 255, not 31 (a disabled one still takes a slot); `ShaderNodeTime` does not exist in Blender 5.3; EEVEE without a display and a Mantaflow bake can abort Blender with no Python error; Open Cloud accepts `assetType: "Image"`; `AssetService:CreatePlatformContentAsync` may allow uploads from Studio (untested).
+
+Built in 0.4.0:
+
+- 17 Blender recipes: `ring_toon`, `glint`, `impact_splat`, `toon_smoke`, `toon_fire`, `lightning`, `ground_crack`, `magic_circle`, `aura_loop`, `ripple_loop`, `scorch`, `trail_fire`, `tile_streaks`, `tile_bands`, `tile_caustic`, `lightning_tile`, `speed_lines`. Full-cell elements skip the safe-radius mask; tiling ones are packed without padding. `cfg.seed`, `cfg.hold`.
+- Background Blender runs always use Cycles.
+- `ScreenFx` `Kind: overlay`: a full-screen `ImageLabel` in the player's GUI, flipbook-stepped; needs an `rgba` texture. A short overlay counts as a flash; same-frame flashes count once.
+- Enhancer: `references/recipes.md` (catalogue and cel rules), a "Skill effect or cutscene" section, `hitstop` as a `custom` event.
+- Examples: `lightning_strike_t3` (a skill effect made only of cel recipes), speed lines in `ice_nova_ultimate_t4`.
+
+Checked: the slow suite ran for the first time in this line of work, against the pip `bpy` 5.3.1 module through a `blender` shim (31 passed, including the older recipes and the end-to-end test). Tiling and loop closure are measured on pixels. The overlay runs against the Roblox mock; breaking it fails the test. Not checked: the official Blender binary, 4.x LTS, anything in Roblox Studio or After Effects.
+
+Next, in order: mesh kit (`grid_mesh` shapes written directly in Python, FBX export) with a `MeshPart` player; `beam` branch with the tiling textures; debris and ground decals; After Effects recipes (`focus_lines`, hand-drawn slash) once they can be run in After Effects; frame-by-frame measurement of the five reference videos to replace the synthesized timing tables.
 
 ## Open items
 

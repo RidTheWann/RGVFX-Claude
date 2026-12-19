@@ -42,7 +42,8 @@ ROBLOX_CLASSES = {"ParticleEmitter", "Beam", "Trail", "PointLight", "MeshPart", 
 # Full-screen response layers (roblox.class "ScreenFx"). Limits follow the photosensitivity
 # guideline of at most three flashes in any one second.
 SCREEN_FX = {
-    "kinds": {"impact_frame", "flash", "grade", "fov_punch"},
+    "kinds": {"impact_frame", "flash", "grade", "fov_punch", "overlay"},
+    "overlay_flash_max_f": 4,       # an overlay this short counts as a flash
     "flash_kinds": {"impact_frame", "flash"},
     "styles": {"white", "black"},
     "min_tier": 4,
@@ -65,7 +66,12 @@ EVENT_NAME_RE = r"^[a-z0-9_]{1,32}$"
 
 # texture.recipe is required for these sources and must come from the matching set.
 BLENDER_RECIPES = {"slash_arc", "shockwave_ring", "glow_orb", "spark_streak",
-                   "star_flash", "erosion_puff"}
+                   "star_flash", "erosion_puff",
+                   # toon and tiling recipes (see references/recipes.md)
+                   "ring_toon", "glint", "impact_splat", "toon_smoke", "toon_fire",
+                   "lightning", "ground_crack", "magic_circle", "aura_loop", "ripple_loop",
+                   "scorch", "trail_fire", "tile_streaks", "tile_bands", "tile_caustic",
+                   "lightning_tile", "speed_lines"}
 AE_RECIPES = {"hitspark", "glow_grade", "sheet_comp"}
 RECIPES_BY_SOURCE = {
     "blender_flipbook": BLENDER_RECIPES,

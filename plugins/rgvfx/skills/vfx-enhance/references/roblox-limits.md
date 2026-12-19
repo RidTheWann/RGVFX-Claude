@@ -88,13 +88,16 @@ Camera-role layers have no instance in the world. They do not count toward the t
 | `ScreenFx` `Kind: flash` | `Color`, `Intensity` 0–1 | Full-screen flash fading over `dur_f` |
 | `ScreenFx` `Kind: grade` | `Color` (tint), `Saturation`, `Contrast`, `Brightness` (−1…1), `FadeIn`, `FadeOut` (s) | Tints the whole picture for `dur_f`: the one-colour world of a signature move |
 | `ScreenFx` `Kind: fov_punch` | `FovDelta` (±30°) | Field of view jumps and eases back over `dur_f` |
+| `ScreenFx` `Kind: overlay` | `Color`, `Transparency` (0 to under 1), `Fps` (1–30, default 15), `FadeOut` (s); needs a `texture` with `bg` `rgba` | A full-screen image in the player's GUI: speed lines (`speed_lines`), an impact burst (`impact_splat`). A sheet plays as a flipbook at `Fps`. Post effects do not touch the GUI, so it stays visible through an impact frame or a grade |
 | `CameraShot` | `From`, `LookAt` (required), `To`, `LookAtTo` as `[x, y, z]` studs relative to the effect; `Fov`, `FovTo`; `Ease` `linear` `in` `out` `inout` | One shot of a cutscene. Shots must not overlap; a new shot is a hard cut. Plays only when the game asks for the cutscene, and the camera is handed back afterwards |
 
 Use them like an editor, not like a filter: one impact frame on the one hit that matters, a grade that starts with the charge and ends just after the hit, an FOV punch one or two frames after the impact frame. No more than 3 flashes in any second (patch R17, rule C02); players can switch all of it off.
 
 `events` put gameplay on the same timeline. The effect never deals damage, moves a character or plays a sound; it tells the game when: `hit` = apply damage now (always one at the start of `impact` for an effect with a hitbox), `anim` = start this animation, `sound` = play this sound, `custom` = anything else. `note` says what the game should do.
 
-Not available: true motion blur, radial blur, distortion, a full-screen overlay image, and character animation itself (the game owns the rig and its animations).
+An overlay of 4 f or less counts as a flash; screen effects that start on the same frame count once. Pair speed lines with the impact frame on the hit frame: the world goes flat, the lines and the silhouette carry the drawing.
+
+Not available: true motion blur, radial blur, distortion, inverted colours, and character animation itself (the game owns the rig and its animations).
 
 ## Blend choice
 

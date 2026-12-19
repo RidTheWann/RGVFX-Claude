@@ -70,7 +70,7 @@ All nine keys are required; `texture` may be `null`.
 | `size_px` | Int, power of two, ≤ 1024, exact multiple of the grid |
 | `bg` | `black` (additive, RGB on black) or `rgba` (straight alpha) |
 | `mode` | `OneShot` `Loop` `PingPong` `Random` |
-| `recipe` | **Required** when `source` is `blender_flipbook`: `slash_arc` `shockwave_ring` `glow_orb` `spark_streak` `star_flash` `erosion_puff`. **Required** when `source` is `ae_flipbook` or `ae_texture`: `hitspark` `glow_grade` `sheet_comp`. Omit for `roblox_native` |
+| `recipe` | **Required** when `source` is `blender_flipbook`: one of the Blender recipes in `recipes.md`. **Required** when `source` is `ae_flipbook` or `ae_texture`: `hitspark` `glow_grade` `sheet_comp`. Omit for `roblox_native` |
 
 Recipe guide: `slash_arc` crescent sweep · `shockwave_ring` expanding ring · `glow_orb` pulsing soft orb · `spark_streak` stretched spark · `star_flash` pointed flash · `erosion_puff` smoke puff that erodes away · `hitspark` hand-timed impact star · `glow_grade` graded soft glow still · `sheet_comp` generic sheet assembled in After Effects.
 
@@ -78,7 +78,7 @@ Recipe guide: `slash_arc` crescent sweep · `shockwave_ring` expanding ring · `
 
 | Field | Rule |
 |---|---|
-| `class` | `ParticleEmitter` `Beam` `Trail` `PointLight` `MeshPart` `CameraShake` `ScreenFx` `CameraShot` (the last three: role `camera`, `texture` null, no layer slot) |
+| `class` | `ParticleEmitter` `Beam` `Trail` `PointLight` `MeshPart` `CameraShake` `ScreenFx` `CameraShot` (the last three: role `camera`, no layer slot, `texture` null except a `ScreenFx` overlay) |
 | `emit_count` | Optional int ≥ 0: particles fired once at `start_f` (one-shot layers, with `Rate: 0`) |
 | `props` | Object of Roblox property name → encoded value |
 
@@ -121,8 +121,8 @@ Sequences: 2–20 keypoints, first `t` = 0, last `t` = 1, strictly ascending. Ch
 | R07 | error | OneShot flipbook with `frames / Lifetime.min` above 30 fps |
 | P01 | error / warning | ParticleEmitter `Transparency` not ending at 1 (error); no `Transparency` at all (warning) |
 | V01 | warning | A `body` layer's `Color` contains `#FFFFFF` |
-| C01 | error | Bad `ScreenFx` layer: unknown `Kind`, role not `camera`, tier below 4, on a loop, impact frame over 4 f, `FovDelta` outside ±30 |
-| C02 | error | More than 3 full-screen flashes (`impact_frame`, `flash`) within one second |
+| C01 | error | Bad `ScreenFx` layer: unknown `Kind`, role not `camera`, tier below 4, on a loop, impact frame over 4 f, `FovDelta` outside ±30, overlay without an `rgba` texture, a texture on any other kind |
+| C02 | error | More than 3 full-screen flashes (`impact_frame`, `flash`, an overlay of 4 f or less) within one second; same-frame flashes count once |
 | C03 | error | Bad `CameraShot` layer: missing `From`/`LookAt`, tier below 4, on a loop, or shots that overlap |
 | E01 | error | Bad `events` entry: name, kind, frame past `total_f`, duplicate name, unknown field |
 

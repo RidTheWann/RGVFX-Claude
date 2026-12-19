@@ -25,6 +25,7 @@ EXAMPLE_NAMES = [
     "grenade_explosion_t1",
     "heal_burst_t2",
     "ice_nova_ultimate_t4",
+    "lightning_strike_t3",
     "lightning_hitspark_t1",
 ]
 
@@ -401,3 +402,14 @@ def test_scalar_hitbox_is_a_radius():
     assert s2l._hitbox_size({"hitbox": {"shape": "sphere", "size_studs": 3}}) == (6.0, 6.0, 6.0)
     assert s2l._hitbox_size({"hitbox": {"shape": "cylinder", "size_studs": 7}}) == (14.0, 0.2, 14.0)
     assert s2l._hitbox_size({"hitbox": {"shape": "arc", "size_studs": [5, 0.5, 5]}}) == (5.0, 0.5, 5.0)
+
+
+def test_overlay_becomes_an_image_configuration():
+    spec = load("ice_nova_ultimate_t4")
+    out = s2l.generate_build_script(spec)
+    assert 'inst:SetAttribute("Kind", "overlay")' in out
+    assert 'inst:SetAttribute("TextureFile", "speed_lines_2x2.png")' in out
+    assert 'inst:SetAttribute("Grid", 2)' in out and 'inst:SetAttribute("SheetPx", 1024)' in out
+    assert '"speed_lines_2x2.png"' in out.split("needs_texture")[1].split("\n")[0]
+    with_id = s2l.generate_build_script(spec, {"speed_lines_2x2.png": "424242"})
+    assert 'inst:SetAttribute("Image", "rbxassetid://424242")' in with_id

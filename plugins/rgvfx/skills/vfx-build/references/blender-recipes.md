@@ -35,7 +35,8 @@ blender -b --factory-startup --python-expr "import sys,json; sys.path.insert(0, 
 | `cfg.cell_px` | `size_px / grid` |
 | `cfg.frames` | frames to render, at most `grid * grid` |
 | `cfg.bg` | `black` (additive, opaque sheet) or `rgba` (alpha blend, straight alpha, edge-dilated) |
-| `cfg.samples`, `cfg.engine` | Cycles samples (default 16), `CYCLES` or `BLENDER_EEVEE` |
+| `cfg.samples`, `cfg.engine` | Cycles samples (default 16); `CYCLES` (default) or `BLENDER_EEVEE`. A background run always uses Cycles: EEVEE without a display can abort Blender |
+| `cfg.seed`, `cfg.hold` | shape variation; hold each drawing for N frames (`lightning`, `speed_lines`, `toon_fire`, `impact_splat`) |
 | `cfg.gain` | intensity multiplier |
 
 ## Elements
@@ -48,6 +49,30 @@ blender -b --factory-startup --python-expr "import sys,json; sys.path.insert(0, 
 | `spark_streak` | thin tapered streak along X, bright head | static | - |
 | `star_flash` | four-point star with a core | frame-based: peak on frame 2, gone by frame 6 | - |
 | `erosion_puff` | noisy puff that grows and erodes away | threshold erosion, last frame empty | `seed`, `noise_scale` |
+
+Toon and tiling elements (all rendered and inspected headless on Cycles CPU):
+
+| Element | Looks like | Animation | Extra cfg |
+|---|---|---|---|
+| `ring_toon` | hard-edged ring | expands ease-out, breaks into gaps | `seed` |
+| `glint` | sharp four-point twinkle | grows and shrinks, empty at both ends | - |
+| `impact_splat` | spiky cel burst | grows, hollows out to flying tips | `spikes` (16), `seed`, `hold` (1) |
+| `toon_smoke` | two-tone cel puff | grows and erodes, last frame nearly empty | `seed` |
+| `toon_fire` | three-tone cel flame | exact loop | `hold` (1; 2 = on twos) |
+| `lightning` | jagged bolt, two branches | redrawn every `hold` frames, thins out | `seed`, `hold` (2) |
+| `ground_crack` | cracks from the centre | spread outward, stay | `seed` |
+| `magic_circle` | rings, hexagram, rune band | draws itself round, complete at 64% | `seed` |
+| `aura_loop` | banded energy blob | exact loop | `loop_radius` (0.35) |
+| `ripple_loop` | concentric rings | exact loop, travel outward | `rings` (3) |
+| `scorch` | ragged burnt patch | static | - |
+| `trail_fire` | flame strip, head at the right edge | static, fills the cell | `seed` |
+| `tile_streaks`, `tile_bands`, `tile_caustic` | scroll textures that tile along U | static, fill the cell | `seed` (`tile_streaks`) |
+| `lightning_tile` | jagged bolt that tiles along U | one variant per frame | `seed` |
+| `speed_lines` | radial focus lines | redrawn every `hold` frames, fills the cell | `lines` (56), `hold` (2) |
+
+Elements that fill the cell skip the 90% mask and always report `fits: true`. The tiling ones are packed without padding, so the left and right edges still join. Use cells of 256 px or more for `magic_circle`, `speed_lines` and `impact_splat`.
+
+Do not add simulation bakes (smoke, fluid) to a recipe: a failed bake can abort Blender with no Python error. Every recipe here is a shader expression.
 
 For a single frame (`frames: 1`) pick the moment with `cfg.t` (0..1), or `cfg.frame` for `star_flash`.
 

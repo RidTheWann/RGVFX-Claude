@@ -108,4 +108,4 @@ Across the secondaries, vary three sizes (S/M/L), three speeds (fast/medium/slow
 | `medium` | Ultimates | T4 |
 | `heavy` | Cinematic finishers | T5 |
 
-Hit-stop (2–6 f freeze) delays input, so mention it only as a suggestion in the brief; it is a gameplay decision and not part of the spec.
+Hit-stop freezes the attacker and the target on the hit frame. Fighting games use about 9, 11 and 13 frames at 60 fps for light, medium and heavy hits; at this spec's 30 fps that is 2–4 f for a normal hit and 4–8 f for a heavy one. It delays input, so it is the game's decision: mark the frame with a `hitstop` event (kind `custom`, the length in `note`) and say so in the brief. The effect itself never pauses.

@@ -25,6 +25,12 @@ from check_spec import check_spec, is_buildable  # noqa: E402
 
 # File-name keyword -> (element, cfg) for basic single-frame sprites.
 BASIC_SPRITES = (
+    (("bolt", "lightning", "zap"), "lightning", {"t": 0.1}),
+    (("crack",), "ground_crack", {"t": 1.0}),
+    (("scorch", "burn"), "scorch", {}),
+    (("rune", "sigil", "circle"), "magic_circle", {"t": 1.0}),
+    (("speedline", "speed_line", "focus"), "speed_lines", {}),
+    (("glint", "twinkle"), "glint", {"t": 0.5}),
     (("streak", "tail", "trail", "shard", "slash"), "spark_streak", {}),
     (("ring", "shock", "edge"), "shockwave_ring", {"t": 0.55}),
     (("smoke", "wisp", "cloud", "fill", "puff", "dust"), "erosion_puff", {"t": 0.12}),

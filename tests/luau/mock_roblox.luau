@@ -73,7 +73,12 @@ local function passthrough(typeName)
 		return { args = { ... }, __type = typeName }
 	end }
 end
-local Vector2 = passthrough("Vector2")
+local Vector2 = { new = function(x, y)
+	return { X = x, Y = y, __type = "Vector2" }
+end }
+local UDim2 = { fromScale = function(x, y)
+	return { X = x, Y = y, __type = "UDim2" }
+end }
 local NumberSequence = passthrough("NumberSequence")
 local NumberSequenceKeypoint = passthrough("NumberSequenceKeypoint")
 local ColorSequence = passthrough("ColorSequence")
