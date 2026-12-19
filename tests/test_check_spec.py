@@ -423,3 +423,32 @@ def test_cli_exit_codes(tmp_path, spec):
 
     out = json.loads(run_cli(tmp_path, str(bad), "--json").stdout)
     assert out["ok"] is False and out["issues"][0].keys() == {"rule", "level", "path", "message"}
+
+
+# --------------------------------------------------------------------- fuzz
+
+def _paths(node, prefix=()):
+    yield prefix
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from _paths(v, prefix + (k,))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _paths(v, prefix + (i,))
+
+
+@pytest.mark.parametrize("name", EXAMPLE_NAMES)
+def test_fuzz_every_node_never_raises(name):
+    base = load(name)
+    replacements = ([], {}, [[1]], None, {"a": []})
+    for path in _paths(base):
+        if not path:
+            continue
+        for rep in replacements:
+            s = copy.deepcopy(base)
+            _set(s, list(path), copy.deepcopy(rep))
+            try:
+                cs.check_spec(s)
+                cs.is_buildable(s)
+            except Exception as e:  # noqa: BLE001
+                raise AssertionError(f"crash at {path} = {rep!r}: {e!r}") from e

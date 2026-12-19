@@ -220,7 +220,8 @@ def _schema_layers(c, layers, present):
                 c.err("S01", f"{p}.id", "layer id must be a non-empty string")
             elif lid in seen:
                 c.err("S01", f"{p}.id", f"duplicate layer id {lid!r}")
-            seen.add(lid)
+            else:
+                seen.add(lid)
         if "role" in ly:
             _enum(c, f"{p}.role", ly["role"], R.LAYER_ROLES)
         if "blend" in ly:
@@ -419,7 +420,9 @@ def _check_seq(c, path, val, kind):
 
 
 def _roblox(c, s):
-    devices = s.get("budget", {}).get("devices", []) if isinstance(s.get("budget"), dict) else []
+    devices = s["budget"].get("devices") if isinstance(s.get("budget"), dict) else None
+    if not isinstance(devices, list):
+        devices = []
     rate_sum = 0.0
     for i, ly in _layers(s):
         cls, props, base = _cls(ly), _props(ly), f"layers[{i}].roblox.props"
