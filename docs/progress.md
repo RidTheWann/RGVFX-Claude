@@ -23,6 +23,14 @@ Last updated: 2026-12-19
 
 Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender 5.2+ on PATH). Dev tools: `bash tools/fetch_dev_tools.sh` (Luau CLI + acorn).
 
+## Release 0.2.0 — directory submission readiness
+
+- Plugin icon (`.claude-plugin/icon.png`, 512 px), `LICENSE` inside the plugin folder.
+- Plugin README: opening summary, "What this plugin runs, sends and fetches", data and privacy, support, trademark notice.
+- `vfx-build`: a Boundaries section (no downloads, nothing sent except a confirmed Roblox upload, no settings changes); the user, not Claude, turns on After Effects script execution.
+- `tests/test_structure.py`: guards for the above.
+- Submit `plugins/rgvfx` as the plugin path, not the repository root.
+
 ## Open items
 
 - LLM eval scored 22/22, but the run found ambiguities in the references to clean up:
@@ -49,7 +57,7 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 ## What exists
 
 - `.claude-plugin/marketplace.json`, `plugins/rgvfx/.claude-plugin/plugin.json`
-- `plugins/rgvfx/skills/vfx-enhance/SKILL.md` and `plugins/rgvfx/skills/vfx-build/SKILL.md` — **stubs** (frontmatter only)
+- `plugins/rgvfx/skills/vfx-enhance/SKILL.md` and `plugins/rgvfx/skills/vfx-build/SKILL.md` — complete
 - `plugins/rgvfx/skills/vfx-enhance/scripts/rgvfx_rules.py` — single source of hard rules (branches, tiers, Roblox limits, enums, recipes, build scope)
 - `plugins/rgvfx/skills/vfx-enhance/scripts/check_spec.py` — deterministic spec checker and build gate. Rules: S01, S02, T01–T03, L01, B01–B03, R01–R07, P01, V01. CLI exit codes 0/1/2, `--json`.
 - `plugins/rgvfx/skills/vfx-enhance/scripts/examples/` — fire_slash_t3, ice_projectile_t2, poison_aoe_t3, heal_aura_t2, lightning_hitspark_t1 (all pass with zero issues)
@@ -76,6 +84,6 @@ Test suite: 265 fast (`pytest -q`) + 11 slow (`pytest -m slow -q`, needs Blender
 
 ## How to resume
 
-1. `bash tools/fetch_dev_tools.sh && pytest -q` (expect 123 passing).
-2. Continue the plan at **Task 3**, applying the decisions above. Each task: implement test-first, then an independent review against the task text and Global Constraints, fix, commit.
+1. `bash tools/fetch_dev_tools.sh && pytest -q` (all passing).
+2. All 10 plan tasks are done. Next work is under "Open items".
 3. Blender 5.2+ is needed for Task 7 tests (`blender` on PATH; headless with Cycles works without a GPU).

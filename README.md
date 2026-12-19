@@ -1,6 +1,6 @@
 # RGVFX
 
-A Claude Code plugin that turns a short game-VFX request into a professional VFX brief and builds it in your own apps: **Blender**, **After Effects** and **Roblox Studio**.
+A plugin for Claude Code that turns a short game-VFX request into a professional VFX brief and builds it in your own apps: **Blender**, **After Effects** and **Roblox Studio**.
 
 This repository is also the plugin marketplace.
 
@@ -37,5 +37,19 @@ bash tools/fetch_dev_tools.sh
 python3 -m pytest -q            # fast suite
 python3 -m pytest -m slow -q    # needs Blender 5.2+ on PATH
 ```
+
+## Publishing
+
+The plugin folder is `plugins/rgvfx` - that folder, not the repository root, is the plugin path to give when submitting to a plugin directory (the root only holds the marketplace manifest). Before submitting:
+
+```
+claude plugin validate --strict ./plugins/rgvfx
+claude plugin validate .
+python3 -m pytest -q
+```
+
+`tests/test_structure.py` guards the things a directory review checks: manifest fields, icon, licence, README disclosure, text-only files and no network or process calls in shipped code. Raise `version` in `plugins/rgvfx/.claude-plugin/plugin.json` with every release.
+
+RGVFX is an independent project, not affiliated with Anthropic, Roblox Corporation, the Blender Foundation or Adobe.
 
 License: MIT.

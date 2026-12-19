@@ -1,7 +1,7 @@
 {
   "name": "rgvfx",
-  "version": "0.1.0",
-  "description": "Turn vague game-VFX requests into premium briefs and machine-checked specs, then build them via Blender, After Effects and Roblox Studio MCP servers.",
+  "version": "0.2.0",
+  "description": "Turn vague game-VFX requests into professional briefs and machine-checked specs, then build them in your own Blender, After Effects and Roblox Studio through MCP servers you install.",
   "author": {
     "name": "RidTheWann",
     "url": "https://github.com/RidTheWann"

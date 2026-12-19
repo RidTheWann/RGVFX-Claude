@@ -1,5 +1,7 @@
 # RGVFX plugin
 
+RGVFX turns a short game-VFX request ("fire sword slash") into a professional VFX brief and a machine-checked `spec.json`, and can then build that spec as flipbook textures and a Roblox particle rig inside apps you already run. It is an independent community project; see [Trademarks](#trademarks).
+
 Two skills:
 
 | Skill | Does | Needs |
@@ -66,3 +68,60 @@ A project style profile (`RGVFX/style.json`) keeps all effects of one game in th
 - Meshes (`blender_mesh` layers) are not built.
 - A `Trail` only draws while the effect moves.
 - Flipbooks can be disabled on low-memory phones; test on a device.
+
+## What this plugin runs, sends and fetches
+
+The plugin is two skills (instructions for Claude) plus plain-text scripts. It has **no hooks, no bundled MCP server, no background process and no installer**, and it never changes Claude's settings or permissions.
+
+**Runs on your machine**
+
+| What | When | Effect |
+|---|---|---|
+| `check_spec.py` | every brief, and before every build | reads one `spec.json`, prints a report |
+| `spec_jobs.py`, `render_jsx.py`, `spec_to_luau.py` | during a build | read the spec, write `jobs.json`, `.jsx` and `build.luau` into the handoff folder |
+
+These four scripts use the Python standard library only. They make no network calls, start no other programs and write only the output file you name.
+
+**Runs inside your apps, through MCP servers you installed** (only in `vfx-build`, only after you confirm the first write in each app)
+
+| App | Code | Effect |
+|---|---|---|
+| Blender | `recipes/blender/*.py` | renders sprite sheets in a separate scene `RGVFX_<id>`; writes PNG files into the handoff folder; uses the `numpy` that ships with Blender |
+| After Effects | `recipes/ae/*.jsx` | creates or updates comps named `RGVFX_<id>_*`; imports the frames rendered by Blender; renders PNG sheets into the handoff folder |
+| Roblox Studio | generated `build.luau` | creates or replaces `ReplicatedStorage.RGVFX.<id>` and `ReplicatedStorage.RGVFX.Play` |
+
+All source is readable text in this folder; nothing is minified, downloaded or generated at install time.
+
+**Sends**
+
+- Nothing, by itself. No script in this plugin opens a network connection, and there is no telemetry.
+- **Roblox texture upload (optional, asks first every time):** to show custom textures, the PNG sheets must be uploaded to *your* Roblox account. Either you upload them in Studio, or - if your Studio MCP server offers Open Cloud - Claude uploads them after you confirm. Uploads are permanent and go to Roblox only.
+
+**Fetches**
+
+- Nothing. The plugin downloads no code, models or assets.
+
+**Writes**
+
+- Files only under the handoff folder `<root>/RGVFX/` that you choose.
+- App content only under the `RGVFX` names listed above. Deleting anything else needs your confirmation.
+
+**Asks before**
+
+- the first write in each app, any Roblox upload, turning on script execution in an After Effects MCP server (a setting of that server, which you change yourself), and any render expected to take over about 2 minutes.
+
+## Data and privacy
+
+RGVFX collects no personal data, has no account, server or analytics, and keeps nothing outside the handoff folder on your machine. What Claude itself and the MCP servers you connect do with data is governed by their own terms.
+
+## Support
+
+Questions and bug reports: <https://github.com/RidTheWann/RGVFX-Claude/issues>
+
+## Trademarks
+
+RGVFX is not affiliated with, sponsored or endorsed by Roblox Corporation, the Blender Foundation or Adobe. Roblox and Roblox Studio are trademarks of Roblox Corporation; Blender is a trademark of the Blender Foundation; Adobe and After Effects are trademarks of Adobe. The names are used only to say which apps the plugin works with. The MCP servers for those apps are separate projects that you install yourself; none is included here.
+
+## License
+
+MIT - see [LICENSE](LICENSE).
