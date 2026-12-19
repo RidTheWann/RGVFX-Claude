@@ -1,12 +1,19 @@
 {
   "name": "rgvfx",
   "description": "RGVFX: professional game-VFX specs and builds via Blender, After Effects and Roblox Studio MCP",
-  "owner": { "name": "RGVFX" },
+  "owner": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
   "plugins": [
     {
       "name": "rgvfx",
       "source": "./plugins/rgvfx",
-      "description": "Turn vague VFX requests into premium briefs and machine-checked specs, then build them in Blender, After Effects and Roblox Studio."
+      "description": "Turn vague VFX requests into premium briefs and machine-checked specs, then build them in Blender, After Effects and Roblox Studio.",
+      "author": {
+        "name": "RidTheWann",
+        "url": "https://github.com/RidTheWann"
+      }
     }
   ]
 }

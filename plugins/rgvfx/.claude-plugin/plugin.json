@@ -2,6 +2,18 @@
   "name": "rgvfx",
   "version": "0.1.0",
   "description": "Turn vague game-VFX requests into premium briefs and machine-checked specs, then build them via Blender, After Effects and Roblox Studio MCP servers.",
+  "author": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
   "license": "MIT",
-  "keywords": ["vfx", "roblox", "blender", "after-effects", "game-effects"]
+  "keywords": [
+    "vfx",
+    "roblox",
+    "blender",
+    "after-effects",
+    "game-effects"
+  ],
+  "homepage": "https://github.com/RidTheWann/RGVFX-Claude",
+  "repository": "https://github.com/RidTheWann/RGVFX-Claude"
 }
