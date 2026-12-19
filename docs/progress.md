@@ -91,7 +91,7 @@ Three-app chain (owner's correction, 2026-12-19: the project is Blender plus Aft
 - `spec_jobs.py` plans Blender job, finish, sheet in that order, and gives every After Effects texture its own comp names when an effect has more than one (before this, a second After Effects texture overwrote the first one's comps).
 - `recipes.md` opens with who does what: Blender draws, After Effects finishes the one or two hero shapes, Roblox assembles and times.
 - `lightning_strike_t3` sends its bolt and impact burst through all three apps.
-- `cel_finish` runs against the After Effects mock only. Its parameter matchNames for Turbulent Displace and Roughen Edges and all its amounts are untested in After Effects; a wrong one is reported as `property_missing`, never thrown.
+- `cel_finish` runs against the After Effects mock only. Its parameter matchNames are now checked against two public property dumps of After Effects 26 (see `research_notes/Riset master Blender AE Roblox/after_effects_masters.md`): Roughen Edges' Evolution is `-0009` (`-0011` is the Evolution Options group, so the edge used to stay frozen); the rest were right. The amounts are still untested in After Effects; a wrong name is reported as `property_missing`, never thrown.
 
 Checked: the slow suite ran for the first time in this line of work, against the pip `bpy` 5.3.1 module through a `blender` shim (31 passed, including the older recipes and the end-to-end test). Tiling and loop closure are measured on pixels. The overlay runs against the Roblox mock; breaking it fails the test. Not checked: the official Blender binary, 4.x LTS, anything in Roblox Studio or After Effects.
 
@@ -113,7 +113,7 @@ Next, in order: mesh kit (`grid_mesh` shapes written directly in Python, FBX exp
 ## Unverified in the real apps
 
 - Roblox: Cylinder emitter axis on a Part; writing `ModuleScript.Source` from `execute_luau`; mesh creation calls; what the placeholder image looks like with a flipbook layout.
-- After Effects: Glow parameter matchNames (`ADBE Glo2-0002/3/4`), shape-layer matchNames, the file name AE gives a one-frame PNG, sequence import details. All are guarded and reported, never thrown.
+- After Effects: shape-layer matchNames (Glow `ADBE Glo2-0002/3/4` are now confirmed by public property dumps, Threshold on a 0-255 script scale), the file name AE gives a one-frame PNG, sequence import details. All are guarded and reported, never thrown.
 
 ## What exists
 

@@ -137,7 +137,7 @@ var CFG = /*@CFG@*/null;
             fx = RGVFX_addEffect(layer, "ADBE Roughen Edges", "RGVFX rough edge");
             if (fx) {
                 RGVFX_set(fx, "ADBE Roughen Edges-0002", (2 + 10 * rough) * k);       // Border
-                evo = RGVFX_prop(fx, "ADBE Roughen Edges-0011");                      // Evolution
+                evo = RGVFX_prop(fx, "ADBE Roughen Edges-0009");                      // Evolution (-0011 is the Evolution Options group)
                 RGVFX_expr(evo, boilExpr, "rough_evolution");
             }
         }

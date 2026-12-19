@@ -873,3 +873,10 @@ def test_mock_cel_finish_without_glow_or_effects(run_mock):
     assert rep["missing_effects"] == ["ADBE Roughen Edges"] and rep.get("errors", []) == []
     layer = out["snapshots"][0]["comps"][0]["layers"][0]
     assert [e.split("|")[0] for e in layer["effects"]] == ["ADBE Turbulent Displace", "ADBE Posterize Time"]
+
+
+def test_cel_finish_boils_the_roughen_edges_evolution():
+    """-0011 is Roughen Edges' Evolution Options group; Evolution itself is -0009."""
+    src = read("cel_finish")
+    assert '"ADBE Roughen Edges-0009"' in src
+    assert '"ADBE Roughen Edges-0011"' not in src
